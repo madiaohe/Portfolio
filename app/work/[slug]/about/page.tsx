@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProject, publishedProjects } from '@/lib/projects';
+import { buildSocialMetadata, SITE_DESCRIPTION } from '@/lib/site-metadata';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -13,10 +14,23 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = getProject((await params).slug);
   if (!project?.prototype) return { title: 'Project not found — Xu Xianyu' };
+  const title = `${project.title.en} — Project notes — Xu Xianyu`;
+  const description = project.description?.en || SITE_DESCRIPTION;
+  const previewImage = project.cover
+    ? { url: project.cover.src, alt: project.cover.alt }
+    : project.gallery?.[0]
+      ? { url: project.gallery[0].src, alt: project.gallery[0].alt }
+      : undefined;
+
   return {
-    title: `${project.title.en} — Project notes — Xu Xianyu`,
-    description: project.description?.en,
-    robots: { index: false, follow: false },
+    title,
+    description,
+    ...buildSocialMetadata({
+      title,
+      description,
+      path: `/work/${project.slug}/about`,
+      image: previewImage,
+    }),
   };
 }
 

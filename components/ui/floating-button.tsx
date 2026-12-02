@@ -153,7 +153,7 @@ export function FloatingButton({
     const target =
       triggerRef.current ??
       scopeRef.current?.querySelector<HTMLButtonElement>(
-        '.floating-button__action[data-action="top"]',
+        '.floating-button__action[data-action="top"], .floating-button__action',
       );
     target?.focus({ preventScroll: true });
   }, []);

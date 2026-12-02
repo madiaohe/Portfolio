@@ -1,9 +1,35 @@
+import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/blocks/site-header';
 import { SiteQuickActions } from '@/components/blocks/site-quick-actions';
 import { SiteLanguageProvider } from '@/components/blocks/site-language-provider';
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from '@/lib/site-metadata';
 import Script from 'next/script';
 import './globals.css';
 import './components.css';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
+  },
+};
 
 export default function RootLayout({
   children,

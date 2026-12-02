@@ -169,7 +169,7 @@ Testimonial2 预览使用明确标记的占位文字；实际展示时传入真�
 
 Notion Mention Link 默认通过同源 API 读取标题、描述、图片和站点图标。对内容固定或不希望在预览时发起网络请求的场景，可传入可信的 `metadata`；首页使用预设信息，组件预览页演示实时读取。
 
-Floating Agent 现在只在组件页作为 Blocks 演示（contained + `entryMode="launcher"`）。组件页通过 `entryMode="launcher"` 先显示 56px 圆形入口，并使用 `/public/media/floating-agent-logo.svg`；点击后直接展开到组件内容区宽度的单行工具栏，不保留窄输入栏中间状态，也不渲染权限授予控件。展开栏统一使用 16px 图标、32px 点击区和 4px 控件间距，输入文字与相邻控件保持 8px 视觉间距。输入为空时点击悬浮栏外部会自动折叠；已有输入内容时保持展开。折叠时内容会先快速淡出，外壳再通过真实宽度过渡恢复到 56px 圆形，不使用横向缩放；Logo 位于独立图层中，在收缩开始时淡入并旋转 360°。全站底部浮窗由 SiteQuickActions 接管（fixed 底部居中，语言 / AI / 主题扇形动作，AI 展开自动增长的 CapsuleInput）；原 FloatingAgent 从首页移除，保留在组件页作为 Blocks 演示。输入多行文字时工具栏会自动增高，发送第一条消息后才显示叠层并向上展开完整对话。当前响应为本地模拟，后续接入模型时只需替换 `onSubmit` 之后的模拟回复逻辑。
+Floating Agent 现在只在组件页作为 Blocks 演示（contained + `entryMode="launcher"`）。组件页通过 `entryMode="launcher"` 先显示 56px 圆形入口，并使用 `/public/media/floating-agent-logo.svg`；点击后直接展开到组件内容区宽度的单行工具栏，不保留窄输入栏中间状态，也不渲染权限授予控件。展开栏统一使用 16px 图标、32px 点击区和 4px 控件间距，输入文字与相邻控件保持 8px 视觉间距。输入为空时点击悬浮栏外部会自动折叠；已有输入内容时保持展开。折叠时内容会先快速淡出，外壳再通过真实宽度过渡恢复到 56px 圆形，不使用横向缩放；Logo 位于独立图层中，在收缩开始时淡入并旋转 360°。全站底部浮窗由 SiteQuickActions 接管（fixed 底部居中常显胶囊工具条，使用 20px 中等线宽定制 SVG 图标；首页展示语言与主题，子页增加返回首页，暂不开放未接通的 AI 输入入口）；原 FloatingAgent 与 CapsuleInput 保留在组件页作为预览与后续复用基础。输入多行文字时工具栏会自动增高，发送第一条消息后才显示叠层并向上展开完整对话。当前响应为本地模拟，后续接入模型时只需替换 `onSubmit` 之后的模拟回复逻辑。
 
 ## 交互项目说明的返回导航
 
@@ -180,16 +180,15 @@ Floating Agent 现在只在组件页作为 Blocks 演示（contained + `entryMod
 
 ## 项目悬浮控制台
 
-`SiteQuickActions` 可接收 `project={{ showingAbout, onToggle }}`，在原有语言、AI、
-主题三项外添加「返回首页」与「原型 / 说明」切换，沿用同一 FloatingButton，并设置 `actionLayout="toolbar"` 将项目操作集中在单一胶囊表面。
-项目页不再显示独立顶部导航。普通页面不传该参数，保留原有三项操作。
+`SiteQuickActions` 全站统一使用 `FloatingButton` 的 `actionLayout="toolbar"` + `persistent` 常显胶囊工具条：首页展示「语言、主题」两项；文章等子页面展示「返回首页｜语言、主题」；接收 `project={{ showingAbout, onToggle }}` 的交互项目页则额外展示「交互 / 说明」Tabs（以及按需展示末尾「原型控制台」）。工具条图标采用 20px 统一中等线宽（`1.6`）定制 SVG，在浅深色主题下保持一致的视觉份量。
+项目页不再显示独立顶部导航。
 `/components#floating-button` 中可勾选「项目工具条（含原型控制台）」检查水平工具条和原型控制台动作；
 示例中的首页和切换动作只显示反馈，不实际离开工作台；控制器打开实际的共享面板。
 
 FloatingButton 的动作按钮复用 `Tooltip`：鼠标悬浮或键盘聚焦时在按钮上方显示中英文说明，
 不再叠加浏览器原生 `title`。Tooltip 使用按钮本身定位、Portal 展示并限制在视口内；
 点击、失焦、移出或关闭控制台后收起，触屏点击直接执行动作。
-工具条中的 DOM 顺序与从左到右的视觉顺序一致：返回｜语言、主题｜AI 输入｜项目视图｜控制器。
+工具条中的 DOM 顺序与从左到右的视觉顺序一致：返回｜语言、主题｜项目视图｜控制器。
 
 `SiteQuickActions.project` 可提供 `controlsOpen`、`controlsId`、`onToggleControls(trigger)`。
 传入回调的项目在原型视图显示工具条末尾的「原型控制台」。`FloatingButton.actionsOpen` 在面板打开时
@@ -197,8 +196,8 @@ FloatingButton 的动作按钮复用 `Tooltip`：鼠标悬浮或键盘聚焦时�
 元素，用于面板关闭后的焦点返回。工具条额外支持末尾 `end` 槽位。
 
 工具条通过 `FloatingAction.separatorBefore` 标记组间分割线（首项忽略）。项目工具条
-从左到右为「返回首页｜语言、明暗｜打开输入框｜原型/说明 tabs｜控制器」，
-三个非交互分割线不进入键盘顺序。包含文字 tabs 时，窄屏按下文规则分行，保持操作目标尺寸。
+从左到右为「返回首页｜语言、明暗｜原型/说明 tabs｜控制器」，
+非交互分割线不进入键盘顺序。包含文字 tabs 时，窄屏按下文规则分行，保持操作目标尺寸。
 
 ## 工具条中的项目视图 Tabs
 
@@ -212,8 +211,7 @@ FloatingButton 的动作按钮复用 `Tooltip`：鼠标悬浮或键盘聚焦时�
 两项之间留 `--space-2xs`。tabs 与控制器之间也提供分割线，所有分割线两侧统一
 使用 `--space-2xs` 间隔；520px 以下沿用两行布局。
 
-项目页使用 `FloatingButton.persistent` 常显工具条，不渲染底部启动按钮。AI 输入仍可
-展开，Escape 关闭后恢复工具条并返回输入动作焦点。普通页面不传该参数，保留原行为。
+项目页使用 `FloatingButton.persistent` 常显工具条，不渲染底部启动按钮。普通页面不传该参数，保留原行为。
 `separatorBefore: 'inline'` 在同一动作组内插入分割线，适用于 tabs 与控制器，
 避免窄屏时把控制器额外拆成第三行。组件工作台的项目示例也默认显示工具条。
 

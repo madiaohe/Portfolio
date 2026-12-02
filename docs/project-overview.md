@@ -25,8 +25,8 @@ Portfolio 是 Xu Xianyu 的个人作品与写作网站，延续当前简洁的�
 | `/work/[slug]`                | 项目主入口：有原型时展示体验，否则展示现有详情            |
 | `/work/[slug]/about`          | 原型项目的独立说明页                                      |
 | `/writing/[slug]`             | 写作详情，根据 `layout` 选择 Detail 或 Showcase           |
-| `/journal`、`/journal/[slug]` | Journal 列表和 Markdown 文章                              |
-| `/about`、`/contact`          | 关于与联系页面，专属实现位于对应路由目录                  |
+| `/journal`、`/journal/[slug]` | 占位路由已收口（返回 404），源码保留待接入真实文章        |
+| `/about`、`/contact`          | 占位路由已收口（返回 404），源码保留待接入真实经历与联系  |
 | `/components`                 | 本地组件工作台，仅 development 环境可用                   |
 | `/api/notion-mention-link`    | 带安全防护的服务端链接预览 API                            |
 

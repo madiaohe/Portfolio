@@ -75,8 +75,7 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
 .minimal-site a:hover {
   text-decoration-color: currentColor;
 }
-.minimal-site
-  :is(a, button):not([data-slot]):not(.ui-scope *):focus-visible {
+.minimal-site :is(a, button):not([data-slot]):not(.ui-scope *):focus-visible {
   outline: 2px solid var(--minimal-subtle);
   outline-offset: 4px;
 }
@@ -110,7 +109,7 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
 .minimal-home .minimal-shell {
   max-width: 598px;
   padding-top: var(--space-xl);
-  padding-bottom: var(--space-3xl);
+  padding-bottom: var(--space-4xl);
 }
 .minimal-home .minimal-header {
   row-gap: var(--space-sm);
@@ -249,7 +248,10 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
   background: transparent;
   color: inherit;
   font: inherit;
-  cursor: help;
+  cursor: pointer;
+}
+.minimal-home button.minimal-pending-link:hover {
+  text-decoration-color: currentColor;
 }
 .minimal-home .minimal-pending-link:focus-visible {
   border-radius: var(--radius-sm);
@@ -293,7 +295,9 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
 .minimal-home .minimal-writing-list > li:last-child::after {
   display: none;
 }
-.minimal-home .minimal-writing-list > li.minimal-writing-list-item--year-end::after {
+.minimal-home
+  .minimal-writing-list
+  > li.minimal-writing-list-item--year-end::after {
   left: 0;
 }
 .minimal-home .minimal-writing-link {
@@ -335,10 +339,23 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
   overflow-wrap: anywhere;
   font-weight: var(--font-weight-body);
 }
+.minimal-home .minimal-writing-lang {
+  display: inline-block;
+  margin-left: var(--space-2xs);
+  padding: 0 var(--space-3xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: var(--leading-meta);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: 0.02em;
+  vertical-align: baseline;
+}
 @media (min-width: 640px) {
   .minimal-home .minimal-shell {
     padding-top: var(--space-5xl);
-    padding-bottom: var(--space-4xl);
+    padding-bottom: var(--space-5xl);
   }
   .minimal-home .minimal-writing-list {
     --minimal-writing-year-column: 96px;

@@ -13,7 +13,7 @@ html:has(.detail-markdown) {
   width: 100%;
   max-width: 598px;
   margin: 0 auto;
-  padding: var(--space-xl) var(--space-md) var(--space-3xl);
+  padding: var(--space-xl) var(--space-md) var(--space-4xl);
   overflow-x: clip;
 }
 .detail-aside {

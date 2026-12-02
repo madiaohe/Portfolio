@@ -79,6 +79,15 @@ export function DetailPage({
     history.replaceState(null, '', `#${heading.id}`);
   };
 
+  const articleLanguage = item.markdown?.language ?? language;
+  const articleTitle = item.title[articleLanguage];
+  const originalLanguageNotice =
+    item.markdown && item.markdown.language !== language
+      ? item.markdown.language === 'zh'
+        ? 'Written in Chinese'
+        : '英文原文'
+      : null;
+
   useEffect(() => {
     document.title = `${item.title[language]} — Xu Xianyu`;
   }, [item, language]);
@@ -157,9 +166,13 @@ export function DetailPage({
           >
             <header className="detail-article-header">
               <h1 id="article-title" tabIndex={-1}>
-                {item.title[language]}
+                {articleTitle}
               </h1>
-              <time dateTime={item.publishedAt}>{formattedDate}</time>
+              <time dateTime={item.publishedAt}>
+                {originalLanguageNotice
+                  ? `${formattedDate} · ${originalLanguageNotice}`
+                  : formattedDate}
+              </time>
             </header>
             {item.markdown ? (
               <div className="detail-markdown">

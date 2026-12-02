@@ -1,11 +1,14 @@
 import { writingArticles, type LocalizedText } from './writing';
 import { projects } from './projects';
+import type { HomeLanguage } from './home-copy';
 
 type PublishedReferenceItem = {
   status?: 'published';
   href: string;
   title: LocalizedText;
   description?: LocalizedText;
+  /** Present when an entry's body stays in a single original language. */
+  contentLanguage?: HomeLanguage;
   // Projects use a full date; writing entries currently use a publication month.
   date: string;
 };
@@ -86,6 +89,7 @@ export const referenceSections: readonly ReferenceSection[] = [
             href: `/writing/${article.slug}`,
             title: article.title,
             description: article.description,
+            contentLanguage: article.markdown?.language,
             date: article.publishedAt.slice(0, 7),
           },
     ),

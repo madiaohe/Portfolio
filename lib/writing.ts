@@ -104,7 +104,7 @@ export const writingArticles: WritingArticle[] = [
     publishedAt: '2026-11-03',
     title: {
       zh: '有元素，没有结构：装备制造业人机界面困境的系统性分析',
-      en: '有元素，没有结构：装备制造业人机界面困境的系统性分析',
+      en: 'Elements Without Structure: A Systemic Analysis of HMI in Equipment Manufacturing',
     },
     description: {
       zh: '从 300 多家 OEM 的项目经验出发，梳理装备制造业 HMI 的界面现象、生产方式、经济约束与产业结构。',
@@ -115,6 +115,7 @@ export const writingArticles: WritingArticle[] = [
   },
   {
     slug: 'the-chaos-of-manufacturing-hmi',
+    status: 'draft',
     publishedAt: '2026-09-19',
     title: {
       zh: '制造业 HMI 的混乱',

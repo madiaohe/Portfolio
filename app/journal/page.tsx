@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { JournalList } from './journal-list';
-import { journalListEntries } from '../../lib/journal-list-entries';
-import './journal.css';
+import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-  title: 'Journal — XIANYU',
-  description: 'Notes on design, making, and everyday observations.',
+  title: 'Journal — Xu Xianyu',
+  robots: { index: false, follow: false },
 };
 
+// Placeholder route closed until published journal entries replace lib/journal-meta.ts.
 export default function JournalPage() {
-  return <JournalList entries={journalListEntries} />;
+  notFound();
 }

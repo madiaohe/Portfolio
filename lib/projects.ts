@@ -51,11 +51,19 @@ export type PublishedProject = {
 export type DraftProject = {
   slug: string;
   status: 'draft';
+  layout?: DetailLayout;
+  prototype?: ProjectPrototype;
   title: LocalizedText;
   description?: LocalizedText;
   // Draft content may be prepared locally, but it is excluded from routes and paging.
   publishedAt?: string;
   blocks?: WritingBlock[];
+  cover?: ShowcaseCover;
+  logo?: ShowcaseLogo;
+  gallery?: ShowcaseGalleryImage[];
+  galleryAspect?: ShowcaseGalleryAspect;
+  facts?: ShowcaseFact[];
+  chapters?: ShowcaseChapter[];
   references?: { en: string[]; zh: string[] };
 };
 
@@ -81,6 +89,7 @@ type ShowcaseFactsOverride = {
 };
 
 type ShowcaseProjectInput = Omit<PublishedProject, 'facts' | 'status'> & {
+  status?: 'published' | 'draft';
   facts?: ShowcaseFactsOverride;
 };
 
@@ -131,18 +140,32 @@ function createShowcaseFacts(
  * `facts.date` to a formatted label.
  */
 function createShowcaseProject(
+  project: ShowcaseProjectInput & { status: 'draft' },
+): DraftProject;
+function createShowcaseProject(
+  project: ShowcaseProjectInput & { status?: 'published' },
+): PublishedProject;
+function createShowcaseProject(
   project: ShowcaseProjectInput,
-): PublishedProject {
+): PublishedProject | DraftProject {
+  const facts = createShowcaseFacts(project.publishedAt, project.facts);
+  if (project.status === 'draft') {
+    return {
+      ...project,
+      status: 'draft',
+      facts,
+    };
+  }
   return {
     ...project,
     status: 'published',
-    facts: createShowcaseFacts(project.publishedAt, project.facts),
+    facts,
   };
 }
 
 export type InteractiveProjectInput = Omit<
   ShowcaseProjectInput,
-  'layout' | 'blocks' | 'prototype' | 'chapters'
+  'layout' | 'blocks' | 'prototype' | 'chapters' | 'status'
 > & {
   prototype: ProjectPrototype;
   chapters: ShowcaseChapter[];
@@ -302,6 +325,7 @@ export const projects: Project[] = [
   }),
   {
     slug: 'smart-indoor-climate',
+    status: 'draft',
     publishedAt: '2026-07-14',
     title: {
       zh: '室内环境智能调控系统',
@@ -329,6 +353,7 @@ export const projects: Project[] = [
   },
   createShowcaseProject({
     slug: 'shaanxibeiren-hmi',
+    status: 'draft',
     publishedAt: '2026-01-15',
     layout: 'showcase',
     logo: {
@@ -453,6 +478,7 @@ export const projects: Project[] = [
   },
   createShowcaseProject({
     slug: 'tesko-hmi',
+    status: 'draft',
     publishedAt: '2025-12-01',
     layout: 'showcase',
     logo: {
@@ -603,6 +629,7 @@ export const projects: Project[] = [
   // See docs/showcase-template.md.
   {
     slug: 'schneider-electric',
+    status: 'draft',
     publishedAt: '2025-03-03',
     layout: 'showcase',
     logo: {

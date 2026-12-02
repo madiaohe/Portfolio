@@ -14,6 +14,8 @@ const english = {
   profileEmailPrefix: ', or reach me via ',
   profileEmailLabel: 'email',
   profileSocialSuffix: '.',
+  copied: 'Copied',
+  copyFailed: 'Press Ctrl/⌘+C to copy',
   copyright: '© {year} Xu Xianyu. All rights reserved.',
 };
 
@@ -36,6 +38,8 @@ export const homeCopy: Record<
     profileEmailPrefix: ' 上找到我，或通过',
     profileEmailLabel: '电子邮件',
     profileSocialSuffix: '联系我。',
+    copied: '已复制',
+    copyFailed: '请手动复制',
     copyright: '© {year} Xu Xianyu 版权所有。',
   },
 };

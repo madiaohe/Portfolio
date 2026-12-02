@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { referenceSections, type ReferenceItem } from '@/lib/reference-home';
 import { homeCopy } from '@/lib/home-copy';
 import { MinimalHeader } from '@/components/blocks/minimal-header';
@@ -7,9 +8,58 @@ import { NotionMentionLink } from '@/components/ui/notion-mention-link';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 
+type ContactKey = 'github' | 'rednote' | 'email';
+
+const COPY_FEEDBACK_MS = 1800;
+
+async function copyText(text: string): Promise<boolean> {
+  if (!navigator.clipboard?.writeText) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function ReferenceHome() {
   const { language } = useSiteLanguage();
   const copy = homeCopy[language];
+  const [copiedContact, setCopiedContact] = useState<{
+    key: ContactKey;
+    ok: boolean;
+    value: string;
+  } | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const handleCopyContact = async (key: ContactKey, value: string) => {
+    const ok = await copyText(value);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    setCopiedContact({ key, ok, value });
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedContact(null);
+      copyTimerRef.current = null;
+    }, COPY_FEEDBACK_MS);
+  };
+
+  const renderContactTooltip = (key: ContactKey, value: string) => {
+    if (copiedContact?.key !== key) return value;
+    return copiedContact.ok
+      ? `${copy.copied} · ${value}`
+      : `${copy.copyFailed} · ${value}`;
+  };
+
   const copyright = copy.copyright.replace(
     '{year}',
     String(new Date().getFullYear()),
@@ -58,12 +108,35 @@ export function ReferenceHome() {
         ? monthYearFormatter.format(itemDate)
         : copy.comingSoon;
 
+    const contentLanguage =
+      item.status === 'published' ? item.contentLanguage : undefined;
+    const showLanguageTag =
+      Boolean(contentLanguage) && contentLanguage !== language;
+    const languageTagLabel =
+      contentLanguage === 'zh'
+        ? language === 'zh'
+          ? '中文原文'
+          : 'Written in Chinese'
+        : language === 'zh'
+          ? '英文原文'
+          : 'Written in English';
+
     const content = (
       <>
         <span className="minimal-writing-year" aria-hidden="true">
           {startsYear ? year : ''}
         </span>
-        <span className="minimal-writing-title">{item.title[language]}</span>
+        <span className="minimal-writing-title">
+          {item.title[language]}
+          {showLanguageTag ? (
+            <span
+              className="minimal-writing-lang"
+              aria-label={languageTagLabel}
+            >
+              {contentLanguage === 'zh' ? 'ZH' : 'EN'}
+            </span>
+          ) : null}
+        </span>
         {isDraft || !item.date ? (
           <span className="minimal-writing-date">{dateLabel}</span>
         ) : (
@@ -169,24 +242,74 @@ export function ReferenceHome() {
             </p>
             <p className="minimal-intro">
               {copy.profileSocialPrefix}
-              <Tooltip content="MaDiaohe" side="top">
-                <button type="button" className="minimal-pending-link">
+              <Tooltip
+                content={renderContactTooltip('github', 'MaDiaohe')}
+                open={copiedContact?.key === 'github' ? true : undefined}
+                side="top"
+              >
+                <button
+                  type="button"
+                  className="minimal-pending-link"
+                  aria-label={
+                    language === 'zh'
+                      ? '复制 GitHub 账号 MaDiaohe'
+                      : 'Copy GitHub handle MaDiaohe'
+                  }
+                  onClick={() => void handleCopyContact('github', 'MaDiaohe')}
+                >
                   GitHub
                 </button>
               </Tooltip>
               {copy.profileSocialJoin}
-              <Tooltip content="9493694295" side="top">
-                <button type="button" className="minimal-pending-link">
+              <Tooltip
+                content={renderContactTooltip('rednote', '9493694295')}
+                open={copiedContact?.key === 'rednote' ? true : undefined}
+                side="top"
+              >
+                <button
+                  type="button"
+                  className="minimal-pending-link"
+                  aria-label={
+                    language === 'zh'
+                      ? '复制小红书号 9493694295'
+                      : 'Copy RedNote ID 9493694295'
+                  }
+                  onClick={() =>
+                    void handleCopyContact('rednote', '9493694295')
+                  }
+                >
                   RedNote
                 </button>
               </Tooltip>
               {copy.profileEmailPrefix}
-              <Tooltip content="572987849@qq.com" side="top">
-                <button type="button" className="minimal-pending-link">
+              <Tooltip
+                content={renderContactTooltip('email', '572987849@qq.com')}
+                open={copiedContact?.key === 'email' ? true : undefined}
+                side="top"
+              >
+                <button
+                  type="button"
+                  className="minimal-pending-link"
+                  aria-label={
+                    language === 'zh'
+                      ? '复制邮箱 572987849@qq.com'
+                      : 'Copy email 572987849@qq.com'
+                  }
+                  onClick={() =>
+                    void handleCopyContact('email', '572987849@qq.com')
+                  }
+                >
                   {copy.profileEmailLabel}
                 </button>
               </Tooltip>
               {copy.profileSocialSuffix}
+              <output className="visually-hidden" aria-live="polite">
+                {copiedContact
+                  ? copiedContact.ok
+                    ? `${copy.copied} ${copiedContact.value}`
+                    : `${copy.copyFailed} ${copiedContact.value}`
+                  : ''}
+              </output>
             </p>
           </div>
 

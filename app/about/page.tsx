@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { AboutTimeline } from './about-timeline';
-import './about.css';
+import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
-  title: 'About',
-  description:
-    'The people, projects and experiences behind my design practice.',
+  title: 'About — Xu Xianyu',
+  robots: { index: false, follow: false },
 };
 
+// Placeholder route closed until real career details replace lib/about-experiences.ts.
 export default function AboutPage() {
-  return <AboutTimeline />;
+  notFound();
 }

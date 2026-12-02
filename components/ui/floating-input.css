@@ -433,6 +433,20 @@ html[data-minimal-theme='dark'] .floating-input-logo {
   transform: translate(calc(-50% - var(--fan-offset)), 0) scale(1);
 }
 
+/* Two-action fan: keep the pair balanced above the launcher when no top slot is present. */
+.floating-button[data-action-layout='fan']
+  .floating-button__fan:not(:has(.floating-button__action[data-action='top'])) {
+  --fan-offset: 36px;
+}
+.floating-button[data-action-layout='fan']
+  .floating-button__fan:not(:has(.floating-button__action[data-action='top']))
+  .floating-button__action:is(
+    [data-action='top-left'],
+    [data-action='top-right']
+  ) {
+  bottom: 16px;
+}
+
 .floating-button__action:enabled:hover,
 .floating-button__action[aria-pressed='true'] {
   background: var(--muted);
@@ -457,6 +471,11 @@ html[data-minimal-theme='dark'] .floating-input-logo {
 .floating-button__action-icon svg {
   width: 16px;
   height: 16px;
+}
+
+.site-quick-actions .floating-button__action-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
 .floating-button__action-icon .floating-input-logo {
@@ -666,15 +685,22 @@ html[data-minimal-theme='dark']
   font-weight: var(--font-weight-medium);
 }
 @media (max-width: 520px) {
-  .floating-button[data-action-layout='toolbar'] .floating-button__fan {
+  .floating-button[data-action-layout='toolbar']:has(
+      .floating-button__view-tabs
+    )
+    .floating-button__fan {
     border-radius: var(--space-md);
   }
-  .floating-button[data-action-layout='toolbar']
+  .floating-button[data-action-layout='toolbar']:has(
+      .floating-button__view-tabs
+    )
     .floating-button__fan
     > .floating-button__separator:nth-last-child(2) {
     display: none;
   }
-  .floating-button[data-action-layout='toolbar']
+  .floating-button[data-action-layout='toolbar']:has(
+      .floating-button__view-tabs
+    )
     .floating-button__action-group:last-child {
     flex-basis: 100%;
     justify-content: center;
