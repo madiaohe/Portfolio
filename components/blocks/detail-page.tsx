@@ -4,8 +4,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import type { LocalizedText, WritingBlock } from '@/lib/writing';
-import type { HomeLanguage } from '@/lib/home-copy';
+import type {
+  LocalizedText,
+  WritingBlock,
+  WritingMarkdown,
+} from '@/lib/writing';
 import { markdownHeadings } from '@/lib/markdown-headings';
 import { MinimalHeader } from '@/components/blocks/minimal-header';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
@@ -18,7 +21,7 @@ export type DetailItem = {
   publishedAt: string;
   title: LocalizedText;
   blocks: WritingBlock[];
-  markdown?: { body: string; language: HomeLanguage };
+  markdown?: WritingMarkdown;
   references?: { en: string[]; zh: string[] };
 };
 
@@ -36,29 +39,40 @@ export function DetailPage({
   collection,
   hrefPrefix,
   clientBackNavigation = false,
+  showBackLink = false,
 }: {
   item: DetailItem;
-  backHref: string;
-  backLabel: LocalizedText;
+  backHref?: string;
+  backLabel?: LocalizedText;
   tocLabel: LocalizedText;
   collection: readonly DetailPagerItem[];
   hrefPrefix: string;
   clientBackNavigation?: boolean;
+  showBackLink?: boolean;
 }) {
   const { language } = useSiteLanguage();
+  const markdownBody = item.markdown
+    ? 'body' in item.markdown
+      ? item.markdown.body
+      : item.markdown[language]
+    : null;
+  const fixedMarkdownLanguage =
+    item.markdown && 'language' in item.markdown
+      ? item.markdown.language
+      : undefined;
   const bodyHeadings = useMemo(
-    () => (item.markdown ? markdownHeadings(item.markdown.body) : []),
-    [item.markdown],
+    () => (markdownBody ? markdownHeadings(markdownBody) : []),
+    [markdownBody],
   );
   const headings = useMemo(
     () =>
-      item.markdown
+      markdownBody
         ? bodyHeadings.map(({ id, label }) => ({
             id,
             text: { zh: label, en: label },
           }))
         : item.blocks.filter((block) => block.type === 'heading'),
-    [item.blocks, item.markdown, bodyHeadings],
+    [item.blocks, markdownBody, bodyHeadings],
   );
   const [activeHeading, setActiveHeading] = useState(headings[0]?.id ?? '');
   const reduced = useReducedMotion() ?? false;
@@ -79,11 +93,11 @@ export function DetailPage({
     history.replaceState(null, '', `#${heading.id}`);
   };
 
-  const articleLanguage = item.markdown?.language ?? language;
+  const articleLanguage = fixedMarkdownLanguage ?? language;
   const articleTitle = item.title[articleLanguage];
   const originalLanguageNotice =
-    item.markdown && item.markdown.language !== language
-      ? item.markdown.language === 'zh'
+    fixedMarkdownLanguage && fixedMarkdownLanguage !== language
+      ? fixedMarkdownLanguage === 'zh'
         ? 'Written in Chinese'
         : '英文原文'
       : null;
@@ -146,8 +160,10 @@ export function DetailPage({
         <aside className="detail-aside">
           <ArticleDirectory
             clientBackNavigation={clientBackNavigation}
-            backHref={backHref}
-            backLabel={backLabel[language]}
+            backHref={showBackLink ? backHref : undefined}
+            backLabel={
+              showBackLink && backLabel ? backLabel[language] : undefined
+            }
             tocLabel={tocLabel[language]}
             items={headings.map((heading) => heading.text[language])}
             value={activeIndex}
@@ -159,9 +175,7 @@ export function DetailPage({
             className="detail-prose"
             aria-labelledby="article-title"
             lang={
-              item.markdown?.language === 'zh'
-                ? 'zh-CN'
-                : item.markdown?.language
+              fixedMarkdownLanguage === 'zh' ? 'zh-CN' : fixedMarkdownLanguage
             }
           >
             <header className="detail-article-header">
@@ -174,7 +188,7 @@ export function DetailPage({
                   : formattedDate}
               </time>
             </header>
-            {item.markdown ? (
+            {markdownBody ? (
               <div className="detail-markdown">
                 <Markdown
                   remarkPlugins={[remarkGfm]}
@@ -206,7 +220,7 @@ export function DetailPage({
                     ),
                   }}
                 >
-                  {item.markdown.body}
+                  {markdownBody}
                 </Markdown>
               </div>
             ) : (

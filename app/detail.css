@@ -137,6 +137,7 @@ html:has(.detail-markdown) {
   border-collapse: collapse;
   font-size: var(--text-meta);
   line-height: var(--leading-body);
+  overflow-wrap: normal;
 }
 .detail-prose .detail-markdown th,
 .detail-prose .detail-markdown td {
@@ -255,6 +256,11 @@ html:has(.detail-markdown) {
     margin-top: var(--space-lg);
   }
 }
+@media (max-width: 959px) {
+  .detail-aside:not(:has(> .article-directory > a)) {
+    display: none;
+  }
+}
 @media (min-width: 640px) {
   .detail-shell {
     padding-top: var(--space-5xl);
@@ -273,7 +279,16 @@ html:has(.detail-markdown) {
     margin: 0;
   }
 }
-@media (min-width: 1081px) {
+@media (min-width: 960px) {
+  .detail-shell {
+    margin-left: max(224px, calc((100% - 598px) / 2));
+    margin-right: auto;
+  }
+  .detail-aside {
+    width: 184px;
+  }
+}
+@media (min-width: 1200px) {
   .detail-aside {
     left: 80px;
     width: 200px;

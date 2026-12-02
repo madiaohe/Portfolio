@@ -1,7 +1,12 @@
 import type { HomeLanguage } from './home-copy';
-import elementsWithoutStructure from '../content/writing/elements-without-structure.md?raw';
+import elementsWithoutStructureZh from '../content/writing/elements-without-structure.md?raw';
+import elementsWithoutStructureEn from '../content/writing/elements-without-structure.en.md?raw';
 
 export type LocalizedText = Record<HomeLanguage, string>;
+
+export type WritingMarkdown =
+  | { body: string; language: HomeLanguage }
+  | LocalizedText;
 
 /**
  * Template selection shared by projects and writing articles.
@@ -75,8 +80,8 @@ export type PublishedWritingArticle = {
   title: LocalizedText;
   description: LocalizedText;
   blocks: WritingBlock[];
-  /** Original Markdown; its language stays independent of the site controls. */
-  markdown?: { body: string; language: HomeLanguage };
+  /** Single-language Markdown ({ body, language }) or localized Markdown ({ zh, en }). */
+  markdown?: WritingMarkdown;
   cover?: ShowcaseCover;
   logo?: ShowcaseLogo;
   gallery?: ShowcaseGalleryImage[];
@@ -108,10 +113,13 @@ export const writingArticles: WritingArticle[] = [
     },
     description: {
       zh: '从 300 多家 OEM 的项目经验出发，梳理装备制造业 HMI 的界面现象、生产方式、经济约束与产业结构。',
-      en: 'An analysis of HMI challenges in equipment manufacturing, from interface symptoms to economic constraints and industry structure. Written in Chinese.',
+      en: 'Drawn from projects with over 300 OEMs, a systemic analysis of HMI challenges in equipment manufacturing—from interface symptoms and production workflows to economic constraints and industry structure.',
     },
     blocks: [],
-    markdown: { body: elementsWithoutStructure, language: 'zh' },
+    markdown: {
+      zh: elementsWithoutStructureZh,
+      en: elementsWithoutStructureEn,
+    },
   },
   {
     slug: 'the-chaos-of-manufacturing-hmi',

@@ -7,11 +7,12 @@
 改成 Showcase 或放入示例 Journal。
 
 - 在 `writingArticles` 顶部加入文章的唯一 `slug`、原文日期、标题与摘要。
-- `blocks` 设为 `[]`，设置 `markdown: { body: importedMarkdown, language: 'zh' }`；
+- `blocks` 设为 `[]`，双语文章设置 `markdown: { zh: zhMarkdown, en: enMarkdown }`，
+  单语言文章设置 `markdown: { body: importedMarkdown, language: 'zh' }`；
   未提供 Markdown 的既有文章继续使用 `blocks`。
-- 单语言文章保留原文，不自动翻译正文；可为 `title` 提供中英文标题以保持首页列表和
-  元信息排版一致，当站点语言与 `markdown.language` 不同时，首页列表会显示轻量的
-  `ZH` / `EN` 标识，详情页保留原文标题与正文并注明原文语言。
+- 单语言文章保留原文，不自动翻译正文；当站点语言与 `markdown.language` 不同时，
+  首页列表会显示轻量的 `ZH` / `EN` 标识，详情页保留原文标题与正文并注明原文语言。
+  双语 Markdown 文章随站点语言切换标题、正文与左侧目录，不显示语言标签。
 - 正文不包含 YAML 笔记属性和重复的文章总标题；用 `##` 标记主章节，`###`
   标记小节。主章节自动进入目录，并生成可直接访问的锚点。
 - 支持普通 Markdown、GFM 表格、列表、引用、代码块及图片；不执行 HTML 或 MDX。

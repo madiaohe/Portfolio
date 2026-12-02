@@ -89,7 +89,10 @@ export const referenceSections: readonly ReferenceSection[] = [
             href: `/writing/${article.slug}`,
             title: article.title,
             description: article.description,
-            contentLanguage: article.markdown?.language,
+            contentLanguage:
+              article.markdown && 'language' in article.markdown
+                ? article.markdown.language
+                : undefined,
             date: article.publishedAt.slice(0, 7),
           },
     ),

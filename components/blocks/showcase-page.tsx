@@ -72,14 +72,16 @@ export function ShowcasePage({
   collection,
   hrefPrefix,
   clientBackNavigation = false,
+  showBackLink = false,
 }: {
   item: ShowcaseItem;
-  backHref: string;
-  backLabel: LocalizedText;
+  backHref?: string;
+  backLabel?: LocalizedText;
   tocLabel: LocalizedText;
   collection: readonly DetailPagerItem[];
   hrefPrefix: string;
   clientBackNavigation?: boolean;
+  showBackLink?: boolean;
 }) {
   const { language } = useSiteLanguage();
   const reduced = useReducedMotion() ?? false;
@@ -140,8 +142,10 @@ export function ShowcasePage({
         <aside className="detail-aside">
           <ArticleDirectory
             clientBackNavigation={clientBackNavigation}
-            backHref={backHref}
-            backLabel={backLabel[language]}
+            backHref={showBackLink ? backHref : undefined}
+            backLabel={
+              showBackLink && backLabel ? backLabel[language] : undefined
+            }
             tocLabel={tocLabel[language]}
             items={headings.map((heading) => heading[language])}
             value={activeIndex}
