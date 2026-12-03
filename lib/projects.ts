@@ -656,8 +656,8 @@ export const projects: Project[] = [
     },
     title: { zh: '施耐德', en: 'Schneider Electric' },
     description: {
-      zh: '面向工业现场 HMI 的多分辨率交互原型，涵盖离线配置、系统设置与诊断监控，并支持 6 档实体屏分辨率切换。',
-      en: 'A multi-resolution interactive HMI prototype for industrial field devices, covering offline configuration, system settings and diagnostics across six panel resolutions.',
+      zh: '一套面向工业现场 HMI 的多分辨率设计系统与交互原型，覆盖 1920 × 1080 至 480 × 272 六档物理屏尺寸，涵盖离线配置、系统设置与诊断监控。',
+      en: 'A multi-resolution industrial HMI design system and interactive prototype spanning six panel sizes from 1920 × 1080 down to 480 × 272, covering offline configuration, system settings and diagnostics.',
     },
     prototype: {
       src: '/prototypes/schneider-electric/index.html',
@@ -688,104 +688,48 @@ export const projects: Project[] = [
         { zh: '交互原型', en: 'Interactive prototype' },
       ],
     },
-    galleryAspect: '16 / 9',
-    gallery: [
-      {
-        src: '/media/schneider-electric/01-offline.png',
-        alt: 'Schneider Electric — offline status',
-      },
-      {
-        src: '/media/schneider-electric/02-network-on.png',
-        alt: 'Schneider Electric — network connected',
-      },
-      {
-        src: '/media/schneider-electric/03-setting.png',
-        alt: 'Schneider Electric — settings dialog',
-      },
-      {
-        src: '/media/schneider-electric/04-setting-popup.png',
-        alt: 'Schneider Electric — settings popup',
-      },
-      {
-        src: '/media/schneider-electric/05-offline-self-test.png',
-        alt: 'Schneider Electric — offline self-test COM2',
-      },
-      {
-        src: '/media/schneider-electric/06-io-driver-config.png',
-        alt: 'Schneider Electric — IO driver configuration',
-      },
-      {
-        src: '/media/schneider-electric/07-io-equipment-config.png',
-        alt: 'Schneider Electric — IO equipment configuration',
-      },
-      {
-        src: '/media/schneider-electric/08-wireless-4g.png',
-        alt: 'Schneider Electric — wireless 4G',
-      },
-      {
-        src: '/media/schneider-electric/09-wireless-wifi-popup.png',
-        alt: 'Schneider Electric — wireless Wi-Fi link popup',
-      },
-      {
-        src: '/media/schneider-electric/10-vpn-online.png',
-        alt: 'Schneider Electric — VPN online',
-      },
-    ],
     chapters: [
       {
         id: 'overview',
-        heading: { zh: '概览', en: 'Overview' },
+        heading: { zh: '项目概览', en: 'Overview' },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '施耐德电气在工业自动化与能源管理领域深耕多年。这个项目聚焦工业现场设备的人机界面（HMI）：工程师需要在本地或远程完成 IO 驱动、IO 设备、无线 4G/Wi-Fi、VPN 等硬件的发现、连接、配置与自检。过去这些操作分散在多个工具和密集的参数表中，学习成本高，也容易在配置中途出错。',
-              en: 'Schneider Electric is a long-standing leader in industrial automation and energy management. This project focuses on the human-machine interface (HMI) for industrial field devices: engineers need to discover, connect, configure, and self-test hardware such as IO drivers, IO equipment, wireless 4G/Wi-Fi, and VPN channels, both locally and remotely. In the past these tasks were scattered across multiple tools and dense parameter sheets — hard to learn and easy to break midway through a configuration.',
+              zh: '施耐德工业现场 HMI 需要部署在尺寸跨度极大的硬件面板上——从 4.3 寸的 480 × 272 到 21 寸的 1920 × 1080。项目核心是用一套统一的设计系统与信息架构，把分散的网络、IO、无线 4G/Wi-Fi、VPN、串口自检与系统诊断整合进来，让工程师无论面对哪一种规格的屏幕，都能沿用同一套操作心智完成调试。',
+              en: 'Industrial field HMIs are deployed across panels that vary dramatically in physical size—from compact 480 × 272 screens to full-HD 1920 × 1080 displays. The core goal of this project is a single design system and information architecture that brings network, IO, wireless 4G/Wi-Fi, VPN, serial self-tests and diagnostics together, so engineers follow the same mental model regardless of panel size.',
             },
           },
         ],
       },
       {
-        id: 'gallery',
-        heading: { zh: '滚动浏览', en: 'Gallery' },
-        hideHeading: true,
-        blocks: [{ type: 'gallery' }],
-      },
-      {
-        id: 'goals',
-        heading: { zh: '设计目标', en: 'Design goals' },
+        id: 'design-system',
+        heading: {
+          zh: '多分辨率与日夜设计系统',
+          en: 'Multi-resolution & theming',
+        },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '把复杂的设备配置收敛成一个清晰、可视、可引导的流程：让工程师在几分钟内走完「上电 → 连接 → 配置 → 自检 → 上线」的完整链路，并在任何一步出现问题时，都能被明确地看到、定位与修复，而不是靠经验和反复试错。',
-              en: 'Fold complex device configuration into a clear, visual, guided flow: let engineers walk the full path from power-on to connect, configure, self-test, and go live within minutes, and make any failure visible, locatable, and recoverable instead of relying on experience and trial and error.',
+              zh: '为避免简单等比缩放导致小屏文字过小或触控区失效，系统将 6 档分辨率归纳为 5 级密度策略，通过语义 Token 联动控制字号、间距、卡片与触控目标尺寸。在 800 × 480 及以下规格中，顶部硬件状态条自动隐去文字仅保留图标；进入 480 × 272 紧凑模式后，左侧导航转为纯图标布局、日夜切换收起为单按钮，并配合零位移悬浮滚动条维持稳定版面。同时提供浅色与深色两套工业高对比主题，适配强光车间与暗室值守环境。',
+              en: 'Instead of naive proportional scaling—which makes text illegible and touch targets unusable on small panels—the system maps six resolutions onto five density profiles driven by semantic tokens for typography, spacing and control sizing. At 800 × 480 and below, top status blocks drop labels for icons; in the 480 × 272 compact profile, the sidebar collapses to icon-only navigation and a single-button theme toggle, paired with zero-shift overlay scrollbars. Both light and dark high-contrast industrial themes are built in for bright shop floors and dim control rooms.',
             },
           },
         ],
       },
       {
-        id: 'capabilities',
-        heading: { zh: '核心能力', en: 'Key capabilities' },
+        id: 'interaction',
+        heading: {
+          zh: '信息架构与防误操作',
+          en: 'Information architecture & safeguards',
+        },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '· 状态可视化：首页直观区分「在线 / 离线 / 自检中」，网络与 VPN 状态一目了然；\n· 配置向导：IO 驱动、IO 设备、无线 4G/Wi-Fi、VPN 逐项引导，减少记忆负担；\n· 自检与排障：离线自检（COM2）把故障定位前置，现场不用来回排查；\n· 安全连接：Secure Connect 与 VPN 成为远程接入的默认路径，远程运维更可控。',
-              en: '· Status-first visibility: the home screen separates online / offline / self-testing at a glance, with network and VPN states always visible;\n· Guided configuration: IO drivers, IO equipment, wireless 4G/Wi-Fi and VPN are configured step by step, reducing cognitive load;\n· Self-test and troubleshooting: offline self-test (COM2) surfaces faults early, so field visits are less about guessing;\n· Secure connectivity: Secure Connect and VPN are the default remote access path, making remote operations more controlled.',
-            },
-          },
-        ],
-      },
-      {
-        id: 'innovation',
-        heading: { zh: '设计语言与创新', en: 'Design language & innovation' },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '界面采用深色工业视觉，用状态色（在线绿、离线灰）传达实时反馈，危险操作均以弹窗二次确认。创新点在于「状态驱动的信息架构」：不按功能菜单平铺，而是围绕设备生命周期（上电 → 连接 → 配置 → 自检 → 上线）组织界面，新手可以按步骤完成，同时保留高级配置的深度；输入与交互兼容中文输入法与键盘操作，适配现场与远程两种使用场景。',
-              en: 'The interface uses a dark industrial visual language, with status colors (green for online, grey for offline) carrying real-time feedback and destructive actions guarded by confirmation dialogs. The innovation is a status-driven information architecture: instead of flattening functions into menus, the UI is organized around the device lifecycle — power-on, connect, configure, self-test, go live — so newcomers can follow the steps while advanced configuration depth stays accessible. Input and interactions support Chinese IME composition and keyboard operation, suiting both field and remote scenarios.',
+              zh: '界面围绕「离线配置 / 系统设置 / 诊断监控」三大主模块展开，顶部常驻 ETH、Wi-Fi、4G 与 VPN 硬件状态条，点击即可直达对应配置页。所有子页面统一采用主卡片式分组，并加入面向现场触控的防误操作机制：修改参数后直接离开页面会触发未保存更改拦截弹窗，输入框自动唤起数字或全尺寸虚拟键盘，保存动作提供明确的过程与结果反馈。',
+              en: 'Navigation is structured around three primary sections—Offline, System and Diagnostics—while a persistent top strip surfaces ETH, Wi-Fi, 4G and VPN states as direct shortcuts to their configuration pages. Sub-pages share a unified master-card layout with field-oriented safeguards: navigating away with unsaved edits triggers a confirmation guard, inputs summon numeric or full on-screen keyboards, and save actions provide explicit progress and outcome feedback.',
             },
           },
         ],
@@ -797,8 +741,8 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '原型默认以 1920 × 1080 进入离线配置主页。点击底部工具条右侧的「原型控制台」，可以在 1920 × 1080 到 480 × 272 六档实体屏分辨率间实时切换，观察不同尺寸下的信息密度与布局适配；也可以点击顶部硬件状态条、左侧导航、虚拟键盘以及左下角日夜模式开关完整体验配置与诊断流程。',
-              en: 'The prototype opens on the Offline Configuration home at 1920 × 1080. Open Prototype controls from the bottom bar to switch across six panel resolutions from 1920 × 1080 down to 480 × 272 and inspect density adaptation; use the top status strip, left navigation, virtual keyboard and sidebar day/night toggle to explore configuration and diagnostics.',
+              zh: '原型默认以 1920 × 1080 进入离线配置主页。点击底部工具条右侧的「原型控制台」，可在 6 档实体屏分辨率间实时切换，重点对比 1920 × 1080、1024 × 600 与 480 × 272 下的导航、状态条与表单密度变化。你也可以进入 Network 或 Wireless 任意修改一项参数后切换页面触发未保存拦截，点击左下角开关切换日夜主题，或体验串口自检与诊断轮询。',
+              en: 'The prototype opens on Offline Configuration at 1920 × 1080. Open Prototype controls from the bottom bar to switch across all six panel resolutions—comparing 1920 × 1080, 1024 × 600 and 480 × 272 shows how navigation, status strips and form density adapt. You can also edit any parameter in Network or Wireless and switch pages to trigger the unsaved-changes guard, toggle light/dark themes from the bottom-left sidebar, or run serial self-tests and diagnostic polls.',
             },
           },
         ],
@@ -810,7 +754,7 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '本作品为纯前端交互原型，所有网络接口、串口自检、Wi-Fi 扫描、VPN 状态和诊断轮询均为本地模拟数据，未连接真实工业设备或云端服务。点击控制台中的「重新开始」或刷新页面可恢复初始演示状态。',
+              zh: '本作品为纯前端交互原型，所有网络接口、串口自检、Wi-Fi 扫描、VPN 状态与诊断轮询均为本地模拟数据，未连接真实工业设备或云端服务。点击控制台中的「重新开始」或刷新页面可恢复初始演示状态。',
               en: 'This prototype runs entirely in the browser with simulated states for network interfaces, serial self-tests, Wi-Fi scanning, VPN status and diagnostic polling, and is not connected to field hardware or cloud services. Use Restart demo or reload the page to restore the initial state.',
             },
           },

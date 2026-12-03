@@ -74,7 +74,7 @@ node scripts/import-renbo-prototype.mjs '/path/to/20261019无锡仁博智能油�
 - 原型入口：`public/prototypes/schneider-electric/index.html`。
 - 原始开发仓库名称：`Schneider Electric`（React + Vite + Tailwind CSS + Zustand），仍在原位置独立维护。
 - 原型通过底部「原型控制台」提供 6 档固定硬件分辨率切换（`1920 × 1080`、`1366 × 768`、`1280 × 800`、`1024 × 600`、`800 × 480`、`480 × 272`）与「重新开始」，默认以 `1920 × 1080` 进入并按容器等比缩放（Fit），不展示原仓库顶部调试栏及其他模拟开关。
-- 说明页 `/work/schneider-electric/about` 沿用原有 Logo、10 张画廊截图与章节内容，并补充体验路径与演示范围。
+- 说明页 `/work/schneider-electric/about` 保留项目 Logo 与元信息，采用精炼的文字章节聚焦 6 档分辨率 / 5 级密度设计系统、信息架构与防误操作、体验路径与演示范围（不再展示旧版截图画廊）。
 
 更新快照时，确认源仓库检出目标分支且已安装依赖，在作品集根目录执行：
 
