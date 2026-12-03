@@ -218,7 +218,7 @@ FloatingButton 的动作按钮复用 `Tooltip`：鼠标悬浮或键盘聚焦时�
 ## 项目控制面板与模板
 
 `components/blocks/project-controls.tsx` 及同名 CSS 提供共享控制面板，接收
-`ProjectPrototypeControls` 数据、当前场景、按钮 ref 和受控开关/动作回调。
-组件管理定位、关闭、初始聚焦、焦点返回及单选键盘行为；场景、描述和演示密码按配置显示。
-工作台项目工具条包含两场景示例，并可关闭场景配置来检查仅重置状态；未配置密码时不显示密码区。
+`ProjectPrototypeControls` 数据、当前场景/分辨率、按钮 ref 和受控开关/动作回调。
+组件管理定位、关闭、初始聚焦、焦点返回及单选键盘行为；场景、分辨率网格、描述和演示密码按配置显示。
+工作台项目工具条包含示例场景与分辨率开关，可组合或关闭来检查仅重置状态；未配置密码时不显示密码区。
 项目路由通过 `createInteractiveProject()` 复用完整体验，见 [交互项目模板](project-template.md)。

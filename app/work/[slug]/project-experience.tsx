@@ -63,10 +63,13 @@ export function ProjectExperience({
   const controlsEnabled = prototype.controls !== false;
   const controls = prototype.controls || undefined;
   const initialScenario = controls?.scenarios?.[0]?.value ?? '';
+  const initialResolution = controls?.resolutions?.[0]?.value ?? '';
   const selectedScenario = useRef(initialScenario);
+  const selectedResolution = useRef(initialResolution);
   const initializedFrame = useRef<Window | null>(null);
   const [generation, setGeneration] = useState(0);
   const [scenario, setScenario] = useState(initialScenario);
+  const [resolution, setResolution] = useState(initialResolution);
   const [loaded, setLoaded] = useState(false);
   const [artboard, setArtboard] = useState<Artboard | null>(null);
 
@@ -122,6 +125,8 @@ export function ProjectExperience({
           initializedFrame.current = frameRef.current?.contentWindow ?? null;
           if (selectedScenario.current)
             post('scenario', selectedScenario.current);
+          if (selectedResolution.current)
+            post('resolution', selectedResolution.current);
         }
         setLoaded(true);
         post('language');
@@ -254,11 +259,19 @@ export function ProjectExperience({
                 setScenario(value);
                 send('scenario', value);
               }}
+              resolution={resolution}
+              onResolutionChange={(value) => {
+                selectedResolution.current = value;
+                setResolution(value);
+                send('resolution', value);
+              }}
               onRestart={() => {
                 setLoaded(false);
                 setArtboard(null);
                 selectedScenario.current = initialScenario;
                 setScenario(initialScenario);
+                selectedResolution.current = initialResolution;
+                setResolution(initialResolution);
                 setGeneration((value) => value + 1);
               }}
               onClose={dismissScenes}

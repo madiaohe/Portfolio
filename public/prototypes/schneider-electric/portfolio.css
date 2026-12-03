@@ -1,0 +1,34 @@
+/* Integration-only presentation. Device styles remain in vendor/. */
+:root,
+html {
+  min-width: 0;
+  margin: 0;
+  background: transparent;
+}
+
+body,
+#root {
+  min-width: 0;
+  margin: 0;
+  background: transparent !important;
+}
+
+body {
+  overflow: hidden;
+}
+
+[data-portfolio-shell] {
+  background: transparent !important;
+}
+
+[data-portfolio-sim-restore] {
+  display: none !important;
+}
+
+[data-portfolio-artboard] {
+  box-shadow: none !important;
+}
+
+[data-portfolio-artboard][data-theme='light'] {
+  border-color: rgba(15, 23, 30, 0.14) !important;
+}

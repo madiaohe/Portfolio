@@ -93,6 +93,62 @@
   font-size: var(--text-caption);
   color: var(--muted-foreground);
 }
+.project-controls__resolutions {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2xs) var(--space-sm) var(--space-sm);
+  border: 0;
+}
+.project-controls__group-label {
+  display: block;
+  width: 100%;
+  margin: 0 0 var(--space-2xs);
+  padding: 0;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-meta);
+  color: var(--muted-foreground);
+}
+.project-controls__resolution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2xs);
+}
+.project-controls__resolution {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--space-xl) - var(--space-3xs));
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.project-controls__resolution:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.project-controls__resolution:has(input:checked) {
+  border-color: var(--muted-foreground);
+  background: var(--muted);
+  color: var(--foreground);
+}
+.project-controls__resolution input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.project-controls__resolution-label {
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .project-controls__footer {
   padding: var(--space-sm);
   border-top: 1px solid var(--border);
@@ -133,10 +189,12 @@
   color: var(--foreground);
 }
 .project-controls button:focus-visible,
-.project-controls__scene:has(input:focus-visible) {
+.project-controls__scene:has(input:focus-visible),
+.project-controls__resolution:has(input:focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.project-controls__scene input:focus-visible {
+.project-controls__scene input:focus-visible,
+.project-controls__resolution input:focus-visible {
   outline: none;
 }

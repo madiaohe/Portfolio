@@ -88,6 +88,10 @@ controls: {
       description: { zh: '无数据时的界面', en: 'The interface without data.' },
     },
   ],
+  resolutions: [
+    { value: '1920x1080', label: '1920 × 1080', width: 1920, height: 1080 },
+    { value: '800x480', label: '800 × 480', width: 800, height: 480 },
+  ],
   credentials: [
     { label: { zh: '访客', en: 'Viewer' }, value: '0000' },
   ],
@@ -95,11 +99,12 @@ controls: {
 ```
 
 - `scenarios` 可以有任意数量的选项；`value` 非空且唯一，与原型适配层的场景标识一致。
-- 第一项是初始场景，每次新建或重置 iframe 后应用一次；语言与说明切换不会重新应用场景。
-- `label` 必填，`description` 可选，均使用 `{ zh, en }`。
+- `resolutions` 用于多分辨率原型；每项需提供非空唯一的 `value`、展示 `label` 及有限正数 `width` / `height`。
+- `scenarios` 与 `resolutions` 的第一项均为初始值，每次新建或重置 iframe 后应用一次；语言与说明切换不会重复应用。
+- `label` 必填，`description` 可选，场景文案均使用 `{ zh, en }`。
 - `credentials` 仅用于公开的演示账号；角色和密码随项目配置，省略时不显示此区域。
-- `/components#floating-button` 勾选项目工具条可体验共享面板，再切换示例场景开关，
-  检查自定义两场景、无描述、无密码和仅重置状态。
+- `/components#floating-button` 勾选项目工具条可体验共享面板，再切换示例场景与分辨率开关，
+  检查不同控制组合和仅重置状态。
 
 ## 原型接入与验收
 

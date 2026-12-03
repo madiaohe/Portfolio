@@ -23,6 +23,8 @@ export function ProjectControls({
   zh,
   scenario,
   onScenarioChange,
+  resolution,
+  onResolutionChange,
   onRestart,
   onClose,
 }: {
@@ -33,12 +35,16 @@ export function ProjectControls({
   zh: boolean;
   scenario: string;
   onScenarioChange: (value: string) => void;
+  resolution?: string;
+  onResolutionChange?: (value: string) => void;
   onRestart: () => void;
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDialogElement>(null);
-  const groupId = useId();
+  const scenarioGroupId = useId();
+  const resolutionGroupId = useId();
   const scenarios = controls.scenarios ?? [];
+  const resolutions = controls.resolutions ?? [];
   const dismiss = useCallback(() => {
     if (panelRef.current?.contains(document.activeElement))
       triggerRef.current?.focus({ preventScroll: true });
@@ -149,7 +155,7 @@ export function ProjectControls({
             >
               <input
                 type="radio"
-                name={groupId}
+                name={scenarioGroupId}
                 value={item.value}
                 checked={scenario === item.value}
                 onChange={() => onScenarioChange(item.value)}
@@ -166,6 +172,36 @@ export function ProjectControls({
               </span>
             </label>
           ))}
+        </fieldset>
+      )}
+      {resolutions.length > 0 && onResolutionChange && (
+        <fieldset
+          className="project-controls__resolutions"
+          aria-label={zh ? '分辨率选择' : 'Resolution selection'}
+        >
+          <legend className="project-controls__group-label">
+            {zh ? '分辨率' : 'Resolution'}
+          </legend>
+          <div className="project-controls__resolution-grid">
+            {resolutions.map((item) => (
+              <label
+                className="project-controls__resolution"
+                key={item.value}
+                aria-label={item.label}
+              >
+                <input
+                  type="radio"
+                  name={resolutionGroupId}
+                  value={item.value}
+                  checked={resolution === item.value}
+                  onChange={() => onResolutionChange(item.value)}
+                />
+                <span className="project-controls__resolution-label">
+                  {item.label}
+                </span>
+              </label>
+            ))}
+          </div>
         </fieldset>
       )}
       <footer className="project-controls__footer">

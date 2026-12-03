@@ -36,9 +36,9 @@
 复用 `usePopoverPortalPosition` 测量按钮和面板；默认在按钮右侧展开，间隔 16px，
 底部与按钮对齐。右侧空间不足时移到整条工具条上方，保持 16px 间隔和视口留白；
 窗口尺寸、内容高度变化时重新定位，短屏限制面板高度并允许内部滚动。
-面板采用非模态 dialog：标题与关闭动作、可配置的场景单选卡片、
-重新开始及可选演示密码分组展示。点击卡片或方向键直接切换场景。
-场景数量、标识、中英文标签/描述与演示账号来自 `prototype.controls`。
+面板采用非模态 dialog：标题与关闭动作、可配置的场景单选卡片、分辨率单选网格、
+重新开始及可选演示密码分组展示。点击卡片或方向键直接切换场景或分辨率。
+场景与分辨率的数量、标识、中英文标签/描述与演示账号来自 `prototype.controls`。
 省略该字段时只提供重置，设为 `false` 时省略控制台入口和面板。
 不再提供右下角独立入口。面板打开时工具条保持可见，聚焦当前选中的场景；
 关闭按钮或 Escape 返回控制台按钮，点击面板外或切换说明页时收起。
@@ -68,6 +68,22 @@ node scripts/import-renbo-prototype.mjs '/path/to/20261019无锡仁博智能油�
 带适配层的入口及来源清单。源码仓库只读。更新后检查差异并重新验证，再明确选择需要提交的文件。
 生成的原始快照从 Oxlint / Oxfmt 中排除，接入适配层和导入脚本仍执行检查。
 
+## 第二个接入：施耐德 HMI
+
+- 项目 slug：`schneider-electric`。
+- 原型入口：`public/prototypes/schneider-electric/index.html`。
+- 原始开发仓库名称：`Schneider Electric`（React + Vite + Tailwind CSS + Zustand），仍在原位置独立维护。
+- 原型通过底部「原型控制台」提供 6 档固定硬件分辨率切换（`1920 × 1080`、`1366 × 768`、`1280 × 800`、`1024 × 600`、`800 × 480`、`480 × 272`）与「重新开始」，默认以 `1920 × 1080` 进入并按容器等比缩放（Fit），不展示原仓库顶部调试栏及其他模拟开关。
+- 说明页 `/work/schneider-electric/about` 沿用原有 Logo、10 张画廊截图与章节内容，并补充体验路径与演示范围。
+
+更新快照时，确认源仓库检出目标分支且已安装依赖，在作品集根目录执行：
+
+```sh
+node scripts/import-schneider-prototype.mjs '/path/to/Schneider Electric'
+```
+
+脚本以只读方式将构建输入复制到临时目录，自动修正 `/assets/` 相对路径、注入 `portfolio-prototype` 通信桥接并执行 `vite build --base=./`，最后输出静态产物到 `public/prototypes/schneider-electric/vendor/`，生成带 `<base href="./vendor/" />` 与 `../portfolio.css` 的入口及 `snapshot.json`。源仓库保持零改动。
+
 ## 体验与通信
 
 仁博初始场景为运行报警，刷新页面回到同一场景。项目省略作品集原型控制台，
@@ -75,9 +91,10 @@ node scripts/import-renbo-prototype.mjs '/path/to/20261019无锡仁博智能油�
 原开发版本的预览控制器和独立配色预览仅用于原仓库评审。
 
 父页和适配层使用 `portfolio-prototype` 消息通道，只接受同源且来自预期窗口的消息。
-`initialize` / `ready` 完成加载握手，`language` 同步中英文，`scenario` 切换有限场景；
+`initialize` / `ready` 完成加载握手，`language` 同步中英文，`scenario` 切换有限场景，
+`resolution` 切换预设分辨率；
 `background` 同步站点语义背景色以消除 iframe 的默认白色画布，设备内部配色不变。
-每个 iframe 首次握手时应用配置的第一个场景，语言和视图切换不重复应用。
+每个 iframe 首次握手时应用配置的第一个场景和分辨率，语言和视图切换不重复应用。
 原型内仍可独立切换中英日语言。
 网站深浅主题只影响体验容器，保留设备界面自身配色。
 

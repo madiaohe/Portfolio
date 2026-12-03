@@ -10,6 +10,13 @@ import type {
   WritingBlock,
 } from './writing';
 
+export type ProjectPrototypeResolution = {
+  value: string;
+  label: string;
+  width: number;
+  height: number;
+};
+
 export type ProjectPrototypeControls = {
   /** The first scene is also the initial scene after loading or restarting. */
   scenarios?: {
@@ -17,6 +24,8 @@ export type ProjectPrototypeControls = {
     label: LocalizedText;
     description?: LocalizedText;
   }[];
+  /** The first resolution is also the initial resolution after loading or restarting. */
+  resolutions?: ProjectPrototypeResolution[];
   /** Public demo credentials only. Never put real credentials in project data. */
   credentials?: { label: LocalizedText; value: string }[];
 };
@@ -192,6 +201,22 @@ export function createInteractiveProject(
   )
     throw new Error(
       `Scenario values must be non-empty and unique: ${project.slug}`,
+    );
+  const resolutions = (controls || undefined)?.resolutions ?? [];
+  const resolutionValues = resolutions.map((item) => item.value);
+  if (
+    resolutionValues.some((value) => !value.trim()) ||
+    new Set(resolutionValues).size !== resolutionValues.length ||
+    resolutions.some(
+      (item) =>
+        !Number.isFinite(item.width) ||
+        !Number.isFinite(item.height) ||
+        item.width <= 0 ||
+        item.height <= 0,
+    )
+  )
+    throw new Error(
+      `Resolution options must be valid and unique: ${project.slug}`,
     );
   return createShowcaseProject({
     ...project,
@@ -622,43 +647,47 @@ export const projects: Project[] = [
       },
     ],
   },
-  // Reference showcase template: a project with layout: 'showcase' renders
-  // the image-led ShowcasePage. Supply title, logo, facts (date / role /
-  // type and any custom rows), gallery images + galleryAspect, and chapters;
-  // place a { type: 'gallery' } block in a chapter to render the images.
-  // See docs/showcase-template.md.
-  {
+  createInteractiveProject({
     slug: 'schneider-electric',
-    status: 'draft',
     publishedAt: '2025-03-03',
-    layout: 'showcase',
     logo: {
       src: '/media/schneider-electric-logo.png',
       alt: 'Schneider Electric logo',
     },
     title: { zh: '施耐德', en: 'Schneider Electric' },
-    blocks: createProjectTemplateBlocks(),
-    facts: [
-      {
-        label: { zh: '时间', en: 'Date' },
-        value: { zh: '2025 年 3 月', en: 'March 2025' },
-      },
-      {
-        label: { zh: '角色', en: 'Role' },
-        value: [
-          { zh: 'UI 设计师', en: 'UI Designer' },
-          { zh: 'UX 设计师', en: 'UX Designer' },
+    description: {
+      zh: '面向工业现场 HMI 的多分辨率交互原型，涵盖离线配置、系统设置与诊断监控，并支持 6 档实体屏分辨率切换。',
+      en: 'A multi-resolution interactive HMI prototype for industrial field devices, covering offline configuration, system settings and diagnostics across six panel resolutions.',
+    },
+    prototype: {
+      src: '/prototypes/schneider-electric/index.html',
+      width: 1920,
+      height: 1080,
+      controls: {
+        resolutions: [
+          {
+            value: '1920x1080',
+            label: '1920 × 1080',
+            width: 1920,
+            height: 1080,
+          },
+          { value: '1366x768', label: '1366 × 768', width: 1366, height: 768 },
+          { value: '1280x800', label: '1280 × 800', width: 1280, height: 800 },
+          { value: '1024x600', label: '1024 × 600', width: 1024, height: 600 },
+          { value: '800x480', label: '800 × 480', width: 800, height: 480 },
+          { value: '480x272', label: '480 × 272', width: 480, height: 272 },
         ],
       },
-      {
-        label: { zh: '类型', en: 'Type' },
-        value: [
-          { zh: 'HMI', en: 'HMI' },
-          { zh: '工业设计', en: 'Industrial design' },
-          { zh: '交互设计', en: 'Interaction design' },
-        ],
-      },
-    ],
+    },
+    facts: {
+      date: { zh: '2025 年 3 月', en: 'March 2025' },
+      type: [
+        { zh: 'HMI', en: 'HMI' },
+        { zh: '工业设计', en: 'Industrial design' },
+        { zh: '交互设计', en: 'Interaction design' },
+        { zh: '交互原型', en: 'Interactive prototype' },
+      ],
+    },
     galleryAspect: '16 / 9',
     gallery: [
       {
@@ -761,8 +790,34 @@ export const projects: Project[] = [
           },
         ],
       },
+      {
+        id: 'try-it',
+        heading: { zh: '建议体验路径', en: 'Try it' },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '原型默认以 1920 × 1080 进入离线配置主页。点击底部工具条右侧的「原型控制台」，可以在 1920 × 1080 到 480 × 272 六档实体屏分辨率间实时切换，观察不同尺寸下的信息密度与布局适配；也可以点击顶部硬件状态条、左侧导航、虚拟键盘以及左下角日夜模式开关完整体验配置与诊断流程。',
+              en: 'The prototype opens on the Offline Configuration home at 1920 × 1080. Open Prototype controls from the bottom bar to switch across six panel resolutions from 1920 × 1080 down to 480 × 272 and inspect density adaptation; use the top status strip, left navigation, virtual keyboard and sidebar day/night toggle to explore configuration and diagnostics.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'scope',
+        heading: { zh: '演示范围', en: 'Demo scope' },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '本作品为纯前端交互原型，所有网络接口、串口自检、Wi-Fi 扫描、VPN 状态和诊断轮询均为本地模拟数据，未连接真实工业设备或云端服务。点击控制台中的「重新开始」或刷新页面可恢复初始演示状态。',
+              en: 'This prototype runs entirely in the browser with simulated states for network interfaces, serial self-tests, Wi-Fi scanning, VPN status and diagnostic polling, and is not connected to field hardware or cloud services. Use Restart demo or reload the page to restore the initial state.',
+            },
+          },
+        ],
+      },
     ],
-  },
+  }),
 ];
 
 export const publishedProjects = projects.filter(

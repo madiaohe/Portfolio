@@ -191,6 +191,13 @@ const DEMO_PROJECT_SCENARIOS = [
   },
 ];
 
+const DEMO_PROJECT_RESOLUTIONS = [
+  { value: '1920x1080', label: '1920 × 1080', width: 1920, height: 1080 },
+  { value: '1280x800', label: '1280 × 800', width: 1280, height: 800 },
+  { value: '800x480', label: '800 × 480', width: 800, height: 480 },
+  { value: '480x272', label: '480 × 272', width: 480, height: 272 },
+];
+
 function FloatingInputDemo({
   floating,
   zh,
@@ -215,7 +222,9 @@ function FloatingInputDemo({
   const [controlsOpen, setControlsOpen] = useState(false);
   const controlsTrigger = useRef<HTMLButtonElement>(null);
   const [withScenarios, setWithScenarios] = useState(true);
+  const [withResolutions, setWithResolutions] = useState(true);
   const [demoScenario, setDemoScenario] = useState('overview');
+  const [demoResolution, setDemoResolution] = useState('1920x1080');
   const closeControls = useCallback(() => setControlsOpen(false), []);
   const input = (
     <CapsuleInput
@@ -299,19 +308,30 @@ function FloatingInputDemo({
           : 'Project toolbar (with prototype controls)'}
       </label>
       {projectActions && (
-        <label className="inline-flex items-center gap-xs text-meta">
-          <input
-            type="checkbox"
-            checked={withScenarios}
-            onChange={(event) => {
-              setWithScenarios(event.target.checked);
-              setDemoScenario('overview');
-            }}
-          />
-          {zh
-            ? '配置示例场景（关闭后仅保留重置）'
-            : 'Example scenes (off: restart only)'}
-        </label>
+        <div className="flex flex-wrap items-center gap-sm">
+          <label className="inline-flex items-center gap-xs text-meta">
+            <input
+              type="checkbox"
+              checked={withScenarios}
+              onChange={(event) => {
+                setWithScenarios(event.target.checked);
+                setDemoScenario('overview');
+              }}
+            />
+            {zh ? '配置示例场景' : 'Example scenes'}
+          </label>
+          <label className="inline-flex items-center gap-xs text-meta">
+            <input
+              type="checkbox"
+              checked={withResolutions}
+              onChange={(event) => {
+                setWithResolutions(event.target.checked);
+                setDemoResolution('1920x1080');
+              }}
+            />
+            {zh ? '配置分辨率切换' : 'Resolution options'}
+          </label>
+        </div>
       )}
       <FloatingButton
         placement="contained"
@@ -437,7 +457,10 @@ function FloatingInputDemo({
       <ProjectControls
         id="gallery-prototype-controls"
         open={projectActions && controlsOpen}
-        controls={{ scenarios: withScenarios ? DEMO_PROJECT_SCENARIOS : [] }}
+        controls={{
+          scenarios: withScenarios ? DEMO_PROJECT_SCENARIOS : [],
+          resolutions: withResolutions ? DEMO_PROJECT_RESOLUTIONS : [],
+        }}
         triggerRef={controlsTrigger}
         zh={zh}
         scenario={demoScenario}
@@ -445,8 +468,14 @@ function FloatingInputDemo({
           setDemoScenario(value);
           setSubmitted(value);
         }}
+        resolution={demoResolution}
+        onResolutionChange={(value) => {
+          setDemoResolution(value);
+          setSubmitted(value);
+        }}
         onRestart={() => {
           setDemoScenario('overview');
+          setDemoResolution('1920x1080');
           setSubmitted(zh ? '已重置演示' : 'Demo restarted');
         }}
         onClose={closeControls}
