@@ -32,7 +32,19 @@ git -C ../portfolio-restored branch -a
 
 克隆后的其他分支可从 `origin/<分支名>` 恢复为本地分支。
 
-## Netlify
+## 腾讯云轻量应用服务器（主站 `xuxianyu.com`）
+
+当前线上主域名为 `https://xuxianyu.com`（`www.xuxianyu.com` 308 跳转至主域名），托管于腾讯云中国香港轻量应用服务器（Ubuntu 24.04 LTS）：
+
+- 反向代理与自动 HTTPS：Caddy（`/etc/caddy/Caddyfile`），自动签发并续期 Let's Encrypt 证书，开启 `zstd` / `gzip` 压缩，并设置 `X-Frame-Options: SAMEORIGIN`。
+- 主站服务：`systemd` 服务 `portfolio` 以 `ubuntu` 用户运行 `vinext start -H 127.0.0.1 -p 3000`（`NODE_ENV=production`、`URL=https://xuxianyu.com`、`VINEXT_TRUST_PROXY=1`、`VINEXT_TRUSTED_HOSTS=xuxianyu.com,www.xuxianyu.com`）。
+- 独立原型挂载：`/prototypes/filtra/*` 由 Caddy 直接从 `/var/www/filter/` 提供静态文件服务（`/assets/*` 长缓存，`index.html` `no-cache`）。
+- 自动部署：
+  - 主站：推送 `codex/emil-minimal` 触发 `.github/workflows/deploy.yml`，在 GitHub Actions 中执行类型检查与 `npm run build`，通过 `rsync` 同步 `dist/`、`public/` 与包清单到 `/var/www/portfolio/`（仅在 `package-lock.json` 变化时在服务器执行 `npm ci --omit=dev`），随后重启 `portfolio` 服务并做本地健康检查。
+  - `Filtra` 原型：推送独立私有仓库 `madiaohe/Filter` 的 `release` 分支触发其 `.github/workflows/deploy.yml`，构建并同步静态产物到 `/var/www/filter/`，不影响本仓库。
+- GitHub Actions 所需 Secrets（两仓库各自配置，严禁写入源码）：`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_SSH_KEY`、`DEPLOY_SSH_KNOWN_HOSTS`。
+
+## Netlify（备用部署）
 
 本项目使用 Vinext、React 和 Vite，有服务端路由及 `/api/notion-mention-link`，通过 Nitro 的 Netlify 适配器部署。
 

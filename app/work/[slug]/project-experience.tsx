@@ -233,7 +233,7 @@ export function ProjectExperience({
               ref={frameRef}
               src={prototype.src}
               title={`${title[language]} — ${zh ? '可交互原型' : 'Interactive prototype'}`}
-              allow="fullscreen"
+              allow={prototype.allow ?? 'fullscreen'}
               onLoad={() => {
                 setLoaded(true);
                 send('initialize', language);

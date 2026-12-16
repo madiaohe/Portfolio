@@ -6,9 +6,7 @@ export const SITE_DESCRIPTION =
   'Xu Xianyu is an HMI and interaction designer working in equipment manufacturing. Interactive HMI prototypes, case studies, and systems-thinking essays.';
 
 export const SITE_URL =
-  process.env.URL ||
-  process.env.DEPLOY_PRIME_URL ||
-  'https://xuxianyu.netlify.app';
+  process.env.URL || process.env.DEPLOY_PRIME_URL || 'https://xuxianyu.com';
 
 export const DEFAULT_OG_IMAGE = {
   url: '/media/og-cover.png',

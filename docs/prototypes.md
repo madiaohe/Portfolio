@@ -84,6 +84,20 @@ node scripts/import-schneider-prototype.mjs '/path/to/Schneider Electric'
 
 脚本以只读方式将构建输入复制到临时目录，自动修正 `/assets/` 相对路径、注入 `portfolio-prototype` 通信桥接并执行 `vite build --base=./`，最后输出静态产物到 `public/prototypes/schneider-electric/vendor/`，生成带 `<base href="./vendor/" />` 与 `../portfolio.css` 的入口及 `snapshot.json`。源仓库保持零改动。
 
+## 第三个接入：滤盾（Filtra）
+
+- 项目 slug：`filtra`（替代早期草稿占位 `filter-cartridge-lifecycle`）。
+- 原型入口：`/prototypes/filtra/index.html?embed=portfolio`（`iframe` `allow` 扩展为 `fullscreen; camera`，用于人脸识别演示；`controls: false`，直接复用原型内置的可折叠控制栏与四端任务视图）。
+- 原始开发仓库：独立私有仓库 `madiaohe/Filter`（`prototype/` 为 React 19 + Vite 8 + Tailwind CSS 4 + TypeScript 7 纯前端应用，Hash 路由四端合一）。
+- **持续迭代机制（不提交静态快照到本仓库）**：
+  - 与已定稿的仁博、施耐德不同，`Filter` 会持续迭代，静态产物不放入 `public/prototypes/filtra/`，避免反复提交构建产物导致本仓库膨胀。
+  - 嵌入适配直接内置在 `Filter` 源码中（`TaskView.tsx` 仅将 `?preview=1` 视为缩略图预览、`portfolioBridge.ts` 监听同源 `portfolio-prototype` 消息并同步语言与背景、`StationShell` 嵌入时默认收起底部控制栏）。
+  - 线上（`xuxianyu.com`）由 Caddy 将 `/prototypes/filtra/*` 直接映射到服务器目录 `/var/www/filter/`，保持严格同源（含 `postMessage` 与 `BroadcastChannel`）。
+  - 本地 `npm run dev` 时，`vite.config.ts` 默认将 `/prototypes/filtra` 代理到 `https://xuxianyu.com`；如需联调本地 `Filter`，在 `Filter/prototype` 运行 `npx vite --base=/prototypes/filtra/`，再以 `FILTER_PROXY_TARGET=http://127.0.0.1:5173 npm run dev` 启动本站。
+  - Netlify 备用站点通过 `netlify.toml` 将 `/prototypes/filtra/*` 反向代理至 `https://xuxianyu.com/prototypes/filtra/:splat`。
+
+更新线上 `Filtra` 原型时，日常开发留在 `Filter` 的 `main` 分支；确认对外发布后，将 `main` 合并到 `release` 并推送，`Filter` 仓库的 GitHub Actions（`.github/workflows/deploy.yml`）会自动执行 `npm run build:portfolio` 并同步至服务器 `/var/www/filter/`，无需改动或重构建本仓库。
+
 ## 体验与通信
 
 仁博初始场景为运行报警，刷新页面回到同一场景。项目省略作品集原型控制台，

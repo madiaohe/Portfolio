@@ -1,6 +1,14 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "npm run build:netlify"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/prototypes/filtra/*"
+  to = "https://xuxianyu.com/prototypes/filtra/:splat"
+  status = 200
+  force = true

@@ -1,0 +1,95 @@
+name: Deploy Portfolio
+
+on:
+  push:
+    branches:
+      - codex/emil-minimal
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-portfolio
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync built application to server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          rsync -az --delete --delay-updates \
+            -e "$SSH_CMD" \
+            dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:/var/www/portfolio/dist/"
+          rsync -az --delete --delay-updates \
+            -e "$SSH_CMD" \
+            public/ "${DEPLOY_USER}@${DEPLOY_HOST}:/var/www/portfolio/public/"
+          rsync -az \
+            -e "$SSH_CMD" \
+            package.json package-lock.json next.config.ts \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/var/www/portfolio/"
+
+      - name: Install runtime deps if changed and restart service
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" 'bash -s' <<'EOF'
+          set -euo pipefail
+          cd /var/www/portfolio
+          LOCK_HASH="$(sha256sum package-lock.json | awk "{print \$1}")"
+          PREV_HASH="$(cat .lock-sha256 2>/dev/null || true)"
+          if [ "$LOCK_HASH" != "$PREV_HASH" ] || [ ! -d node_modules ]; then
+            echo "Installing production dependencies..."
+            npm ci --omit=dev --no-audit --no-fund
+            printf '%s\n' "$LOCK_HASH" > .lock-sha256
+          else
+            echo "Production dependencies unchanged; skipping npm ci."
+          fi
+          sudo systemctl restart portfolio
+          for i in $(seq 1 15); do
+            if sudo systemctl is-active --quiet portfolio && curl -sf --max-time 3 http://127.0.0.1:3000/ >/dev/null; then
+              echo "Portfolio service is healthy."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Portfolio service failed health check." >&2
+          sudo journalctl -u portfolio -n 30 --no-pager >&2 || true
+          exit 1
+          EOF
