@@ -1,34 +1,34 @@
 # 更新与部署说明
 
-本仓库（`madiaohe/Portfolio`，**公开仓库**）的生产代码分支为 `codex/emil-minimal`（不要与 GitHub 旧默认分支 `main` 混淆）。保留这条分支的完整提交历史；其他本地分支无需删除或推送。
+本仓库（`madiaohe/Portfolio`，**公开仓库**）的生产与默认代码分支为 `main`（已于 2026-12-17 由原生产分支 `codex/emil-minimal` 收口而来，最早 2 个初始提交保留在本地标签 `archive/legacy-main-v1` 及合并历史中）。保留这条分支的完整提交历史；其他本地分支无需删除或推送。
 
 ## 常见更新速查（人 & AI 共用）
 
 | 想更新什么 | 在哪个仓库操作 | 标准发布动作 |
 | --- | --- | --- |
 | **`Filtra`（`/work/filtra`）的界面、交互或数据** | 独立私有仓库 `madiaohe/Filter`（勿改本仓库） | 平时改 `main`；确认上线时在 `Filter` 根目录运行 `./scripts/release.sh`（推送 `release` 分支触发自动同步） |
-| **首页、文章、`/work/filtra/about` 说明页、样式或配置** | 本仓库（`codex/emil-minimal`） | 按 [验证规范](validation.md) 检查 → 明确 `git add` 相关文件 → `git push -u origin HEAD:refs/heads/codex/emil-minimal` |
-| **仁博 / 施耐德原型快照** | 本仓库（`codex/emil-minimal`） | 先按 [原型接入规范](prototypes.md) 运行对应导入脚本，再按上一行推送 |
+| **首页、文章、`/work/filtra/about` 说明页、样式或配置** | 本仓库（`main`） | 按 [验证规范](validation.md) 检查 → 明确 `git add` 相关文件 → `git push -u origin HEAD:refs/heads/main` |
+| **仁博 / 施耐德原型快照** | 本仓库（`main`） | 先按 [原型接入规范](prototypes.md) 运行对应导入脚本，再按上一行推送 |
 
 - 纯文档改动（不涉及页面代码或配置）可在提交信息末尾加 `[skip ci]`，避免触发重复构建与重启。
-- 仅在用户明确要求同步或发布时推送 `codex/emil-minimal`；推送前务必保留用户未提交的无关改动。
+- 仅在用户明确要求同步或发布时推送 `main`；推送前务必保留用户未提交的无关改动。
 
 ## 禁止事项
 
 - 禁止将 `Filtra` 的构建产物、源码或 `Filter` 的 `docs/` / `source/` 复制到本仓库。
-- 禁止使用 `git push --all`、`git push --mirror` 或对 `codex/emil-minimal` 强制推送。
+- 禁止使用 `git push --all`、`git push --mirror` 或对 `main` 强制推送。
 - 禁止通过 SSH 登录服务器直接手改 `/var/www/portfolio/` 或 `/var/www/filter/`（下次自动部署会直接覆盖）。
 - 禁止提交私钥、密码、`.env*`、`.netlify/state.json` 或本机用户名路径，也禁止在聊天中打印私钥或 Secrets。
 
 ## 只推送当前分支
 
-确认当前位于 `codex/emil-minimal`，提交需要发布的改动，然后执行：
+确认当前位于 `main`，提交需要发布的改动，然后执行：
 
 ```sh
-git push -u origin HEAD:refs/heads/codex/emil-minimal
+git push -u origin HEAD:refs/heads/main
 ```
 
-该命令只更新 GitHub 上的 `codex/emil-minimal`。不要使用 `git push --all` 或 `git push --mirror`。当前分支的祖先提交会随之上传，但不会创建其他本地分支对应的远程分支。
+该命令只更新 GitHub 上的 `main`。不要使用 `git push --all` 或 `git push --mirror`。当前分支的祖先提交会随之上传，但不会创建其他本地分支对应的远程分支。
 
 ## 本地历史备份
 
@@ -58,13 +58,13 @@ git -C ../portfolio-restored branch -a
 - 主站服务：`systemd` 服务 `portfolio` 以 `ubuntu` 用户运行 `vinext start -H 127.0.0.1 -p 3000`（`NODE_ENV=production`、`URL=https://xuxianyu.com`、`VINEXT_TRUST_PROXY=1`、`VINEXT_TRUSTED_HOSTS=xuxianyu.com,www.xuxianyu.com`）。
 - 独立原型挂载：`/prototypes/filtra/*` 由 Caddy 直接从 `/var/www/filter/` 提供静态文件服务（`/assets/*` 长缓存，`index.html` `no-cache`）。
 - 自动部署：
-  - 主站：推送 `codex/emil-minimal` 触发 `.github/workflows/deploy.yml`，在 GitHub Actions 中执行类型检查与 `npm run build`，通过 `rsync` 同步 `dist/`、`public/` 与包清单到 `/var/www/portfolio/`（仅在 `package-lock.json` 变化时在服务器执行 `npm ci --omit=dev`），随后重启 `portfolio` 服务并做本地健康检查。
+  - 主站：推送 `main` 触发 `.github/workflows/deploy.yml`，在 GitHub Actions 中执行类型检查与 `npm run build`，通过 `rsync` 同步 `dist/`、`public/` 与包清单到 `/var/www/portfolio/`（仅在 `package-lock.json` 变化时在服务器执行 `npm ci --omit=dev`），随后重启 `portfolio` 服务并做本地健康检查。
   - `Filtra` 原型：推送独立私有仓库 `madiaohe/Filter` 的 `release` 分支触发其 `.github/workflows/deploy.yml`，构建并同步静态产物到 `/var/www/filter/`，不影响本仓库。
 - GitHub Actions 所需 Secrets（两仓库各自配置，严禁写入源码）：`DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_SSH_KEY`、`DEPLOY_SSH_KNOWN_HOSTS`。
 
 ### 回滚与排错
 
-- 线上出现问题时采用 **fix forward**：在 `codex/emil-minimal` 上提交修复或 `git revert <commit>` 后重新推送，不要手改服务器文件。
+- 线上出现问题时采用 **fix forward**：在 `main` 上提交修复或 `git revert <commit>` 后重新推送，不要手改服务器文件。
 - 查看自动部署日志：
   ```sh
   gh run list --repo madiaohe/Portfolio --limit 5
@@ -88,7 +88,7 @@ git -C ../portfolio-restored branch -a
 本项目使用 Vinext、React 和 Vite，有服务端路由及 `/api/notion-mention-link`，通过 Nitro 的 Netlify 适配器部署。
 
 - GitHub 仓库：`madiaohe/Portfolio`
-- Production branch：`codex/emil-minimal`
+- Production branch：`main`
 - Build command：`npm run build:netlify`
 - Publish directory：`dist`
 - Node.js：22
@@ -103,6 +103,6 @@ npm run build:netlify
 
 常规开发继续使用 `npm run dev`；普通 Node 服务构建继续使用 `npm run build` 和 `npm start`。
 
-连接 GitHub 后，推送到生产分支即可触发 Netlify 自动构建和发布。旧的 GitHub `main` 分支不会因为推送当前分支而改变。
+连接 GitHub 后，推送到生产分支 `main` 即可触发 Netlify 自动构建和发布。
 
 参考：[Vinext 多平台部署](https://github.com/cloudflare/vinext#other-platforms-via-nitro)、[Nitro Netlify 适配器](https://nitro.build/deploy/providers/netlify)、[Netlify 生产部署](https://docs.netlify.com/deploy/deploy-types/production-deploy/)。

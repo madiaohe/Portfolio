@@ -3,7 +3,7 @@ name: Deploy Portfolio
 on:
   push:
     branches:
-      - codex/emil-minimal
+      - main
   workflow_dispatch:
 
 concurrency:
