@@ -10,13 +10,24 @@ import {
   FileText,
   ImagePlus,
   Languages,
+  Maximize2,
   Moon,
   Puzzle,
+  RotateCcw,
   Sun,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  COEXIST_INTRO_DURATION_MS,
+  COEXIST_INTRO_PHASES,
+  COEXIST_INTRO_REVEAL_PROGRESS,
+  CoexistIntro,
+  getCoexistIntroPhase,
+} from '@/components/blocks/coexist-intro';
 import { ProjectControls } from '@/components/blocks/project-controls';
+import { CoexistMark } from '@/components/ui/coexist-mark';
 import { PromptInput } from '@/components/ui/prompt-input';
 import { FloatingButton } from '@/components/ui/floating-button';
 import { CapsuleInput } from '@/components/ui/capsule-input';
@@ -990,6 +1001,84 @@ const SECTIONS: GallerySection[] = [
     ),
   },
   {
+    id: 'coexist-mark',
+    en: 'Coexist Mark',
+    zh: 'Coexist 图形标',
+    description: {
+      en: 'Lossless brand symbol aligned to its true 76.755 circumcircle center for wobble-free 120° rotation.',
+      zh: '从原稿无损提取的品牌图形标，按 76.755 真实外接圆心对齐，120° 旋转零偏心。',
+    },
+    render: (zh) => (
+      <section
+        id="coexist-mark"
+        className="gallery-section"
+        aria-label="Coexist Mark"
+      >
+        <div className="gallery-demo coexist-mark-demo">
+          <div className="coexist-mark-demo__row coexist-mark-demo__row--light">
+            {[16, 20, 24, 36, 56, 84].map((size) => (
+              <div key={size} className="coexist-mark-demo__cell">
+                <CoexistMark
+                  size={size}
+                  className="coexist-mark-demo__spin"
+                  title="coexist"
+                />
+                <span>{size}</span>
+              </div>
+            ))}
+          </div>
+          <div className="coexist-mark-demo__row coexist-mark-demo__row--dark">
+            {[20, 32, 56].map((size) => (
+              <div key={size} className="coexist-mark-demo__cell">
+                <CoexistMark
+                  size={size}
+                  className="coexist-mark-demo__spin"
+                  title="coexist"
+                />
+                <span>{size}</span>
+              </div>
+            ))}
+          </div>
+          <p className="coexist-mark-demo__hint">
+            {zh
+              ? '悬停任意图形标可测试 120° 同心旋转。'
+              : 'Hover any mark to inspect concentric 120° rotation.'}
+          </p>
+        </div>
+        <pre>
+          <code>{'<CoexistMark size={24} title="coexist" />'}</code>
+        </pre>
+      </section>
+    ),
+  },
+  {
+    id: 'coexist-intro',
+    en: 'Coexist Intro',
+    zh: 'Coexist 开场动效',
+    description: {
+      en: 'Solid black disc carved by three native geometric arcs, then an aperture push-through into the white gallery page.',
+      zh: '纯黑正圆由三条原生等宽圆弧旋切为一分为三，定格后穿过中心留白完成光圈推镜退场。',
+    },
+    render: (zh) => (
+      <section
+        id="coexist-intro"
+        className="gallery-section"
+        aria-label="Coexist Intro"
+      >
+        <div className="gallery-demo coexist-intro-demo ui-scope">
+          <CoexistIntroDemo zh={zh} />
+        </div>
+        <pre>
+          <code>
+            {
+              '<CoexistIntro\n  mode="fullscreen"\n  active={showIntro}\n  onReveal={revealPage}\n  onComplete={() => setShowIntro(false)}\n/>'
+            }
+          </code>
+        </pre>
+      </section>
+    ),
+  },
+  {
     id: 'scroll-autoplay',
     en: 'Scroll Autoplay',
     zh: '滚动自动播放',
@@ -1022,6 +1111,7 @@ const BLOCK_IDS = new Set([
   'floating-agent',
   'article-directory',
   'library-directory',
+  'coexist-intro',
   'scroll-autoplay',
 ]);
 const COMPONENT_SECTIONS = SECTIONS.filter((s) => !BLOCK_IDS.has(s.id));
@@ -1421,5 +1511,239 @@ function ScrollAutoplayDemo({ zh }: { zh: boolean }) {
         zh ? '滚动下方区域播放图片' : 'Scroll this area to play the images'
       }
     />
+  );
+}
+
+const INTRO_SPEEDS = [0.25, 0.5, 1] as const;
+
+function CoexistIntroDemo({ zh }: { zh: boolean }) {
+  const [replayKey, setReplayKey] = useState(0);
+  const [speed, setSpeed] = useState<number>(1);
+  const [scrubProgress, setScrubProgress] = useState<number | null>(null);
+  const [stageFinished, setStageFinished] = useState(false);
+  const [fullscreenKey, setFullscreenKey] = useState<number | null>(null);
+
+  const stagePageRef = useRef<HTMLDivElement>(null);
+  const rangeRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLSpanElement>(null);
+  const phaseRef = useRef<HTMLSpanElement>(null);
+  const fullscreenTriggerRef = useRef<HTMLButtonElement>(null);
+
+  const syncStageReadout = useCallback(
+    (progress: number) => {
+      const clamped = progress <= 0 ? 0 : progress >= 1 ? 1 : progress;
+      if (rangeRef.current) {
+        rangeRef.current.value = String(Math.round(clamped * 1000));
+      }
+      if (timeRef.current) {
+        const sec = ((clamped * COEXIST_INTRO_DURATION_MS) / 1000).toFixed(2);
+        const total = (COEXIST_INTRO_DURATION_MS / 1000).toFixed(2);
+        timeRef.current.textContent = `${sec}s / ${total}s`;
+      }
+      if (phaseRef.current) {
+        const phase = getCoexistIntroPhase(clamped);
+        phaseRef.current.textContent = zh ? phase.zh : phase.en;
+      }
+      const page = stagePageRef.current;
+      if (page) {
+        if (clamped <= COEXIST_INTRO_REVEAL_PROGRESS) {
+          page.style.opacity = '0';
+          page.style.transform = 'scale(0.965)';
+        } else {
+          const u =
+            (clamped - COEXIST_INTRO_REVEAL_PROGRESS) /
+            (1 - COEXIST_INTRO_REVEAL_PROGRESS);
+          const eased = 1 - Math.pow(1 - u, 3);
+          page.style.opacity = eased.toFixed(3);
+          page.style.transform = `scale(${(0.965 + 0.035 * eased).toFixed(4)})`;
+        }
+      }
+    },
+    [zh],
+  );
+
+  useEffect(() => {
+    syncStageReadout(scrubProgress ?? 0);
+  }, [scrubProgress, replayKey, syncStageReadout]);
+
+  const handleReplay = () => {
+    setScrubProgress(null);
+    setStageFinished(false);
+    setReplayKey((key) => key + 1);
+  };
+
+  const handlePhaseJump = (startMs: number) => {
+    const target = Math.min(0.995, (startMs + 1) / COEXIST_INTRO_DURATION_MS);
+    setStageFinished(false);
+    setScrubProgress(target);
+  };
+
+  const handleFullscreenClose = useCallback(() => {
+    setFullscreenKey(null);
+    window.requestAnimationFrame(() => {
+      fullscreenTriggerRef.current?.focus();
+    });
+  }, []);
+
+  const showOverlay = scrubProgress !== null || !stageFinished;
+
+  return (
+    <div className="coexist-intro-demo__wrap">
+      <div
+        className="coexist-intro-demo__stage"
+        aria-label={zh ? '开场动效预览舞台' : 'Intro animation stage'}
+      >
+        <div ref={stagePageRef} className="coexist-intro-demo__mock">
+          <div className="coexist-intro-demo__corner">
+            <CoexistMark size={20} className="coexist-mark-demo__spin" />
+          </div>
+          <div className="coexist-intro-demo__mock-body">
+            <div className="coexist-intro-demo__mock-header">
+              <Image
+                src="/media/xu-xianyu-avatar.jpg"
+                alt=""
+                width={32}
+                height={32}
+                className="coexist-intro-demo__mock-avatar"
+              />
+              <div>
+                <div className="coexist-intro-demo__mock-name">
+                  {zh ? '徐现雨' : 'Xu Xianyu'}
+                </div>
+                <div className="coexist-intro-demo__mock-meta">
+                  {zh ? '合肥 · 安徽 · 中国' : 'Hefei, Anhui, China'}
+                </div>
+              </div>
+            </div>
+            <p className="coexist-intro-demo__mock-lead">
+              {zh
+                ? '工业人机交互与数字产品设计师，探索秩序、留白与人与系统之间的共生关系。'
+                : 'Designing industrial HMI and digital systems—exploring order, restraint, and coexistence.'}
+            </p>
+            <div className="coexist-intro-demo__mock-list" aria-hidden="true">
+              <div className="coexist-intro-demo__mock-row">
+                <span>2026</span>
+                <strong>
+                  {zh ? '陕北人印刷设备 HMI' : 'Shaanxi Beiren HMI'}
+                </strong>
+                <span>{zh ? '交互' : 'HMI'}</span>
+              </div>
+              <div className="coexist-intro-demo__mock-row">
+                <span>2025</span>
+                <strong>Filtra</strong>
+                <span>{zh ? '产品' : 'Product'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <CoexistIntro
+          mode="contained"
+          active={showOverlay}
+          replayKey={replayKey}
+          speed={speed}
+          progress={scrubProgress}
+          respectReducedMotion={false}
+          allowSkip={scrubProgress === null}
+          skipLabel={zh ? '跳过开场动画' : 'Skip intro'}
+          onProgress={syncStageReadout}
+          onComplete={() => setStageFinished(true)}
+        />
+      </div>
+
+      <div className="coexist-intro-demo__controls">
+        <div className="coexist-intro-demo__actions">
+          <button
+            type="button"
+            className="coexist-intro-demo__btn coexist-intro-demo__btn--primary"
+            onClick={handleReplay}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            <span>{zh ? '重播' : 'Replay'}</span>
+          </button>
+          <button
+            ref={fullscreenTriggerRef}
+            type="button"
+            className="coexist-intro-demo__btn"
+            onClick={() => setFullscreenKey((key) => (key ?? 0) + 1)}
+          >
+            <Maximize2 size={14} aria-hidden="true" />
+            <span>{zh ? '全屏预览' : 'Fullscreen'}</span>
+          </button>
+
+          <fieldset
+            className="coexist-intro-demo__speeds"
+            aria-label={zh ? '播放倍速' : 'Playback speed'}
+          >
+            {INTRO_SPEEDS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className="coexist-intro-demo__speed"
+                aria-pressed={speed === value}
+                onClick={() => setSpeed(value)}
+              >
+                {value}×
+              </button>
+            ))}
+          </fieldset>
+
+          <div className="coexist-intro-demo__readout">
+            <span ref={phaseRef} className="coexist-intro-demo__phase">
+              {zh ? '凝结' : 'Genesis'}
+            </span>
+            <span ref={timeRef} className="coexist-intro-demo__time">
+              0.00s / {(COEXIST_INTRO_DURATION_MS / 1000).toFixed(2)}s
+            </span>
+          </div>
+        </div>
+
+        <div className="coexist-intro-demo__scrubber">
+          <input
+            ref={rangeRef}
+            type="range"
+            min={0}
+            max={1000}
+            defaultValue={0}
+            aria-label={zh ? '动效时间轴' : 'Animation timeline'}
+            onInput={(event) => {
+              const next = Number(event.currentTarget.value) / 1000;
+              setStageFinished(false);
+              setScrubProgress(next);
+            }}
+          />
+          <div className="coexist-intro-demo__phases">
+            {COEXIST_INTRO_PHASES.map((phase) => (
+              <button
+                key={phase.id}
+                type="button"
+                className="coexist-intro-demo__phase-tick"
+                style={{
+                  flexGrow: phase.end - phase.start,
+                }}
+                onClick={() => handlePhaseJump(phase.start)}
+              >
+                {zh ? phase.zh : phase.en}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {fullscreenKey !== null && typeof document !== 'undefined'
+        ? createPortal(
+            <CoexistIntro
+              mode="fullscreen"
+              active
+              replayKey={fullscreenKey}
+              speed={speed}
+              respectReducedMotion={false}
+              skipLabel={zh ? '跳过开场动画' : 'Skip intro'}
+              onComplete={handleFullscreenClose}
+            />,
+            document.body,
+          )
+        : null}
+    </div>
   );
 }

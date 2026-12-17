@@ -1,0 +1,134 @@
+/* Reserve classic scrollbar width so locking/unlocking overflow never shifts layout. */
+html[data-coexist-intro],
+html:has(.minimal-site):not(:has(.project-experience__demo:not([hidden]))) {
+  scrollbar-gutter: stable;
+}
+
+/* Prevent first-paint flash of the home page while the intro is pending. */
+html[data-coexist-intro='pending'] {
+  overflow: hidden;
+  background: #ffffff;
+}
+
+html[data-coexist-intro='playing'] {
+  background: #ffffff;
+}
+
+html[data-coexist-intro='pending']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #ffffff;
+  pointer-events: all;
+}
+
+html[data-coexist-intro='pending'] .minimal-home,
+html[data-coexist-intro='playing'] .minimal-home {
+  opacity: 0;
+  transform: scale(0.968);
+  transform-origin: center 40vh;
+}
+
+html[data-coexist-intro='revealing'] .minimal-home {
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center 40vh;
+  transition:
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-coexist-intro='pending'] .coexist-corner-mark,
+html[data-coexist-intro='playing'] .coexist-corner-mark {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-coexist-intro='revealing'] .coexist-corner-mark {
+  opacity: 1;
+  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Persistent top-left Coexist brand mark */
+.coexist-corner-mark {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  margin: -8px;
+  color: #000000;
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.coexist-corner-mark__svg {
+  width: 20px;
+  height: 20px;
+  transform-origin: 50% 50%;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.coexist-corner-mark:hover .coexist-corner-mark__svg,
+.coexist-corner-mark:focus-visible .coexist-corner-mark__svg {
+  transform: rotate(120deg);
+}
+
+.coexist-corner-mark:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+html[data-minimal-theme='dark'] .coexist-corner-mark {
+  color: #ffffff;
+}
+
+/* Show only on minimal-site routes; hide during full-bleed interactive prototypes. */
+body:not(:has(.minimal-site)) .coexist-corner-mark,
+body:has(.project-experience__demo:not([hidden])) .coexist-corner-mark {
+  display: none;
+}
+
+/* Leave comfortable clearance above page content on narrow viewports. */
+@media (max-width: 767px) {
+  body:has(.coexist-corner-mark) .minimal-home .minimal-shell,
+  body:has(.coexist-corner-mark) .detail-shell,
+  body:has(.coexist-corner-mark) .gallery-layout {
+    padding-top: 72px;
+  }
+}
+
+@media (min-width: 768px) {
+  .coexist-corner-mark {
+    position: fixed;
+    top: 28px;
+    left: 24px;
+  }
+
+  .coexist-corner-mark__svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .coexist-corner-mark {
+    top: 32px;
+    left: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coexist-corner-mark__svg {
+    transition: none;
+  }
+
+  .coexist-corner-mark:hover .coexist-corner-mark__svg,
+  .coexist-corner-mark:focus-visible .coexist-corner-mark__svg {
+    transform: none;
+  }
+}

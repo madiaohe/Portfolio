@@ -1,0 +1,65 @@
+.coexist-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: block;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.coexist-intro--contained {
+  position: absolute;
+  z-index: 20;
+}
+
+.coexist-intro--passive {
+  cursor: default;
+}
+
+.coexist-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  will-change: opacity;
+}
+
+.coexist-intro__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.coexist-intro__skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.coexist-intro__skip:focus-visible {
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  right: 24px;
+  bottom: 24px;
+  padding: 8px 14px;
+  font-size: 13px;
+  line-height: 1;
+  color: #ffffff;
+  background: #000000;
+  border-radius: 999px;
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}

@@ -222,3 +222,9 @@ FloatingButton 的动作按钮复用 `Tooltip`：鼠标悬浮或键盘聚焦时�
 组件管理定位、关闭、初始聚焦、焦点返回及单选键盘行为；场景、分辨率网格、描述和演示密码按配置显示。
 工作台项目工具条包含示例场景与分辨率开关，可组合或关闭来检查仅重置状态；未配置密码时不显示密码区。
 项目路由通过 `createInteractiveProject()` 复用完整体验，见 [交互项目模板](project-template.md)。
+
+## Coexist 图形标与开场动效
+
+- `CoexistMark`（`components/ui/coexist-mark.tsx`）：从品牌 `.ai` 原稿无损提取的独立图形标，采用 `76.755 × 76.755` 正方形 `viewBox` 对齐真实外接圆心 `(38.3775, 38.3775)`，确保 `120°` 旋转零偏心，并导出 `COEXIST_MARK_GEOMETRY` 与 `COEXIST_MARK_PATHS` 供动效复用。默认 `fill="currentColor"`，传入 `title` 时输出 `role="img"`。
+- `CoexistIntro`（`components/blocks/coexist-intro.tsx`）：纯白画布 + 纯黑图形标的开场动效组件（`Canvas 2D` + `Path2D` 高 DPI 逐帧矢量绘制，总时长 `1.90s`：凝结 → 三条原生等宽圆弧旋切 → 定格 → 穿透中心留白的光圈推镜退场）。支持 `mode="fullscreen" | "contained"`、`speed`、受控 `progress` 逐帧审视、点击/`Escape` 跳过与 `prefers-reduced-motion`。在 `/components#coexist-mark` 与 `/components#coexist-intro` 提供交互预览。
+- `CoexistBrandChrome`（`components/blocks/coexist-brand-chrome.tsx`）：挂载在 `app/layout.tsx` 的品牌常驻层，负责：① 在 `.minimal-site` 页面左上角显示常驻 `CoexistMark`（桌面 `>= 768px` 固定、悬停 `120°` 同心旋转；窄屏 `< 768px` 随页面顶部滚走并预留顶部间距；全屏交互原型体验态自动隐藏；首页点击回顶部、子页点击回首页）；② 配合 `<head>` 中的 `coexist-intro-init` 同步防闪屏脚本，在直接打开或刷新首页 `/` 时播放 `CoexistIntro`，从站内子页返回、浏览器前进/后退或开启 `prefers-reduced-motion` 时跳过。
