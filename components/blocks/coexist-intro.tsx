@@ -6,20 +6,28 @@ import {
   CoexistMark,
 } from '@/components/ui/coexist-mark';
 import { cn } from '@/lib/utils';
+import {
+  buildIntroParticleField,
+  getConstellationPose,
+  type IntroParticleField,
+  renderIntroParticles,
+} from './coexist-intro-particles';
 import './coexist-intro.css';
 
-export const COEXIST_INTRO_DURATION_MS = 3380;
+export const COEXIST_INTRO_DURATION_MS = 3900;
 
 /** Normalized progress when the white veil begins fading to unveil the page. */
-export const COEXIST_INTRO_REVEAL_PROGRESS = 2420 / COEXIST_INTRO_DURATION_MS;
+export const COEXIST_INTRO_REVEAL_PROGRESS = 2960 / COEXIST_INTRO_DURATION_MS;
 
 export const COEXIST_INTRO_PHASES = [
-  { id: 'gather', start: 0, end: 960, en: 'Gather', zh: '凝合' },
-  { id: 'statement', start: 960, end: 2320, en: 'Statement', zh: '宣言' },
-  { id: 'dock', start: 2320, end: 3380, en: 'Dock', zh: '落位' },
+  { id: 'statement', start: 0, end: 860, en: 'Statement', zh: '宣言' },
+  { id: 'dissolve', start: 860, end: 1260, en: 'Dissolve', zh: '散开' },
+  { id: 'swirl', start: 1260, end: 2240, en: 'Droplets', zh: '凝滴' },
+  { id: 'coalesce', start: 2240, end: 2960, en: 'Form', zh: '合形' },
+  { id: 'dock', start: 2960, end: 3900, en: 'Dock', zh: '落位' },
 ] as const;
 
-const BASE_MARK_PX = 48;
+const BASE_MARK_PX = 60;
 const TARGET_MARK_PX = 18;
 const DEFAULT_COLLAPSED_W = 54;
 const DEFAULT_EXPANDED_W = 115;
@@ -27,25 +35,25 @@ const DEFAULT_DOCK_HEIGHT = 54;
 const DEFAULT_DOCK_BOTTOM = 24;
 /** Two 120-degree symmetry turns so the mark lands identically oriented. */
 const DROP_ROTATION_DEG = 240;
-/** Initial outward offset in SVG viewBox units (~3.88px at 48px mark). */
-const PETAL_SPREAD = 6.2;
 
 const PETAL_OFFSETS = {
   left: {
-    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[0]) * PETAL_SPREAD,
-    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[0]) * PETAL_SPREAD,
+    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[0]),
+    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[0]),
   },
   top: {
-    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[1]) * PETAL_SPREAD,
-    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[1]) * PETAL_SPREAD,
+    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[1]),
+    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[1]),
   },
   bottom: {
-    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[2]) * PETAL_SPREAD,
-    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[2]) * PETAL_SPREAD,
+    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[2]),
+    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[2]),
   },
 } as const;
 
 type DockMetrics = {
+  stageWidth: number;
+  stageHeight: number;
   startX: number;
   startY: number;
   startDiameter: number;
@@ -92,8 +100,7 @@ function makeCubicBezier(x1: number, y1: number, x2: number, y2: number) {
 }
 
 const easeSerene = makeCubicBezier(0.22, 1, 0.36, 1);
-const easeFade = makeCubicBezier(0, 0, 0.58, 1);
-const easeDropY = makeCubicBezier(0.32, 0, 0.2, 1);
+const easeDropY = makeCubicBezier(0.36, 0, 0.2, 1);
 const easeDropX = makeCubicBezier(0.45, 0, 0.25, 1);
 const easeRotate = makeCubicBezier(0.28, 0, 0.22, 1);
 const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
@@ -137,7 +144,7 @@ export type CoexistIntroProps = {
   speed?: number;
   /** When set (0..1), pauses autoplay and renders that exact frame. */
   progress?: number | null;
-  /** Starting diameter of the mark in CSS pixels. */
+  /** Assembled diameter of the mark in CSS pixels before dropping. */
   markSize?: number;
   language?: 'zh' | 'en';
   statement?: string;
@@ -174,6 +181,7 @@ export function CoexistIntro({
 }: CoexistIntroProps) {
   const flightRef = useRef<HTMLDivElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const markWrapRef = useRef<HTMLSpanElement>(null);
   const statementRef = useRef<HTMLParagraphElement>(null);
   const previewDockRef = useRef<HTMLDivElement>(null);
@@ -181,6 +189,13 @@ export function CoexistIntro({
   const previewSepRef = useRef<HTMLSpanElement>(null);
   const dismissRef = useRef<HTMLButtonElement>(null);
   const metricsRef = useRef<DockMetrics | null>(null);
+  const fieldRef = useRef<IntroParticleField | null>(null);
+  const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
+  const petalRefs = useRef<{
+    left: SVGPathElement | null;
+    top: SVGPathElement | null;
+    bottom: SVGPathElement | null;
+  } | null>(null);
   const progressRef = useRef(0);
   const speedRef = useRef(speed);
   const revealedRef = useRef(false);
@@ -219,7 +234,7 @@ export function CoexistIntro({
     const originTop = flightRect ? flightRect.top : 0;
 
     const startDiameter =
-      markSize ?? (mode === 'contained' ? 40 : width < 640 ? 40 : BASE_MARK_PX);
+      markSize ?? (mode === 'contained' ? 50 : width < 640 ? 48 : BASE_MARK_PX);
 
     if (usePreviewDock) {
       const bottomOffset = mode === 'contained' ? 16 : DEFAULT_DOCK_BOTTOM;
@@ -231,9 +246,11 @@ export function CoexistIntro({
       const targetX =
         centerX - (DEFAULT_EXPANDED_W - DEFAULT_COLLAPSED_W) * 0.5;
       const targetY = height - computedBottom - DEFAULT_DOCK_HEIGHT * 0.5;
-      return {
+      const measured: DockMetrics = {
+        stageWidth: width,
+        stageHeight: height,
         startX: centerX,
-        startY: height * 0.45,
+        startY: height * (mode === 'contained' ? 0.45 : 0.46),
         startDiameter,
         targetX,
         targetY,
@@ -241,6 +258,10 @@ export function CoexistIntro({
         collapsedW: DEFAULT_COLLAPSED_W,
         expandedW: DEFAULT_EXPANDED_W,
       };
+      if (flightRect && flightRect.width > 0) {
+        metricsRef.current = measured;
+      }
+      return measured;
     }
 
     const layer = document.querySelector<HTMLElement>(
@@ -291,6 +312,8 @@ export function CoexistIntro({
         fanHeight * 0.5;
 
       const measured: DockMetrics = {
+        stageWidth: width,
+        stageHeight: height,
         startX: fanCenterX,
         startY: layerRect.top - originTop + layerRect.height * 0.46,
         startDiameter,
@@ -306,6 +329,8 @@ export function CoexistIntro({
 
     const fallbackCenterX = width * 0.5;
     return {
+      stageWidth: width,
+      stageHeight: height,
       startX: fallbackCenterX,
       startY: height * 0.46,
       startDiameter,
@@ -318,6 +343,34 @@ export function CoexistIntro({
     };
   }, [markSize, mode, usePreviewDock]);
 
+  const ensureParticleField = useCallback(
+    (metrics: DockMetrics, force = false): IntroParticleField | null => {
+      const statementNode = statementRef.current;
+      if (!statementNode || typeof window === 'undefined') return null;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const fieldKey = `${language}|${resolvedStatement}|${Math.round(metrics.stageWidth)}x${Math.round(metrics.stageHeight)}|${Math.round(metrics.startX)}x${Math.round(metrics.startY)}|${metrics.startDiameter}|${dpr.toFixed(2)}`;
+      if (!force && fieldRef.current?.key === fieldKey) {
+        return fieldRef.current;
+      }
+
+      const built = buildIntroParticleField({
+        key: fieldKey,
+        statement: resolvedStatement,
+        statementNode,
+        stageWidth: metrics.stageWidth,
+        stageHeight: metrics.stageHeight,
+        anchorX: metrics.startX,
+        anchorY: metrics.startY,
+        startDiameter: metrics.startDiameter,
+        dpr,
+      });
+      fieldRef.current = built;
+      return built;
+    },
+    [language, resolvedStatement],
+  );
+
   const applyFrame = useCallback(
     (normalized: number) => {
       const p = clamp01(normalized);
@@ -326,29 +379,54 @@ export function CoexistIntro({
 
       const metrics = metricsRef.current ?? measureMetrics();
       const landed = p >= 0.999;
+      const pose = getConstellationPose(ms);
 
-      // 1. White veil fades away while the mark begins descending.
-      const veilOpacity = 1 - easeInOutSine(remap(ms, 2420, 3120));
+      // 1. White veil fades away while the mark begins descending into the toolbar.
+      const veilOpacity = 1 - easeInOutSine(remap(ms, 2960, 3660));
       const veilNode = veilRef.current;
       if (veilNode) {
         veilNode.style.opacity = veilOpacity.toFixed(4);
       }
 
-      // 2. Bottom display statement enters after the mark settles, then clears cleanly.
+      // 2. Centered opening statement + deterministic ink diffusion -> 3 live orbiting droplets.
+      const statementInU = easeSerene(remap(ms, 60, 460));
+      const statementOffsetY = lerp(5, 0, statementInU);
+      const canvasNode = canvasRef.current;
+      const field =
+        canvasNode && ms <= 2400
+          ? ensureParticleField(metrics)
+          : fieldRef.current;
+      const usingCanvas = Boolean(canvasNode && field);
+
+      if (canvasNode && field) {
+        renderIntroParticles(
+          canvasNode,
+          field,
+          ms,
+          statementInU,
+          statementOffsetY,
+          pose,
+        );
+      }
+
       const statementNode = statementRef.current;
       if (statementNode) {
-        const inU = easeSerene(remap(ms, 1220, 1760));
-        const outU = easeInOutSine(remap(ms, 2280, 2620));
-        const opacity = inU * (1 - outU);
-        const offsetY = lerp(8, 0, inU) + lerp(0, 4, outU);
-        statementNode.style.opacity = opacity.toFixed(4);
-        statementNode.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
+        if (usingCanvas) {
+          statementNode.style.opacity = '0';
+          statementNode.style.transform = 'translate3d(0, -50%, 0)';
+        } else {
+          // Graceful DOM fallback when 2D canvas / Path2D sampling is unavailable.
+          const outU = easeInOutSine(remap(ms, 860, 1260));
+          const opacity = statementInU * (1 - outU);
+          statementNode.style.opacity = opacity.toFixed(4);
+          statementNode.style.transform = `translate3d(0, calc(-50% + ${statementOffsetY.toFixed(2)}px), 0)`;
+        }
       }
 
       // 3. Dock appears as a single language circle, then expands left to receive.
-      const dockFadeU = easeSerene(remap(ms, 2620, 2940));
+      const dockFadeU = easeSerene(remap(ms, 3080, 3400));
       const dockScale = lerp(0.94, 1, dockFadeU);
-      const dockOpenU = easeSerene(remap(ms, 2820, 3260));
+      const dockOpenU = easeSerene(remap(ms, 3280, 3780));
       const dockWidth = lerp(metrics.collapsedW, metrics.expandedW, dockOpenU);
       const sepOpacity = remap(dockOpenU, 0.45, 0.92);
 
@@ -381,16 +459,20 @@ export function CoexistIntro({
         );
       }
 
-      // 4. Mark petals gather gently, then the mark rotates and descends into slot.
+      // 4. Crisp SVG 3 droplets crystallize directly over the moving particle
+      //    droplets (zero dead stop), continuously orbiting & closing into the
+      //    complete mark before rotating down to dock.
       const markWrap = markWrapRef.current;
       if (markWrap) {
-        const markFadeU = easeFade(remap(ms, 60, 840));
-        const gatherRemain = 1 - easeSerene(remap(ms, 60, 960));
-        const dropU = remap(ms, 2420, COEXIST_INTRO_DURATION_MS);
+        const markFadeIn = usingCanvas
+          ? easeInOutSine(remap(ms, 2060, 2300))
+          : easeInOutSine(remap(ms, 1360, 1840));
+        const dropU = remap(ms, 2960, COEXIST_INTRO_DURATION_MS);
 
         const x = lerp(metrics.startX, metrics.targetX, easeDropX(dropU));
         const y = lerp(metrics.startY, metrics.targetY, easeDropY(dropU));
-        const rotation = lerp(0, DROP_ROTATION_DEG, easeRotate(dropU));
+        const rotation =
+          pose.rotDeg + lerp(0, DROP_ROTATION_DEG, easeRotate(dropU));
         const diameter = lerp(
           metrics.startDiameter,
           metrics.targetDiameter,
@@ -399,52 +481,107 @@ export function CoexistIntro({
         const scale = diameter / BASE_MARK_PX;
         const half = BASE_MARK_PX * 0.5;
 
-        markWrap.style.visibility =
-          usePreviewDock && landed ? 'hidden' : 'visible';
-        markWrap.style.opacity = markFadeU.toFixed(4);
+        const visible = markFadeIn > 0.001 && !(usePreviewDock && landed);
+        markWrap.style.visibility = visible ? 'visible' : 'hidden';
+        markWrap.style.opacity = markFadeIn.toFixed(4);
         markWrap.style.transform = `translate3d(${(x - half).toFixed(2)}px, ${(y - half).toFixed(2)}px, 0) rotate(${rotation.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
 
-        const keys = ['left', 'top', 'bottom'] as const;
-        for (const key of keys) {
-          const petal = markWrap.querySelector<SVGPathElement>(
-            `[data-petal='${key}']`,
-          );
-          if (!petal) continue;
-          const dx = PETAL_OFFSETS[key].x * gatherRemain;
-          const dy = PETAL_OFFSETS[key].y * gatherRemain;
-          petal.style.transform = `translate(${dx.toFixed(3)}px, ${dy.toFixed(3)}px)`;
+        if (visible) {
+          petalRefs.current ??= {
+            left: markWrap.querySelector<SVGPathElement>("[data-petal='left']"),
+            top: markWrap.querySelector<SVGPathElement>("[data-petal='top']"),
+            bottom: markWrap.querySelector<SVGPathElement>(
+              "[data-petal='bottom']",
+            ),
+          };
+          const petals = petalRefs.current;
+          const keys = ['left', 'top', 'bottom'] as const;
+          for (const key of keys) {
+            const petal = petals[key];
+            if (!petal) continue;
+            const dx = PETAL_OFFSETS[key].x * pose.spreadVb;
+            const dy = PETAL_OFFSETS[key].y * pose.spreadVb;
+            petal.setAttribute(
+              'transform',
+              `translate(${dx.toFixed(3)} ${dy.toFixed(3)})`,
+            );
+          }
         }
       }
 
       const dismissNode = dismissRef.current;
       if (dismissNode) {
-        const u = easeSerene(remap(ms, 3000, COEXIST_INTRO_DURATION_MS));
+        const u = easeSerene(remap(ms, 3560, COEXIST_INTRO_DURATION_MS));
         dismissNode.style.opacity = u.toFixed(4);
         dismissNode.style.pointerEvents = u > 0.2 ? 'auto' : 'none';
       }
     },
-    [measureMetrics, usePreviewDock],
+    [ensureParticleField, measureMetrics, usePreviewDock],
   );
 
-  // Re-measure dock target on resize so the landing stays pixel-accurate.
+  // Re-sample particles and dock target only when the stage size actually
+  // changes or a webfont finishes loading after mount (avoiding duplicate
+  // readbacks during the opening frames).
   useEffect(() => {
     if (!active) return;
-    const handleResize = () => {
+    let cancelled = false;
+    const flight = flightRef.current;
+    if (flight) {
+      const initial = flight.getBoundingClientRect();
+      lastSizeRef.current = {
+        width: Math.round(initial.width),
+        height: Math.round(initial.height),
+      };
+    }
+
+    const rebuild = () => {
       metricsRef.current = null;
+      fieldRef.current = null;
+      const canvasNode = canvasRef.current;
+      if (canvasNode && canvasNode.width > 0 && canvasNode.height > 0) {
+        const ctx = canvasNode.getContext('2d');
+        ctx?.setTransform(1, 0, 0, 1, 0, 0);
+        ctx?.clearRect(0, 0, canvasNode.width, canvasNode.height);
+      }
       applyFrame(progressRef.current);
     };
+
+    const handleResize = () => {
+      const rect = flightRef.current?.getBoundingClientRect();
+      const nextW = rect ? Math.round(rect.width) : window.innerWidth;
+      const nextH = rect ? Math.round(rect.height) : window.innerHeight;
+      const prev = lastSizeRef.current;
+      if (prev && prev.width === nextW && prev.height === nextH) return;
+      lastSizeRef.current = { width: nextW, height: nextH };
+      rebuild();
+    };
+
     window.addEventListener('resize', handleResize);
-    const flight = flightRef.current;
     const observer =
       flight && typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(handleResize)
         : null;
     if (observer && flight) observer.observe(flight);
+
+    if (
+      typeof document !== 'undefined' &&
+      document.fonts?.ready &&
+      document.fonts.status !== 'loaded'
+    ) {
+      void document.fonts.ready.then(() => {
+        if (cancelled) return;
+        const metrics = metricsRef.current ?? measureMetrics();
+        ensureParticleField(metrics, true);
+        applyFrame(progressRef.current);
+      });
+    }
+
     return () => {
+      cancelled = true;
       window.removeEventListener('resize', handleResize);
       observer?.disconnect();
     };
-  }, [active, applyFrame]);
+  }, [active, applyFrame, ensureParticleField, measureMetrics]);
 
   // Lock page scroll only during the /components fullscreen sandbox preview.
   useEffect(() => {
@@ -501,6 +638,7 @@ export function CoexistIntro({
     revealedRef.current = false;
     completedRef.current = false;
     metricsRef.current = null;
+    petalRefs.current = null;
     let elapsedMs = 0;
     let lastTs: number | null = null;
     let rafId = 0;
@@ -615,6 +753,11 @@ export function CoexistIntro({
       role="presentation"
     >
       <div ref={veilRef} className="coexist-intro__veil" aria-hidden="true" />
+      <canvas
+        ref={canvasRef}
+        className="coexist-intro__canvas"
+        aria-hidden="true"
+      />
       <p
         ref={statementRef}
         className="coexist-intro__statement"

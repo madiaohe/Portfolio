@@ -631,9 +631,13 @@
 
 .coexist-intro-demo__phase-tick {
   flex-basis: 0;
+  min-width: 0;
+  overflow: hidden;
   padding: 2px 0;
   font-size: 11px;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: #666666;
   background: transparent;
   border: 0;
@@ -650,5 +654,10 @@
   .coexist-intro-demo__readout {
     margin-left: 0;
     width: 100%;
+  }
+
+  .coexist-intro-demo__phase-tick {
+    flex-basis: auto;
+    font-size: 10px;
   }
 }

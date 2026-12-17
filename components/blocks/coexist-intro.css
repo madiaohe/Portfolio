@@ -56,12 +56,21 @@
   will-change: opacity;
 }
 
+.coexist-intro__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  pointer-events: none;
+}
+
 .coexist-intro__statement {
   position: absolute;
-  right: var(--space-md);
-  bottom: calc(var(--space-2xl) + env(safe-area-inset-bottom));
-  left: var(--space-md);
+  top: 46%;
+  right: 0;
+  left: 0;
   margin: 0;
+  padding-inline: var(--space-md);
   color: var(--foreground, #000000);
   font-size: clamp(22px, 2.2vw, var(--text-display, 28px));
   line-height: 1.4;
@@ -69,6 +78,7 @@
   letter-spacing: -0.015em;
   text-align: center;
   text-wrap: balance;
+  transform: translate3d(0, -50%, 0);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -79,7 +89,7 @@
 }
 
 .coexist-intro--contained .coexist-intro__statement {
-  bottom: var(--space-xl);
+  top: 45%;
   font-size: clamp(18px, 2.1vw, 22px);
 }
 
@@ -105,9 +115,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
   transform-origin: center center;
+  visibility: hidden;
   opacity: 0;
   will-change: transform, opacity;
 }
@@ -236,10 +247,4 @@
   border-radius: 999px;
   outline: 2px solid #000000;
   outline-offset: 2px;
-}
-
-@media (min-width: 640px) {
-  .coexist-intro__statement {
-    bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom));
-  }
 }

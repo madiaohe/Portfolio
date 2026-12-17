@@ -3,6 +3,7 @@ import type { HomeLanguage } from '@/lib/home-copy';
 
 export type SiteLanguageValue = {
   language: HomeLanguage;
+  ready: boolean;
   changeLanguage: (language: HomeLanguage) => void;
 };
 

@@ -8,6 +8,7 @@ const languageKey = 'xianyu-language';
 
 export function SiteLanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<HomeLanguage>('en');
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -17,6 +18,7 @@ export function SiteLanguageProvider({ children }: { children: ReactNode }) {
       } catch {
         // Language switching still works without storage.
       }
+      setReady(true);
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -32,8 +34,10 @@ export function SiteLanguageProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       language,
+      ready,
       changeLanguage: (next: HomeLanguage) => {
         setLanguage(next);
+        setReady(true);
         try {
           localStorage.setItem(languageKey, next);
         } catch {
@@ -41,7 +45,7 @@ export function SiteLanguageProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [language],
+    [language, ready],
   );
 
   return (

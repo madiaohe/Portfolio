@@ -1022,8 +1022,8 @@ const SECTIONS: GallerySection[] = [
     en: 'Coexist Intro',
     zh: 'Coexist 开场动效',
     description: {
-      en: 'Three petals gently gather on pure white, a medium-weight statement appears at the bottom and fades out, then the mark rotates and glides down into the expanding bottom toolbar.',
-      zh: '三片水滴在纯白中央微呼吸合拢，底部浮现稳重主句后淡出，随后 Logo 缓慢自转缩小并落入由单钮居中舒展的底部工具栏左侧。',
+      en: 'A centered statement opens on pure white, diffuses softly in place into fine ink particles, draws inward to its three nearest orbiting droplets that crystallize into crisp vectors and interlock into the mark, then rotates down into the expanding bottom toolbar.',
+      zh: '纯白正中先浮现宣言主句，随后原地轻柔化散为细密墨点，就近顺势旋聚成 3 滴持续公转的独立水滴并在运动中融为锐利矢量、向心合形为 Logo，最后自转缩小落入由单钮居中舒展的底部工具栏左侧。',
     },
     render: (zh) => (
       <section
@@ -1625,7 +1625,7 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
 
           <div className="coexist-intro-demo__readout">
             <span ref={phaseRef} className="coexist-intro-demo__phase">
-              {zh ? '凝合' : 'Gather'}
+              {zh ? COEXIST_INTRO_PHASES[0].zh : COEXIST_INTRO_PHASES[0].en}
             </span>
             <span ref={timeRef} className="coexist-intro-demo__time">
               0.00s / {(COEXIST_INTRO_DURATION_MS / 1000).toFixed(2)}s

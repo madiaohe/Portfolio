@@ -23,12 +23,16 @@ function clearIntroState() {
 
 export function CoexistBrandChrome() {
   const pathname = usePathname();
-  const { language } = useSiteLanguage();
+  const { language, ready: languageReady } = useSiteLanguage();
   const zh = language === 'zh';
   const [showIntro, setShowIntro] = useState(false);
 
-  // Pick up the pending flag set synchronously by the <head> script on `/`.
+  // Pick up the pending flag set synchronously by the <head> script on `/`,
+  // waiting until saved language hydration finishes so the opening statement
+  // never flashes the wrong locale on frame 0.
   useEffect(() => {
+    if (!languageReady) return;
+
     const isPending =
       pathname === '/' &&
       document.documentElement.dataset.coexistIntro === 'pending';
@@ -44,7 +48,7 @@ export function CoexistBrandChrome() {
       setShowIntro(true);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [pathname]);
+  }, [pathname, languageReady]);
 
   // Hand off from the synchronous CSS ::before veil once CoexistIntro mounts.
   useEffect(() => {
