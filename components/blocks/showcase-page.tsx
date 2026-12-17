@@ -3,10 +3,13 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import { MinimalHeader } from '@/components/blocks/minimal-header';
 import { ArticleDirectory } from '@/components/blocks/article-directory';
 import { DetailPager } from '@/components/blocks/detail-pager';
+import { markdownHeadings } from '@/lib/markdown-headings';
 import type { DetailPagerItem } from '@/lib/reference-home';
 import type {
   LocalizedText,
@@ -16,6 +19,7 @@ import type {
   ShowcaseGalleryAspect,
   ShowcaseGalleryImage,
   ShowcaseLogo,
+  WritingMarkdown,
 } from '@/lib/writing';
 import { ScrollAutoplayDevice } from '@/components/ui/scroll-autoplay-device';
 
@@ -30,12 +34,14 @@ export type ShowcaseItem = {
   gallery?: ShowcaseGalleryImage[];
   galleryAspect?: ShowcaseGalleryAspect;
   chapters?: ShowcaseChapter[];
+  /** Optional Markdown body reusing DetailPage prose/table styling and h2 directory links. */
+  markdown?: WritingMarkdown;
 };
 
-function getChapterScrollPositions(chapters: ShowcaseChapter[]) {
+function getSectionScrollPositions(ids: readonly string[]) {
   const readingLine = 160;
   const scrollTop = window.scrollY;
-  const positions = chapters.map(({ id }) => {
+  const positions = ids.map((id) => {
     const chapter = document.getElementById(id);
     return chapter
       ? chapter.getBoundingClientRect().top + scrollTop - readingLine
@@ -86,20 +92,43 @@ export function ShowcasePage({
   const { language } = useSiteLanguage();
   const reduced = useReducedMotion() ?? false;
   const chapters = useMemo(() => item.chapters ?? [], [item.chapters]);
-  const headings = chapters.map((chapter) => chapter.heading);
+  const markdownBody = item.markdown
+    ? 'body' in item.markdown
+      ? item.markdown.body
+      : item.markdown[language]
+    : null;
+  const markdownLanguage =
+    item.markdown && 'language' in item.markdown
+      ? item.markdown.language
+      : language;
+  const bodyHeadings = useMemo(
+    () => (markdownBody ? markdownHeadings(markdownBody) : []),
+    [markdownBody],
+  );
+  const sections = useMemo(
+    () => [
+      ...chapters.map((chapter) => ({
+        id: chapter.id,
+        label: chapter.heading[language],
+      })),
+      ...bodyHeadings.map(({ id, label }) => ({ id, label })),
+    ],
+    [bodyHeadings, chapters, language],
+  );
+  const sectionIds = useMemo(() => sections.map(({ id }) => id), [sections]);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const handleChapterChange = (index: number) => {
-    const chapter = chapters[index];
-    if (!chapter) return;
-    const position = getChapterScrollPositions(chapters)[index];
+  const handleSectionChange = (index: number) => {
+    const section = sections[index];
+    if (!section) return;
+    const position = getSectionScrollPositions(sectionIds)[index];
     if (position == null) return;
     setActiveIndex(index);
     window.scrollTo({
       top: Math.ceil(position),
       behavior: reduced ? 'auto' : 'smooth',
     });
-    history.replaceState(history.state, '', `#${chapter.id}`);
+    history.replaceState(history.state, '', `#${section.id}`);
   };
 
   useEffect(() => {
@@ -107,13 +136,13 @@ export function ShowcasePage({
   }, [item, language]);
 
   useEffect(() => {
-    if (!chapters.length) return;
+    if (!sectionIds.length) return;
     let frame = 0;
-    const updateActiveChapter = () => {
+    const updateActiveSection = () => {
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
         const scrollTop = window.scrollY;
-        const current = getChapterScrollPositions(chapters).reduce<number>(
+        const current = getSectionScrollPositions(sectionIds).reduce<number>(
           (active, position, index) =>
             position !== null && position <= scrollTop + 1 ? index : active,
           0,
@@ -122,15 +151,15 @@ export function ShowcasePage({
       });
     };
 
-    updateActiveChapter();
-    window.addEventListener('scroll', updateActiveChapter, { passive: true });
-    window.addEventListener('resize', updateActiveChapter);
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', updateActiveChapter);
-      window.removeEventListener('resize', updateActiveChapter);
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
     };
-  }, [chapters, language]);
+  }, [sectionIds, language]);
 
   return (
     <div
@@ -147,9 +176,9 @@ export function ShowcasePage({
               showBackLink && backLabel ? backLabel[language] : undefined
             }
             tocLabel={tocLabel[language]}
-            items={headings.map((heading) => heading[language])}
+            items={sections.map(({ label }) => label)}
             value={activeIndex}
-            onChange={handleChapterChange}
+            onChange={handleSectionChange}
           />
         </aside>
         <main id="main-content">
@@ -263,6 +292,48 @@ export function ShowcasePage({
                   </div>
                 </section>
               ))}
+            </div>
+          ) : null}
+
+          {markdownBody ? (
+            <div
+              className="detail-prose showcase-markdown"
+              lang={markdownLanguage === 'zh' ? 'zh-CN' : 'en'}
+            >
+              <div className="detail-markdown">
+                <Markdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    h2: ({ node, children }) => {
+                      const heading = bodyHeadings.find(
+                        ({ line }) => line === node?.position?.start.line,
+                      );
+                      return (
+                        <h2 id={heading?.id}>
+                          <a href={heading ? `#${heading.id}` : undefined}>
+                            {children}
+                          </a>
+                        </h2>
+                      );
+                    },
+                    table: ({ children }) => (
+                      <section
+                        className="detail-table-scroll"
+                        aria-label={
+                          language === 'zh' ? '项目表格' : 'Project table'
+                        }
+                        // Keyboard users need focus here to scroll wide tables.
+                        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                        tabIndex={0}
+                      >
+                        <table>{children}</table>
+                      </section>
+                    ),
+                  }}
+                >
+                  {markdownBody}
+                </Markdown>
+              </div>
             </div>
           ) : null}
 

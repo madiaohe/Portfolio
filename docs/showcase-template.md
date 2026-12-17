@@ -33,15 +33,16 @@ Showcase 是图片主导的项目 / 写作详情模版，复用 `components/bloc
 
 ## 数据契约（`Project` / `PublishedWritingArticle`）
 
-| 字段            | 作用                               | 示例                                                                                  |
-| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
-| `layout`        | 选择模版                           | `'showcase'`（缺省走 DetailPage）                                                     |
-| `title`         | 标题（中英）                       | `{ zh: '施耐德', en: 'Schneider Electric' }`                                          |
-| `logo`          | 顶部 logo（可选）                  | `{ src, alt }`                                                                        |
-| `facts`         | 日期 / 角色 / 类型等元信息（可选） | `[{ label, value }]`                                                                  |
-| `gallery`       | 案例图片数组                       | `[{ src, alt }]`                                                                      |
-| `galleryAspect` | 图片区宽高比，与图片一致即无黑边   | `'16 / 9'`                                                                            |
-| `chapters`      | 正文章节（Heading + blocks）       | `[{ id, heading, blocks }]`；`hideHeading: true` 时仅保留左侧目录项，不在正文渲染标题 |
+| 字段            | 作用                               | 示例                                                                                       |
+| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| `layout`        | 选择模版                           | `'showcase'`（缺省走 DetailPage）                                                          |
+| `title`         | 标题（中英）                       | `{ zh: '施耐德', en: 'Schneider Electric' }`                                               |
+| `logo`          | 顶部 logo（可选）                  | `{ src, alt }`                                                                             |
+| `facts`         | 日期 / 角色 / 类型等元信息（可选） | `[{ label, value }]`                                                                       |
+| `gallery`       | 案例图片数组                       | `[{ src, alt }]`                                                                           |
+| `galleryAspect` | 图片区宽高比，与图片一致即无黑边   | `'16 / 9'`                                                                                 |
+| `chapters`      | 正文章节（Heading + blocks）       | `[{ id, heading, blocks }]`；`hideHeading: true` 时仅保留左侧目录项，不在正文渲染标题      |
+| `markdown`      | Markdown 正文（可选）              | `{ zh, en }` 或 `{ body, language }`；与 `DetailPage` 复用 `.detail-markdown` 与 `##` 目录 |
 
 - `facts` 的 `value` 可以是单条文本，也可以是数组——数组会作为多个标签垂直堆叠
   （如角色拆成 UI / UX，类型列 HMI / 工业设计 / 交互设计）。
@@ -49,6 +50,7 @@ Showcase 是图片主导的项目 / 写作详情模版，复用 `components/bloc
   `publishedAt`）、`Role` 与 `Type`；`facts` 只写覆盖项，例如
   `facts: { date: { zh: '…', en: '…' } }`。`date`、`role`、`type` 都可以设为
   `null` 来省略默认行，`extra` 可以追加自定义行。
+- 深度案例项目可将说明正文放在 `content/projects/<slug>.md`（及 `.en.md`），通过 `?raw` 导入后填入 `markdown`，`chapters` 置为 `[]`（或保留前置 `gallery` 章节）；渲染样式、GFM 横向滚动表格与左侧 `##` 目录均与文章页一致。
 - 图片建议统一尺寸（如 1920×1080），`galleryAspect` 与之匹配后图片区铺满、无黑边。
 
 ## 章节 blocks

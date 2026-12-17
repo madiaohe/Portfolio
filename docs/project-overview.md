@@ -45,6 +45,7 @@ Portfolio 是 Xu Xianyu 的个人作品与写作网站，延续当前简洁的�
 | `lib/hooks/`         | 跨页面、跨组件共享的 Hooks               |
 | `lib/`               | 内容数据、工具函数、动效配置及服务端逻辑 |
 | `content/journal/`   | Journal 的 Markdown 正文                 |
+| `content/projects/`  | 项目说明页的 Markdown 正文               |
 | `content/writing/`   | 首页正式文章的 Markdown 正文             |
 | `public/`            | 可公开访问的字体、图片、视频和图标       |
 | `docs/`              | 设计、组件、内容及部署说明               |

@@ -51,7 +51,7 @@
 .showcase-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--space-sm);
+  gap: var(--space-md) var(--space-sm);
   margin: var(--space-3xl) 0 0;
 }
 .showcase-fact dt {
@@ -69,8 +69,13 @@
   margin-top: var(--space-3xs);
 }
 
-.showcase-chapters {
+.showcase-chapters,
+.showcase-markdown {
   margin-top: var(--space-3xl);
+}
+.showcase-markdown .detail-markdown th:first-child,
+.showcase-markdown .detail-markdown td:first-child {
+  min-width: 7em;
 }
 /* The pager sits 128px below the last paragraph. */
 .showcase-site .detail-navigation {

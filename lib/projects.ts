@@ -8,7 +8,10 @@ import type {
   ShowcaseGalleryImage,
   ShowcaseLogo,
   WritingBlock,
+  WritingMarkdown,
 } from './writing';
+import filtraNotesZh from '../content/projects/filtra.md?raw';
+import filtraNotesEn from '../content/projects/filtra.en.md?raw';
 
 export type ProjectPrototypeResolution = {
   value: string;
@@ -66,6 +69,8 @@ export type PublishedProject = {
   galleryAspect?: ShowcaseGalleryAspect;
   facts?: ShowcaseFact[];
   chapters?: ShowcaseChapter[];
+  /** Optional Markdown body reusing ShowcasePage's Markdown rendering and h2 TOC. */
+  markdown?: WritingMarkdown;
   references?: { en: string[]; zh: string[] };
 };
 
@@ -85,6 +90,7 @@ export type DraftProject = {
   galleryAspect?: ShowcaseGalleryAspect;
   facts?: ShowcaseFact[];
   chapters?: ShowcaseChapter[];
+  markdown?: WritingMarkdown;
   references?: { en: string[]; zh: string[] };
 };
 
@@ -293,8 +299,8 @@ export const projects: Project[] = [
       en: 'Filtra · Filter Lifecycle System',
     },
     description: {
-      zh: '面向煤矿呼吸防护的软硬协同全生命周期系统：以“以检代换 + 以旧换新”重构服务站、管理控制台、移动端与监控大屏四端体验，并用可运行仿真原型验证完整状态闭环。',
-      en: 'An end-to-end hardware-software lifecycle system for mining respiratory protection—unifying kiosk, operations console, mobile, and monitoring wallboard around test-driven replacement and verifiable return-to-issue workflows.',
+      zh: '面向煤矿呼吸防护的软硬协同全生命周期系统：从第一性原理与「白纸开矿」重构服务站、管理控制台、移动端与监控大屏四端闭环，并以可运行仿真原型验证核心状态机与护栏（专利申请公开号 CN122367044A）。',
+      en: 'A ground-up hardware-software lifecycle system for mining respiratory protection—rebuilding kiosk, operations console, mobile, and wallboard workflows from first principles and Day-0 onboarding, validated in a live four-terminal prototype (patent application CN122367044A).',
     },
     prototype: {
       src: '/prototypes/filtra/index.html?embed=portfolio',
@@ -309,7 +315,7 @@ export const projects: Project[] = [
     facts: {
       date: { zh: '2026 年 12 月', en: 'December 2026' },
       role: [
-        { zh: '产品与交互设计', en: 'Product & Interaction Designer' },
+        { zh: '产品与交互设计', en: 'Product & Interaction Design' },
         { zh: '领域建模与原型', en: 'Domain Modeling & Prototyping' },
       ],
       type: [
@@ -318,135 +324,35 @@ export const projects: Project[] = [
         { zh: '软硬协同', en: 'Hardware-software UX' },
         { zh: '交互原型', en: 'Interactive prototype' },
       ],
+      extra: [
+        {
+          label: { zh: '交付范围', en: 'Scope' },
+          value: [
+            { zh: '四端可运行原型', en: '4-terminal live prototype' },
+            { zh: '38 站端状态 · 17 剧本', en: '38 kiosk states · 17 scripts' },
+          ],
+        },
+        {
+          label: { zh: '专利公开', en: 'Patent' },
+          value: [
+            { zh: 'CN122367044A', en: 'CN122367044A' },
+            { zh: '专利申请公开', en: 'Published application' },
+          ],
+        },
+        {
+          label: { zh: '当前阶段', en: 'Status' },
+          value: [
+            { zh: 'V1.0 仿真验证', en: 'V1.0 simulation' },
+            { zh: '待硬件与现场试点', en: 'Pre-pilot' },
+          ],
+        },
+      ],
     },
-    chapters: [
-      {
-        id: 'overview',
-        heading: { zh: '项目概览', en: 'Overview' },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '在煤矿等高粉尘作业场景中，防尘口罩滤盒的更换长期面临两难：按固定周期发放，低尘区队换早浪费、高尘区队换晚危险；按需自由领取缺乏客观依据，既容易多领囤积，也会让工人因怕麻烦而拖延更换。上一代“检测回收柜 + 第三方发放柜 + 后台”组合把设备按采购来源割裂，且仅靠光栅计数与可手改额度，账目不可追溯、跨机同步脆弱。',
-              en: 'In high-dust mining environments, respirator filter replacement faces a persistent dilemma: fixed schedules waste filters in low-dust teams while leaving high-dust workers under-protected, whereas free on-demand pickup invites both hoarding and delayed replacement. The earlier generation split a test-and-recycle cabinet, a third-party vending machine, and a backend by vendor rather than user journey—relying on optical drop counts and manually editable quotas that broke auditability.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '滤盾（Filtra）从第一性原理重构这套软硬件系统：用客观物理数据决定什么时候换滤盒，把换新做成一个可信、可追溯、目标 60 秒内完成、几乎零摩擦的多端闭环。',
-              en: 'Filtra re-architects the system from first principles around one goal: let objective physical measurements decide when to replace a filter, turning replacement into a trustworthy, traceable, near-zero-friction loop targeting completion within 60 seconds.',
-            },
-          },
-        ],
-      },
-      {
-        id: 'modeling',
-        heading: { zh: '问题推导与领域建模', en: 'First-principles modeling' },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '颗粒物滤盒积尘后，真正恶化的是 85 L/min 标定流量下的吸气阻力。阻力过大时，重体力作业中的工人会本能地拉下面罩透气，防护瞬间归零。由此确立“以检代换”与“以旧换新”双内核，并用五项机制补齐闭环：一物一码（RFID）与“检测口即回收口”从物理结构杜绝调包；只追加额度账本区分挣得额度与配给额度，禁止直接改余额；版本化判废规则在调参前先用近 30 天历史数据重算影响；一体化模块化服务站减少跨机跑动；带芯片快换适配器与型号无关额度解除跨品牌锁定。',
-              en: 'As particulate filters load with dust, breathing resistance—not filtration efficiency—is what degrades first, pushing workers under heavy exertion to pull down their masks and lose protection altogether. That anchors the dual core of test-based replacement and return-to-issue accountability, reinforced by five safeguards: item-level RFID paired with a unified test-and-recycle port to prevent swapping; an append-only credit ledger separating earned and allotted credits; versioned rejection rules with 30-day historical impact previews; a modular all-in-one kiosk; and chipped quick-swap adapters with model-agnostic credits.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '系统同时将核心指标从“本月发放量”转向“防护达标率”（当前在用滤盒处于有效状态的人数 ÷ 在岗人数），直接回应安全管理最关心的问题：此刻每个下井的人是否被有效保护。',
-              en: 'The north-star metric also shifts from raw issuance volume to Protection Compliance Rate—active workers currently holding valid filters divided by active workforce—directly answering whether every worker going underground is protected right now.',
-            },
-          },
-        ],
-      },
-      {
-        id: 'terminals',
-        heading: { zh: '四端协同架构', en: 'Multi-terminal architecture' },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '系统按角色、视距、停留时长与任务闭环重构为四个协同端，共享同一套领域状态与跨窗口实时事件流。滤盾服务站（1920 × 1080 井口触屏 + 双实体键）面向戴手套站立操作的矿工，采用无感识别与自动推进流程，以“通气余量 % + 预计可用天数”替代冰冷的 Pa 数值，并在无手机环境下提供补发申请、面罩尺码、隐私撤回与佩戴教学等等价入口，同时支持浅色/深色双主题与中英双语。',
-              en: 'Rather than mirroring hardware vendors, Filtra splits into four synchronized terminals sharing one domain state and real-time event stream. The Service Station (1920 × 1080 touchscreen with dual physical keys) serves gloved miners with passive identification and auto-advancing flows, translating raw Pascals into breathing margin percentage and estimated days left while covering full phone-free workflows across light/dark themes and Chinese/English locales.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '管理控制台划分为场地运营与设备运维双工作区，提供待办驱动首页、人员/滤盒/服务站对象时间线、规则影响预估、10 维健康矩阵、遥测曲线与标准件校准闭环；移动端（企微内嵌视角）围绕区队长审批、库管补给、现场运维与矿工查询提供 10 秒快操作；1920 × 1080 监控大屏集中呈现防护达标率、区队对比、消耗预测与多站库存水位。',
-              en: 'The Management Console divides into Site Operations and Device Operations workspaces with action-driven queues, entity-centric timelines, 30-day rule impact previews, a 10-dimension station health matrix, telemetry curves, and calibration tracking. The Mobile Companion (embedded enterprise-chat view) provides fast role-tailored flows for team leaders, warehouse keepers, technicians, and workers, while the 1920 × 1080 Command Wallboard surfaces compliance rates, team comparisons, consumption forecasts, and station stock levels.',
-            },
-          },
-        ],
-      },
-      {
-        id: 'constraints',
-        heading: {
-          zh: '工程约束与取舍',
-          en: 'Engineering constraints & trade-offs',
-        },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '面向断网、断电、煤尘与卡货常态，方案在状态机中前置了离线兜底与物理提交点：服务站本地缓存快照并支持断网作业，恢复联网后按唯一事件 ID 幂等对账，离线领取受透支上限约束；额度和归属只在传感器确认落仓或取走后提交，断电时锁紧检测口，宁可少记事后补也不多扣工人额度。',
-              en: 'Designed for intermittent connectivity, power cuts, coal dust, and mechanical jams, the state machine enforces offline resilience and sensor-verified commit points. Stations cache snapshots locally, cap offline overdrafts, and reconcile queued events idempotently upon reconnect. Credits mutate only after physical sensors confirm disposal or pickup, keeping test ports locked during power loss to avoid over-deducting workers.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '单检测口故障自动降级为单口依次检测，货道卡货自动切换备用货道，满仓或缺货在主页前置提示；工人中途走开时，未取走的新滤盒回收至 24 小时暂存货道且不扣额度，遗留旧滤盒则按对称规则托管回收。对于超限报失或单带滤盒，采用“先发保障当班防护 + 区队长事后复核”的权衡，避免把安全风险转嫁给一线工人。',
-              en: 'Hardware faults degrade gracefully: a failed port falls back to sequential single-port testing, jammed lanes reroute, and full bins or stockouts are surfaced before a worker inserts a cartridge. Walk-away timeouts retract unclaimed new filters into a 24-hour reserved lane without charging credits, while exceptional losses use an issue-now, audit-later rule so shift safety is never blocked by paperwork.',
-            },
-          },
-        ],
-      },
-      {
-        id: 'try-it',
-        heading: { zh: '建议体验路径', en: 'Try it' },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '原型默认进入滤盾服务站 1 号站。点击画布下方收起胶囊左侧的四宫格图标可打开「四端任务视图」，在服务站、管理控制台、移动端与监控大屏之间切换，也可以点击卡片右上角在新标签页同时打开多个终端，体验通过 BroadcastChannel 的跨端实时联动。',
-              en: 'The prototype opens on Service Station 1. Select the four-square icon on the collapsed pill inside the prototype to open the four-terminal Task View and switch between the station, console, mobile view, and monitoring wallboard—or open multiple terminals in separate tabs to observe live cross-window synchronization over BroadcastChannel.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '点击胶囊右侧「展开控制器」可调出完整演示控制栏，触发有人靠近、刷定位卡、插入滤盒、人脸识别、矿方补货、标准件校准、故障降级或按内置剧本逐步推进；也可使用其中的重置动作恢复初始仿真状态。',
-              en: 'Expand the controller pill to access the full simulation dock—triggering approach detection, badge scans, cartridge insertion, face scan, replenishment, calibration, fault degradation, and guided scenarios, or resetting the simulated mine state.',
-            },
-          },
-        ],
-      },
-      {
-        id: 'scope',
-        heading: {
-          zh: '演示范围与待验证假设',
-          en: 'Scope & open hypotheses',
-        },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '本阶段交付为系统重构方案与纯前端可交互仿真原型（内置 240 人、6 区队、3 台服务站、6 个月约 6,700 条滤盒履历的确定性仿真数据），尚未进入矿山现场部署试点，未连接真实设备或云端服务；页面中涉及的公司、矿井与型号均为脱敏示例。',
-              en: 'This phase delivers a system architecture and a browser-only interactive prototype backed by a deterministic simulator (240 workers, 6 teams, 3 stations, and ~6,700 filter records spanning 6 months). It has not yet entered live mine pilot deployment and connects to no real hardware or cloud services; all company, site, and model names are anonymized examples.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '四端信息架构、正常与异常会话状态机、跨端联动、规则重算与离线对账流已在仿真原型中跑通；工人拉下面罩的真实频次、RFID 双口近场隔离度、“检测口即回收口”在煤尘环境下的气密与寿命、煤灰与安全帽下的人脸识别率，以及默认判废阈值与达标周期，仍需在硬件样机与 1–3 个月现场试点中实测校准。',
-              en: 'While the multi-terminal flows, state machines, live sync, rule recalculation, and offline reconciliation are validated in simulation, key assumptions remain to be calibrated in hardware prototyping and a 1–3 month field pilot: actual mask pull-down frequency, adjacent-port RFID isolation, dust durability of the unified test-and-recycle port, facial recognition under coal dust and hard hats, and empirical rejection thresholds.',
-            },
-          },
-        ],
-      },
-    ],
+    chapters: [],
+    markdown: {
+      zh: filtraNotesZh,
+      en: filtraNotesEn,
+    },
   }),
   createInteractiveProject({
     slug: 'renbo-oil-mist',
