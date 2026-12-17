@@ -644,6 +644,8 @@ html[data-minimal-theme='dark']
 
 .floating-button__separator {
   flex: 0 0 1px;
+  /* Safari ignores flex-basis when sizing max-content flex containers. */
+  width: 1px;
   height: var(--space-md);
   background: var(--border);
   pointer-events: none;
