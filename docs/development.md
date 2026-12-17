@@ -45,12 +45,14 @@
 
 ## Git 与发布边界
 
-- GitHub 仓库为 `madiaohe/Portfolio`，当前生产分支是 `codex/emil-minimal`。
-  GitHub 默认分支仍可能是旧的 `main`，不要据此替换当前实现。
+- GitHub 仓库为 `madiaohe/Portfolio`（**公开仓库**），当前生产分支是 `codex/emil-minimal`。
+  GitHub 默认分支仍可能是旧的 `main`，不要据此替换当前实现。请勿向仓库写入私钥、密码、
+  本机用户名路径或私有项目资料。
 - 用户选择保留当前分支完整历史；其他本地分支作为历史版本保留，不主动删除、
   推送或改写。禁止使用 `git push --all`、`git push --mirror` 上传整个本地仓库。
-- 推送生产分支会触发 Netlify 发布。只有任务包含同步或发布时执行推送；
-  对当前任务已经明确授权的操作，不重复请求确认。
+- 推送生产分支会触发腾讯云自动部署（`https://xuxianyu.com`）及 Netlify 备用发布。
+  只有任务包含同步或发布时执行推送；对当前任务已经明确授权的操作，不重复请求确认。
+  如修改了 `.github/workflows/`，需通过 SSH 远端推送。
 - 提交时明确选择文件，避免把本地截图、临时产物或用户的无关改动一起提交。
   不提交 `node_modules/`、`dist/`、`.netlify/`、`.output/`、`.env*` 等文件。
 

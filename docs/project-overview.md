@@ -11,8 +11,9 @@ Portfolio 是 Xu Xianyu 的个人作品与写作网站，延续当前简洁的�
   不要因为看到 `next/*` 导入或 `next.config.ts` 就安装 Next.js 或替换构建流程。
 - 使用 npm，保留 `package-lock.json`；Netlify 使用 Node.js 22，本地至少满足
   `package.json` 中的 Node.js 版本要求。
-- 站点通过 Nitro 部署到 Netlify，包含服务端页面和链接预览 API，不能直接当作
-  纯静态 SPA 发布。
+- 主站通过 Vinext（Node.js 22）运行在腾讯云轻量应用服务器（`https://xuxianyu.com`），
+  同时保留 Nitro 的 Netlify 备用部署配置；站点包含服务端页面和链接预览 API，
+  不能直接当作纯静态 SPA 发布。
 
 配置入口为 `package.json`、`package-lock.json`、`vite.config.ts`、
 `tsconfig.json`、`components.json` 和 `netlify.toml`。

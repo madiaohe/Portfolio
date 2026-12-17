@@ -17,7 +17,7 @@
 | [交互项目模板](project-template.md)   | Demo / Notes 页面骨架、项目配置及接入步骤         |
 | [Journal](journal.md)                 | Markdown 正文、元数据、slug 映射与阅读页          |
 | [验证规范](validation.md)             | 常用命令、按改动选择检查、验证记录要求            |
-| [部署说明](deployment.md)             | 生产分支、Netlify 配置、单分支推送与备份          |
+| [部署说明](deployment.md)             | 生产分支、更新速查、腾讯云主站与 Netlify 备用部署 |
 | [计划索引](plans/README.md)           | 持续实施计划、状态与后续事项                      |
 | [QA 索引](qa/README.md)               | 验证记录与历史证据                                |
 
