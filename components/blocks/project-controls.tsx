@@ -21,6 +21,8 @@ export function ProjectControls({
   controls,
   triggerRef,
   zh,
+  terminal,
+  onTerminalChange,
   scenario,
   onScenarioChange,
   resolution,
@@ -33,6 +35,8 @@ export function ProjectControls({
   controls: ProjectPrototypeControls;
   triggerRef: RefObject<HTMLButtonElement | null>;
   zh: boolean;
+  terminal?: string;
+  onTerminalChange?: (value: string) => void;
   scenario: string;
   onScenarioChange: (value: string) => void;
   resolution?: string;
@@ -41,10 +45,13 @@ export function ProjectControls({
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDialogElement>(null);
+  const terminalGroupId = useId();
   const scenarioGroupId = useId();
   const resolutionGroupId = useId();
+  const terminals = controls.terminals ?? [];
   const scenarios = controls.scenarios ?? [];
   const resolutions = controls.resolutions ?? [];
+  const showScenarioLegend = terminals.length > 0 || resolutions.length > 0;
   const dismiss = useCallback(() => {
     if (panelRef.current?.contains(document.activeElement))
       triggerRef.current?.focus({ preventScroll: true });
@@ -94,13 +101,18 @@ export function ProjectControls({
     setPosition({
       left: fitsRight
         ? right
-        : Math.max(
-            gap,
-            Math.min(
-              trigger.left + trigger.width - content.width,
-              viewport.clientWidth - gap - content.width,
+        : viewport.clientWidth <= 520
+          ? Math.max(
+              gap,
+              Math.round((viewport.clientWidth - content.width) / 2),
+            )
+          : Math.max(
+              gap,
+              Math.min(
+                trigger.left + trigger.width - content.width,
+                viewport.clientWidth - gap - content.width,
+              ),
             ),
-          ),
       top: fitsRight
         ? Math.max(
             gap,
@@ -142,68 +154,107 @@ export function ProjectControls({
           <X size={16} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </header>
-      {scenarios.length > 0 && (
-        <fieldset
-          className="project-controls__scenes"
-          aria-label={zh ? '场景选择' : 'Scenario selection'}
-        >
-          {scenarios.map((item) => (
-            <label
-              className="project-controls__scene"
-              key={item.value}
-              aria-label={item.label[zh ? 'zh' : 'en']}
-            >
-              <input
-                type="radio"
-                name={scenarioGroupId}
-                value={item.value}
-                checked={scenario === item.value}
-                onChange={() => onScenarioChange(item.value)}
-              />
-              <span>
-                <span className="project-controls__scene-title">
-                  {item.label[zh ? 'zh' : 'en']}
-                </span>
-                {item.description && (
-                  <span className="project-controls__scene-description">
-                    {item.description[zh ? 'zh' : 'en']}
+      <div className="project-controls__body">
+        {terminals.length > 0 && onTerminalChange && (
+          <fieldset
+            className="project-controls__resolutions project-controls__section"
+            aria-label={zh ? '终端切换' : 'Terminal selection'}
+          >
+            <legend className="project-controls__group-label">
+              {zh ? '终端' : 'Terminal'}
+            </legend>
+            <div className="project-controls__resolution-grid">
+              {terminals.map((item) => (
+                <label
+                  className="project-controls__resolution"
+                  key={item.value}
+                  aria-label={item.label[zh ? 'zh' : 'en']}
+                >
+                  <input
+                    type="radio"
+                    name={terminalGroupId}
+                    value={item.value}
+                    checked={terminal === item.value}
+                    onChange={() => onTerminalChange(item.value)}
+                  />
+                  <span className="project-controls__resolution-label">
+                    {item.label[zh ? 'zh' : 'en']}
                   </span>
-                )}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-      )}
-      {resolutions.length > 0 && onResolutionChange && (
-        <fieldset
-          className="project-controls__resolutions"
-          aria-label={zh ? '分辨率选择' : 'Resolution selection'}
-        >
-          <legend className="project-controls__group-label">
-            {zh ? '分辨率' : 'Resolution'}
-          </legend>
-          <div className="project-controls__resolution-grid">
-            {resolutions.map((item) => (
-              <label
-                className="project-controls__resolution"
-                key={item.value}
-                aria-label={item.label}
-              >
-                <input
-                  type="radio"
-                  name={resolutionGroupId}
-                  value={item.value}
-                  checked={resolution === item.value}
-                  onChange={() => onResolutionChange(item.value)}
-                />
-                <span className="project-controls__resolution-label">
-                  {item.label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {scenarios.length > 0 && (
+          <fieldset
+            className="project-controls__scenes project-controls__section"
+            aria-label={zh ? '场景选择' : 'Scenario selection'}
+          >
+            {showScenarioLegend && (
+              <legend className="project-controls__group-label">
+                {zh ? '场景演示' : 'Scenarios'}
+              </legend>
+            )}
+            <div className="project-controls__scene-list">
+              {scenarios.map((item) => (
+                <label
+                  className="project-controls__scene"
+                  key={item.value}
+                  aria-label={item.label[zh ? 'zh' : 'en']}
+                >
+                  <input
+                    type="radio"
+                    name={scenarioGroupId}
+                    value={item.value}
+                    checked={scenario === item.value}
+                    onChange={() => onScenarioChange(item.value)}
+                  />
+                  <span>
+                    <span className="project-controls__scene-title">
+                      {item.label[zh ? 'zh' : 'en']}
+                    </span>
+                    {item.description && (
+                      <span className="project-controls__scene-description">
+                        {item.description[zh ? 'zh' : 'en']}
+                      </span>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {resolutions.length > 0 && onResolutionChange && (
+          <fieldset
+            className="project-controls__resolutions project-controls__section"
+            aria-label={zh ? '分辨率选择' : 'Resolution selection'}
+          >
+            <legend className="project-controls__group-label">
+              {zh ? '分辨率' : 'Resolution'}
+            </legend>
+            <div className="project-controls__resolution-grid">
+              {resolutions.map((item) => (
+                <label
+                  className="project-controls__resolution"
+                  key={item.value}
+                  aria-label={item.label}
+                >
+                  <input
+                    type="radio"
+                    name={resolutionGroupId}
+                    value={item.value}
+                    checked={resolution === item.value}
+                    onChange={() => onResolutionChange(item.value)}
+                  />
+                  <span className="project-controls__resolution-label">
+                    {item.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+      </div>
       <footer className="project-controls__footer">
         <button
           type="button"

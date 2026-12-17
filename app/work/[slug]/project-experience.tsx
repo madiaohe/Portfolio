@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -12,7 +13,11 @@ import { ProjectControls } from '@/components/blocks/project-controls';
 import { SiteQuickActions } from '@/components/blocks/site-quick-actions';
 import { ProjectNavigationContext } from '@/lib/project-navigation-context';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
-import type { ProjectPrototype } from '@/lib/projects';
+import type {
+  ProjectPrototype,
+  ProjectPrototypeControls,
+  ProjectPrototypeTerminal,
+} from '@/lib/projects';
 import type { LocalizedText } from '@/lib/writing';
 
 type Artboard = {
@@ -40,6 +45,72 @@ function isArtboard(value: unknown): value is Artboard {
   );
 }
 
+function isLocalizedText(value: unknown): value is LocalizedText {
+  if (!value || typeof value !== 'object') return false;
+  const text = value as Partial<LocalizedText>;
+  return typeof text.zh === 'string' && typeof text.en === 'string';
+}
+
+function parseControlsManifest(
+  value: unknown,
+): ProjectPrototypeControls | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Record<string, unknown>;
+  const next: ProjectPrototypeControls = {};
+
+  if (Array.isArray(raw.terminals)) {
+    const terminals: ProjectPrototypeTerminal[] = [];
+    for (const item of raw.terminals) {
+      if (!item || typeof item !== 'object') continue;
+      const entry = item as Record<string, unknown>;
+      if (typeof entry.value === 'string' && isLocalizedText(entry.label)) {
+        terminals.push({ value: entry.value, label: entry.label });
+      }
+    }
+    if (terminals.length) next.terminals = terminals;
+  }
+
+  if (Array.isArray(raw.scenarios)) {
+    const scenarios: NonNullable<ProjectPrototypeControls['scenarios']> = [];
+    for (const item of raw.scenarios) {
+      if (!item || typeof item !== 'object') continue;
+      const entry = item as Record<string, unknown>;
+      if (typeof entry.value !== 'string' || !isLocalizedText(entry.label)) {
+        continue;
+      }
+      scenarios.push({
+        value: entry.value,
+        label: entry.label,
+        ...(isLocalizedText(entry.description)
+          ? { description: entry.description }
+          : {}),
+      });
+    }
+    if (scenarios.length) next.scenarios = scenarios;
+  }
+
+  if (typeof raw.autoStartScenario === 'boolean') {
+    next.autoStartScenario = raw.autoStartScenario;
+  }
+  if (raw.resetMode === 'reload' || raw.resetMode === 'message') {
+    next.resetMode = raw.resetMode;
+  }
+  return next;
+}
+
+function parsePrototypeState(
+  value: unknown,
+): { terminal?: string; scenario?: string } | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Record<string, unknown>;
+  const next: { terminal?: string; scenario?: string } = {};
+  if (typeof raw.terminal === 'string') next.terminal = raw.terminal;
+  if (typeof raw.scenario === 'string') next.scenario = raw.scenario;
+  return next.terminal !== undefined || next.scenario !== undefined
+    ? next
+    : null;
+}
+
 export function ProjectExperience({
   slug,
   title,
@@ -61,13 +132,30 @@ export function ProjectExperience({
   const [scenesOpen, setScenesOpen] = useState(false);
   const dismissScenes = useCallback(() => setScenesOpen(false), []);
   const controlsEnabled = prototype.controls !== false;
-  const controls = prototype.controls || undefined;
-  const initialScenario = controls?.scenarios?.[0]?.value ?? '';
+  const staticControls = prototype.controls || undefined;
+  const [dynamicControls, setDynamicControls] =
+    useState<ProjectPrototypeControls | null>(null);
+  const controls = useMemo(
+    () =>
+      controlsEnabled ? { ...staticControls, ...dynamicControls } : undefined,
+    [controlsEnabled, dynamicControls, staticControls],
+  );
+  const autoStartScenario = controls?.autoStartScenario !== false;
+  const autoStartRef = useRef(autoStartScenario);
+  useEffect(() => {
+    autoStartRef.current = autoStartScenario;
+  }, [autoStartScenario]);
+  const initialTerminal = controls?.terminals?.[0]?.value ?? '';
+  const initialScenario = autoStartScenario
+    ? (controls?.scenarios?.[0]?.value ?? '')
+    : '';
   const initialResolution = controls?.resolutions?.[0]?.value ?? '';
+  const selectedTerminal = useRef(initialTerminal);
   const selectedScenario = useRef(initialScenario);
   const selectedResolution = useRef(initialResolution);
   const initializedFrame = useRef<Window | null>(null);
   const [generation, setGeneration] = useState(0);
+  const [terminal, setTerminal] = useState(initialTerminal);
   const [scenario, setScenario] = useState(initialScenario);
   const [resolution, setResolution] = useState(initialResolution);
   const [loaded, setLoaded] = useState(false);
@@ -120,10 +208,36 @@ export function ProjectExperience({
         return;
       if (event.data.type === 'artboard' && isArtboard(event.data.value))
         setArtboard(event.data.value);
+      if (event.data.type === 'controls' && controlsEnabled) {
+        const parsed = parseControlsManifest(event.data.value);
+        if (parsed) {
+          setDynamicControls(parsed);
+          if (typeof parsed.autoStartScenario === 'boolean') {
+            autoStartRef.current = parsed.autoStartScenario;
+          }
+          if (parsed.terminals?.length && !selectedTerminal.current) {
+            selectedTerminal.current = parsed.terminals[0].value;
+            setTerminal(parsed.terminals[0].value);
+          }
+        }
+      }
+      if (event.data.type === 'state' && controlsEnabled) {
+        const parsed = parsePrototypeState(event.data.value);
+        if (parsed) {
+          if (parsed.terminal !== undefined) {
+            selectedTerminal.current = parsed.terminal;
+            setTerminal(parsed.terminal);
+          }
+          if (parsed.scenario !== undefined) {
+            selectedScenario.current = parsed.scenario;
+            setScenario(parsed.scenario);
+          }
+        }
+      }
       if (event.data.type === 'ready') {
         if (initializedFrame.current !== event.source) {
           initializedFrame.current = frameRef.current?.contentWindow ?? null;
-          if (selectedScenario.current)
+          if (selectedScenario.current && autoStartRef.current)
             post('scenario', selectedScenario.current);
           if (selectedResolution.current)
             post('resolution', selectedResolution.current);
@@ -138,7 +252,7 @@ export function ProjectExperience({
     post('initialize');
     post('language');
     return () => window.removeEventListener('message', onMessage);
-  }, [language]);
+  }, [controlsEnabled, language]);
 
   useEffect(() => {
     function syncBackground() {
@@ -253,6 +367,12 @@ export function ProjectExperience({
               controls={controls ?? {}}
               triggerRef={scenesButton}
               zh={zh}
+              terminal={terminal}
+              onTerminalChange={(value) => {
+                selectedTerminal.current = value;
+                setTerminal(value);
+                send('terminal', value);
+              }}
               scenario={scenario}
               onScenarioChange={(value) => {
                 selectedScenario.current = value;
@@ -266,12 +386,18 @@ export function ProjectExperience({
                 send('resolution', value);
               }}
               onRestart={() => {
-                setLoaded(false);
-                setArtboard(null);
+                selectedTerminal.current = initialTerminal;
+                setTerminal(initialTerminal);
                 selectedScenario.current = initialScenario;
                 setScenario(initialScenario);
                 selectedResolution.current = initialResolution;
                 setResolution(initialResolution);
+                if (controls?.resetMode === 'message') {
+                  send('reset', '');
+                  return;
+                }
+                setLoaded(false);
+                setArtboard(null);
                 setGeneration((value) => value + 1);
               }}
               onClose={dismissScenes}

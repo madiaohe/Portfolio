@@ -17,13 +17,24 @@ export type ProjectPrototypeResolution = {
   height: number;
 };
 
+export type ProjectPrototypeTerminal = {
+  value: string;
+  label: LocalizedText;
+};
+
 export type ProjectPrototypeControls = {
-  /** The first scene is also the initial scene after loading or restarting. */
+  /** Optional terminal / view switcher (e.g. multi-device prototypes). */
+  terminals?: ProjectPrototypeTerminal[];
+  /** The first scene is also the initial scene unless `autoStartScenario` is false. */
   scenarios?: {
     value: string;
     label: LocalizedText;
     description?: LocalizedText;
   }[];
+  /** Set false when scenarios should only start after an explicit user click. */
+  autoStartScenario?: boolean;
+  /** 'reload' (default) remounts the iframe; 'message' sends a reset command in place. */
+  resetMode?: 'reload' | 'message';
   /** The first resolution is also the initial resolution after loading or restarting. */
   resolutions?: ProjectPrototypeResolution[];
   /** Public demo credentials only. Never put real credentials in project data. */
@@ -290,7 +301,10 @@ export const projects: Project[] = [
       width: 1920,
       height: 1080,
       allow: 'fullscreen; camera',
-      controls: false,
+      controls: {
+        autoStartScenario: false,
+        resetMode: 'message',
+      },
     },
     facts: {
       date: { zh: '2026 年 12 月', en: 'December 2026' },

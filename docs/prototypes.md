@@ -36,10 +36,11 @@
 复用 `usePopoverPortalPosition` 测量按钮和面板；默认在按钮右侧展开，间隔 16px，
 底部与按钮对齐。右侧空间不足时移到整条工具条上方，保持 16px 间隔和视口留白；
 窗口尺寸、内容高度变化时重新定位，短屏限制面板高度并允许内部滚动。
-面板采用非模态 dialog：标题与关闭动作、可配置的场景单选卡片、分辨率单选网格、
-重新开始及可选演示密码分组展示。点击卡片或方向键直接切换场景或分辨率。
-场景与分辨率的数量、标识、中英文标签/描述与演示账号来自 `prototype.controls`。
-省略该字段时只提供重置，设为 `false` 时省略控制台入口和面板。
+面板采用非模态 dialog（顶栏与底部固定、中间区域可滚动）：标题与关闭动作、可选的终端 2 列网格、可配置的场景单选卡片、分辨率单选网格、
+重新开始及可选演示密码分组展示。点击卡片或方向键直接切换终端、场景或分辨率。
+选项清单可静态配置在 `prototype.controls`，也可由同源 `iframe` 在握手时通过 `controls` 消息动态上报，并通过 `state` 消息反向同步当前激活项；
+`autoStartScenario: false` 用于禁止首次握手自动触发第一个场景，`resetMode: 'message'` 用于原地发送 `reset` 消息清空原型内部快照而不重建 `iframe`。
+省略 `controls` 字段时只提供重置，设为 `false` 时省略控制台入口和面板。
 不再提供右下角独立入口。面板打开时工具条保持可见，聚焦当前选中的场景；
 关闭按钮或 Escape 返回控制台按钮，点击面板外或切换说明页时收起。
 说明页隐藏此动作，保留其余五项操作。原型画布预留底部控制空间，说明页仍使用原有排版，
@@ -87,11 +88,12 @@ node scripts/import-schneider-prototype.mjs '/path/to/Schneider Electric'
 ## 第三个接入：滤盾（Filtra）
 
 - 项目 slug：`filtra`（替代早期草稿占位 `filter-cartridge-lifecycle`）。
-- 原型入口：`/prototypes/filtra/index.html?embed=portfolio`（`iframe` `allow` 扩展为 `fullscreen; camera`，用于人脸识别演示；`controls: false`，直接复用原型内置的可折叠控制栏与四端任务视图）。
+- 原型入口：`/prototypes/filtra/index.html?embed=portfolio`（`iframe` `allow` 扩展为 `fullscreen; camera`，用于人脸识别演示；`controls: { autoStartScenario: false, resetMode: 'message' }`，启用底部工具栏右侧「原型控制台」）。
 - 原始开发仓库：独立私有仓库 `madiaohe/Filter`（`prototype/` 为 React 19 + Vite 8 + Tailwind CSS 4 + TypeScript 7 纯前端应用，Hash 路由四端合一）。
 - **持续迭代机制（不提交静态快照到本仓库）**：
   - 与已定稿的仁博、施耐德不同，`Filter` 会持续迭代，静态产物不放入 `public/prototypes/filtra/`，避免反复提交构建产物导致本仓库膨胀。
-  - 嵌入适配直接内置在 `Filter` 源码中（`TaskView.tsx` 仅将 `?preview=1` 视为缩略图预览、`portfolioBridge.ts` 监听同源 `portfolio-prototype` 消息并同步语言与背景、`StationShell` 嵌入时默认收起底部控制栏）。
+  - 嵌入适配直接内置在 `Filter` 源码中（`TaskView.tsx` 仅将 `?preview=1` 视为缩略图预览；`portfolioBridge.ts` 握手时上报 4 端与精选 6 个双语场景清单，接收 `terminal` / `scenario` / `reset` / `language` / `background` 并反向同步 `state`；嵌入态隐藏完整 `ControlBar`、全屏任务视图及各端重复的四端视图按钮，服务站改用极简 `EmbeddedCaption` 提示条；服务站端默认暗色）。
+  - 4 端与场景清单唯一维护在 `Filter` 源码中，后续增删或调整场景文案只需在 `Filter` 发布 `release`，无需修改本仓库。
   - 线上（`xuxianyu.com`）由 Caddy 将 `/prototypes/filtra/*` 直接映射到服务器目录 `/var/www/filter/`，保持严格同源（含 `postMessage` 与 `BroadcastChannel`）。
   - 本地 `npm run dev` 时，`vite.config.ts` 默认将 `/prototypes/filtra` 代理到 `https://xuxianyu.com`；如需联调本地 `Filter`，在 `Filter/prototype` 运行 `npx vite --base=/prototypes/filtra/`，再以 `FILTER_PROXY_TARGET=http://127.0.0.1:5173 npm run dev` 启动本站。
   - Netlify 备用站点通过 `netlify.toml` 将 `/prototypes/filtra/*` 反向代理至 `https://xuxianyu.com/prototypes/filtra/:splat`。
@@ -105,10 +107,10 @@ node scripts/import-schneider-prototype.mjs '/path/to/Schneider Electric'
 原开发版本的预览控制器和独立配色预览仅用于原仓库评审。
 
 父页和适配层使用 `portfolio-prototype` 消息通道，只接受同源且来自预期窗口的消息。
-`initialize` / `ready` 完成加载握手，`language` 同步中英文，`scenario` 切换有限场景，
-`resolution` 切换预设分辨率；
+`initialize` / `ready` 完成加载握手，`controls` 与 `state` 支持原型动态上报控制器清单及反向同步选中态，`language` 同步中英文，`terminal` 切换多端视图，`scenario` 切换有限场景，
+`resolution` 切换预设分辨率，`reset` 支持原地重置持久化状态；
 `background` 同步站点语义背景色以消除 iframe 的默认白色画布，设备内部配色不变。
-每个 iframe 首次握手时应用配置的第一个场景和分辨率，语言和视图切换不重复应用。
+每个 iframe 首次握手时默认应用配置的第一个场景（`autoStartScenario: false` 时除外）和分辨率，语言和视图切换不重复应用。
 原型内仍可独立切换中英日语言。
 网站深浅主题只影响体验容器，保留设备界面自身配色。
 
