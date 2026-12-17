@@ -21,8 +21,8 @@
   `app/minimal.css`；新增间距档位遵循 4px 网格，并同步 token、映射和文档。
 - 保持现有局部样式方案，不引入全局 Tailwind Preflight。引入的 UI 组件根节点
   和 Portal 内容使用 `ui-scope`，检查样式不会影响其他页面。
-- 面向用户的新文案沿用中英文结构；复用 `useSiteLanguage`、`useSiteTheme`，
-  保持 `data-minimal-theme` 及现有持久化约定。
+- 面向用户的新文案沿用中英文结构；复用 `useSiteLanguage` 及现有持久化约定。
+  全站固定单一纯白中性墨色浅色主题，不再维护明暗切换。
 - 动效优先复用 `lib/ease.ts`，支持减少动态效果；交互同时考虑键盘、触屏、
   焦点返回和 Escape 关闭。输入组件保留中文输入法组合输入保护。
 - 新增或调整可复用组件时，在 `/components` 同步相应示例；按需覆盖默认、

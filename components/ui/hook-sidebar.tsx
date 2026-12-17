@@ -4,21 +4,21 @@
  * Installed for review on the /components gallery; token classes resolve
  * through app/components.css (--foreground → --minimal-text, etc.).
  */
-"use client";
+'use client';
 
-import { useEffect, useRef, useState, type ComponentProps } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { motion, useReducedMotion } from 'motion/react';
+import { cn } from '@/lib/utils';
 
 const CORNER = 6;
 const DASH =
-  "repeating-linear-gradient(to top, transparent 0 2px, currentColor 2px 4px)";
+  'repeating-linear-gradient(to top, transparent 0 2px, currentColor 2px 4px)';
 
 export type HookSidebarItem = string | { label: string; href?: string };
 
-export type HookSidebarProps = Omit<ComponentProps<"nav">, "onChange"> & {
+export type HookSidebarProps = Omit<ComponentProps<'nav'>, 'onChange'> & {
   items: HookSidebarItem[];
   label?: string;
   value?: number;
@@ -29,10 +29,10 @@ export type HookSidebarProps = Omit<ComponentProps<"nav">, "onChange"> & {
 };
 
 const hrefOf = (item: HookSidebarItem) =>
-  typeof item === "string" ? undefined : item.href;
+  typeof item === 'string' ? undefined : item.href;
 
 const labelOf = (item: HookSidebarItem) =>
-  typeof item === "string" ? item : item.label;
+  typeof item === 'string' ? item : item.label;
 
 const Rail = ({
   from = 0,
@@ -52,7 +52,7 @@ const Rail = ({
   const reduced = useReducedMotion();
   const travel = reduced
     ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 420, damping: 34, mass: 0.7 };
+    : { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.7 };
 
   return (
     <motion.span
@@ -61,7 +61,7 @@ const Rail = ({
       style={{ color }}
       animate={{ opacity: visible && y !== null ? 1 : 0 }}
       transition={reduced ? { duration: 0 } : { duration: 0.2 }}
-      className={cn("pointer-events-none absolute inset-0", className)}
+      className={cn('pointer-events-none absolute inset-0', className)}
     >
       <motion.span
         initial={false}
@@ -70,7 +70,7 @@ const Rail = ({
         style={
           dashed
             ? { backgroundImage: DASH }
-            : { backgroundColor: "currentColor" }
+            : { backgroundColor: 'currentColor' }
         }
         className="absolute left-0.5 w-px"
       />
@@ -87,7 +87,7 @@ const Rail = ({
         <path
           d="M0.5 0a6 6 0 0 0 6 6H12"
           stroke="currentColor"
-          strokeDasharray={dashed ? "2 2" : undefined}
+          strokeDasharray={dashed ? '2 2' : undefined}
         />
       </motion.svg>
     </motion.span>
@@ -100,7 +100,7 @@ export function HookSidebar({
   value,
   defaultValue = 0,
   onChange,
-  color = "#FC4C01",
+  color = 'var(--foreground)',
   dashed = true,
   className,
   ...props
@@ -152,7 +152,7 @@ export function HookSidebar({
     <nav
       data-slot="hook-sidebar"
       aria-label={label}
-      className={cn("flex flex-col", className)}
+      className={cn('flex flex-col', className)}
       {...props}
     >
       {label && (
@@ -191,8 +191,8 @@ export function HookSidebar({
             itemRefs.current[index] = el;
           };
           const rowProps = {
-            "data-slot": "hook-sidebar-item",
-            "data-active": isActive,
+            'data-slot': 'hook-sidebar-item',
+            'data-active': isActive,
             onMouseEnter: () => {
               setHoverIndex(index);
               setPointerInside(true);
@@ -204,10 +204,10 @@ export function HookSidebar({
             onBlur: () => setFocusInside(false),
             onClick: () => select(index),
             className: cn(
-              "rounded-lg py-1.5 pl-5 pr-2 text-left text-sm transition-colors duration-200 motion-reduce:transition-none",
+              'rounded-sm py-1.5 pl-5 pr-2 text-left text-sm transition-colors duration-200 motion-reduce:transition-none',
               isActive
-                ? "text-foreground"
-                : "text-foreground/50 hover:text-foreground/80",
+                ? 'text-foreground'
+                : 'text-foreground/50 hover:text-foreground/80',
             ),
           };
 
@@ -217,7 +217,7 @@ export function HookSidebar({
               {...rowProps}
               ref={setRef}
               href={href}
-              aria-current={isActive ? "page" : undefined}
+              aria-current={isActive ? 'page' : undefined}
             >
               {text}
             </Link>
@@ -227,7 +227,7 @@ export function HookSidebar({
               {...rowProps}
               ref={setRef}
               type="button"
-              aria-current={isActive ? "true" : undefined}
+              aria-current={isActive ? 'true' : undefined}
             >
               {text}
             </button>

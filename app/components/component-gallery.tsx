@@ -11,10 +11,8 @@ import {
   ImagePlus,
   Languages,
   Maximize2,
-  Moon,
   Puzzle,
   RotateCcw,
-  Sun,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -34,7 +32,6 @@ import { CapsuleInput } from '@/components/ui/capsule-input';
 import { EASE_OUT } from '@/lib/ease';
 import { useFavicon } from '@/lib/hooks/use-favicon';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
-import { useSiteTheme } from '@/lib/hooks/use-site-theme';
 import type { HomeLanguage } from '@/lib/home-copy';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -214,15 +211,11 @@ function FloatingInputDemo({
   zh,
   language,
   changeLanguage,
-  theme,
-  toggleTheme,
 }: {
   floating: boolean;
   zh: boolean;
   language: HomeLanguage;
   changeLanguage: (language: HomeLanguage) => void;
-  theme: 'light' | 'dark';
-  toggleTheme: () => void;
 }) {
   const [projectActions, setProjectActions] = useState(false);
   const [projectView, setProjectView] = useState('prototype');
@@ -292,14 +285,6 @@ function FloatingInputDemo({
       : zh
         ? '切换到英文'
         : 'Switch to English';
-  const themeLabel =
-    theme === 'dark'
-      ? zh
-        ? '切换到浅色模式'
-        : 'Switch to light mode'
-      : zh
-        ? '切换到深色模式'
-        : 'Switch to dark mode';
   const aiLabel = zh ? '打开输入框' : 'Open input';
 
   return (
@@ -449,18 +434,6 @@ function FloatingInputDemo({
             ),
             onSelect: () => setComposerOpen(true),
           },
-          {
-            id: 'theme',
-            position: 'top-left',
-            label: themeLabel,
-            icon:
-              theme === 'dark' ? (
-                <Sun size={16} strokeWidth={1.6} aria-hidden="true" />
-              ) : (
-                <Moon size={16} strokeWidth={1.6} aria-hidden="true" />
-              ),
-            onSelect: toggleTheme,
-          },
         ]}
       >
         {input}
@@ -498,8 +471,6 @@ function FloatingInputDemo({
 type GallerySectionHelpers = {
   language: HomeLanguage;
   changeLanguage: (language: HomeLanguage) => void;
-  theme: 'light' | 'dark';
-  toggleTheme: () => void;
 };
 
 type GallerySection = {
@@ -574,22 +545,22 @@ const SECTIONS: GallerySection[] = [
               <Languages aria-hidden="true" />
             </button>
           </Tooltip>
-          <Tooltip content={zh ? '浅色主题' : 'Light theme'} side="right">
+          <Tooltip content={zh ? '预览' : 'Preview'} side="right">
             <button
               type="button"
               className="gallery-tooltip-trigger"
-              aria-label={zh ? '浅色主题' : 'Light theme'}
+              aria-label={zh ? '预览' : 'Preview'}
             >
-              <Sun aria-hidden="true" />
+              <Eye aria-hidden="true" />
             </button>
           </Tooltip>
-          <Tooltip content={zh ? '深色主题' : 'Dark theme'} side="bottom">
+          <Tooltip content={zh ? '说明' : 'Notes'} side="bottom">
             <button
               type="button"
               className="gallery-tooltip-trigger"
-              aria-label={zh ? '深色主题' : 'Dark theme'}
+              aria-label={zh ? '说明' : 'Notes'}
             >
-              <Moon aria-hidden="true" />
+              <FileText aria-hidden="true" />
             </button>
           </Tooltip>
           <Tooltip content={zh ? '添加技能' : 'Add a skill'} side="left">
@@ -702,8 +673,8 @@ const SECTIONS: GallerySection[] = [
     en: 'Floating Button',
     zh: '浮层按钮',
     description: {
-      en: 'A quiet bottom-edge launcher. Hover to fan out language, theme and AI actions; the AI action expands a capsule composer. On touch, tap to open and tap again to close.',
-      zh: '安静停靠在底部的启动器。悬停时以它为圆心展开语言、主题与 AI 三个圆形动作；点击 AI 展开胶囊输入框。触屏上点一下展开、再点收起。',
+      en: 'A quiet bottom-edge launcher. Hover to fan out language and AI actions; the AI action expands a capsule composer. On touch, tap to open and tap again to close.',
+      zh: '安静停靠在底部的启动器。悬停时以它为圆心展开语言与 AI 动作；点击 AI 展开胶囊输入框。触屏上点一下展开、再点收起。',
     },
     render: (zh, helpers) => (
       <section
@@ -717,8 +688,6 @@ const SECTIONS: GallerySection[] = [
           zh={zh}
           language={helpers.language}
           changeLanguage={helpers.changeLanguage}
-          theme={helpers.theme}
-          toggleTheme={helpers.toggleTheme}
         />
         <pre>
           <code>
@@ -750,8 +719,6 @@ const SECTIONS: GallerySection[] = [
           zh={zh}
           language={helpers.language}
           changeLanguage={helpers.changeLanguage}
-          theme={helpers.theme}
-          toggleTheme={helpers.toggleTheme}
         />
         <pre>
           <code>
@@ -1429,7 +1396,6 @@ function LibraryDirectoryDemo({ zh }: { zh: boolean }) {
 
 export function ComponentGallery() {
   const { language, changeLanguage } = useSiteLanguage();
-  const { theme, toggleTheme } = useSiteTheme();
   const zh = language === 'zh';
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -1482,7 +1448,7 @@ export function ComponentGallery() {
           <p className="gallery-intro">
             {zh ? active.description.zh : active.description.en}
           </p>
-          {active.render(zh, { language, changeLanguage, theme, toggleTheme })}
+          {active.render(zh, { language, changeLanguage })}
         </main>
       </div>
     </div>
@@ -1594,9 +1560,6 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
         aria-label={zh ? '开场动效预览舞台' : 'Intro animation stage'}
       >
         <div ref={stagePageRef} className="coexist-intro-demo__mock">
-          <div className="coexist-intro-demo__corner">
-            <CoexistMark size={20} className="coexist-mark-demo__spin" />
-          </div>
           <div className="coexist-intro-demo__mock-body">
             <div className="coexist-intro-demo__mock-header">
               <Image
@@ -1634,6 +1597,11 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
                 <span>{zh ? '产品' : 'Product'}</span>
               </div>
             </div>
+          </div>
+          <div className="coexist-intro-demo__dock" aria-hidden="true">
+            <CoexistMark size={15} className="coexist-mark-demo__spin" />
+            <span className="coexist-intro-demo__dock-sep" />
+            <Languages size={15} strokeWidth={1.6} />
           </div>
         </div>
 

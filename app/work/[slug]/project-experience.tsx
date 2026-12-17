@@ -255,26 +255,15 @@ export function ProjectExperience({
   }, [controlsEnabled, language]);
 
   useEffect(() => {
-    function syncBackground() {
-      if (rootRef.current)
-        frameRef.current?.contentWindow?.postMessage(
-          {
-            channel: 'portfolio-prototype',
-            type: 'background',
-            value: getComputedStyle(rootRef.current).backgroundColor,
-          },
-          window.location.origin,
-        );
-    }
-    // The console owns its theme toggle. Observe the applied theme so every
-    // instance, including same-window toggles, updates the embedded canvas.
-    const observer = new MutationObserver(syncBackground);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-minimal-theme'],
-    });
-    syncBackground();
-    return () => observer.disconnect();
+    if (!rootRef.current) return;
+    frameRef.current?.contentWindow?.postMessage(
+      {
+        channel: 'portfolio-prototype',
+        type: 'background',
+        value: getComputedStyle(rootRef.current).backgroundColor,
+      },
+      window.location.origin,
+    );
   }, []);
 
   useEffect(() => {

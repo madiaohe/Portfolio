@@ -1,24 +1,10 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { CoexistMark } from '@/components/ui/coexist-mark';
 import { FloatingButton } from '@/components/ui/floating-button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
-import { useSiteTheme } from '@/lib/hooks/use-site-theme';
-
-function HomeIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M3.25 9.15 9.1 4.05a1.35 1.35 0 0 1 1.8 0l5.85 5.1M4.75 8v7.4c0 .75.6 1.35 1.35 1.35h7.8c.75 0 1.35-.6 1.35-1.35V8M8 16.75v-4.1a2 2 0 1 1 4 0v4.1"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function LanguageIcon() {
   return (
@@ -29,34 +15,6 @@ function LanguageIcon() {
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M16.45 12.1a6.75 6.75 0 1 1-8.55-8.55 5.45 5.45 0 0 0 8.55 8.55Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function SunIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="10" cy="10" r="3.4" stroke="currentColor" strokeWidth="1.6" />
-      <path
-        d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.13 1.13M14.17 14.17l1.13 1.13M15.3 4.7l-1.13 1.13M5.83 14.17 4.7 15.3"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
       />
     </svg>
   );
@@ -102,9 +60,19 @@ export function SiteQuickActions({
 } = {}) {
   const pathname = usePathname();
   const { language, changeLanguage } = useSiteLanguage();
-  const { theme, toggleTheme } = useSiteTheme();
   const zh = language === 'zh';
-  const showHome = Boolean(project) || pathname !== '/';
+  const isHome = !project && pathname === '/';
+
+  const handleBrandSelect = () => {
+    if (isHome) {
+      const reduce = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      return;
+    }
+    window.location.assign('/');
+  };
 
   return (
     <FloatingButton
@@ -120,17 +88,19 @@ export function SiteQuickActions({
       label={zh ? '快捷操作' : 'Quick actions'}
       actionsLabel={zh ? '快捷操作' : 'Quick actions'}
       actions={[
-        ...(showHome
-          ? [
-              {
-                id: 'home',
-                position: 'left' as const,
-                label: zh ? '返回首页' : 'Back to home',
-                icon: <HomeIcon />,
-                onSelect: () => window.location.assign('/'),
-              },
-            ]
-          : []),
+        {
+          id: 'home',
+          position: 'left',
+          label: isHome
+            ? zh
+              ? '回到顶部'
+              : 'Back to top'
+            : zh
+              ? '返回首页'
+              : 'Back to home',
+          icon: <CoexistMark className="site-quick-actions__brand-mark" />,
+          onSelect: handleBrandSelect,
+        },
         ...(project
           ? [
               {
@@ -186,26 +156,12 @@ export function SiteQuickActions({
           : []),
         {
           id: 'language',
-          separatorBefore: showHome,
+          separatorBefore: true,
           position: 'top-right',
           label: zh ? '切换到英文' : 'Switch to Chinese',
           active: language === 'zh',
           icon: <LanguageIcon />,
           onSelect: () => changeLanguage(language === 'en' ? 'zh' : 'en'),
-        },
-        {
-          id: 'theme',
-          position: 'top-left',
-          label:
-            theme === 'dark'
-              ? zh
-                ? '切换到浅色模式'
-                : 'Switch to light mode'
-              : zh
-                ? '切换到深色模式'
-                : 'Switch to dark mode',
-          icon: theme === 'dark' ? <SunIcon /> : <MoonIcon />,
-          onSelect: toggleTheme,
         },
       ]}
     />

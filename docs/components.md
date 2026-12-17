@@ -37,7 +37,7 @@ components/
 
 共享 Hooks 统一位于 `lib/hooks/`，包括站点语言、主题与 Popover 定位；经历数据位于 `lib/about-experiences.ts`。模块私有的辅助逻辑可以就近放置，例如 FloatingAgent 的定制输入框。
 
-启动 `npm run dev` 后打开 `/components`，按「独立组件 / Blocks」两组查看现有交互示例、禁用状态和调用方式。预览页支持中英文、深浅主题，生产环境返回 404。
+启动 `npm run dev` 后打开 `/components`，按「独立组件 / Blocks」两组查看现有交互示例、禁用状态和调用方式。预览页支持中英文（全站为单一纯白浅色主题，无深浅切换），生产环境返回 404。
 
 ## 底部浮层按钮与胶囊输入框
 
@@ -180,7 +180,7 @@ Floating Agent 现在只在组件页作为 Blocks 演示（contained + `entryMod
 
 ## 项目悬浮控制台
 
-`SiteQuickActions` 全站统一使用 `FloatingButton` 的 `actionLayout="toolbar"` + `persistent` 常显胶囊工具条：首页展示「语言、主题」两项；文章等子页面展示「返回首页｜语言、主题」；接收 `project={{ showingAbout, onToggle }}` 的交互项目页则额外展示「交互 / 说明」Tabs（以及按需展示末尾「原型控制台」）。工具条图标采用 20px 统一中等线宽（`1.6`）定制 SVG，在浅深色主题下保持一致的视觉份量。
+`SiteQuickActions` 全站统一使用 `FloatingButton` 的 `actionLayout="toolbar"` + `persistent` 常显胶囊工具条（`999px` 大胶囊外框、`50%` 正圆动作按钮与 `999px` 视图 Tabs，配 `1px` 细线与极轻投影；已移除主题切换按钮，全站固定纯白中性墨色主题）：首位常驻 `CoexistMark` 品牌图形标（替代原首页图标，悬停/聚焦顺滑 `120°` 同心旋转；在首页点击平滑回到顶部，在子页与项目页点击返回首页），其后始终以 `1px` 竖线分隔「语言」；接收 `project={{ showingAbout, onToggle }}` 的交互项目页则额外展示「交互 / 说明」Tabs（以及按需展示末尾「原型控制台」）。工具条图标采用 `20px` 统一尺寸。
 项目页不再显示独立顶部导航。
 `/components#floating-button` 中可勾选「项目工具条（含原型控制台）」检查水平工具条和原型控制台动作；
 示例中的首页和切换动作只显示反馈，不实际离开工作台；控制器打开实际的共享面板。
@@ -188,7 +188,7 @@ Floating Agent 现在只在组件页作为 Blocks 演示（contained + `entryMod
 FloatingButton 的动作按钮复用 `Tooltip`：鼠标悬浮或键盘聚焦时在按钮上方显示中英文说明，
 不再叠加浏览器原生 `title`。Tooltip 使用按钮本身定位、Portal 展示并限制在视口内；
 点击、失焦、移出或关闭控制台后收起，触屏点击直接执行动作。
-工具条中的 DOM 顺序与从左到右的视觉顺序一致：返回｜语言、主题｜项目视图｜控制器。
+工具条中的 DOM 顺序与从左到右的视觉顺序一致：返回｜语言｜项目视图｜控制器。
 
 `SiteQuickActions.project` 可提供 `controlsOpen`、`controlsId`、`onToggleControls(trigger)`。
 传入回调的项目在原型视图显示工具条末尾的「原型控制台」。`FloatingButton.actionsOpen` 在面板打开时
@@ -225,6 +225,7 @@ FloatingButton 的动作按钮复用 `Tooltip`：鼠标悬浮或键盘聚焦时�
 
 ## Coexist 图形标与开场动效
 
+- `HookSidebar`（`components/ui/hook-sidebar.tsx`）：默认激活指示线色已由 `#FC4C01` 调整为 `var(--foreground)`，以符合全站纯黑白中性灰纪律；行项圆角收紧为 `rounded-sm`。
 - `CoexistMark`（`components/ui/coexist-mark.tsx`）：从品牌 `.ai` 原稿无损提取的独立图形标，采用 `76.755 × 76.755` 正方形 `viewBox` 对齐真实外接圆心 `(38.3775, 38.3775)`，确保 `120°` 旋转零偏心，并导出 `COEXIST_MARK_GEOMETRY` 与 `COEXIST_MARK_PATHS` 供动效复用。默认 `fill="currentColor"`，传入 `title` 时输出 `role="img"`。
 - `CoexistIntro`（`components/blocks/coexist-intro.tsx`）：纯白画布 + 纯黑图形标的开场动效组件（`Canvas 2D` + `Path2D` 高 DPI 逐帧矢量绘制，总时长 `1.90s`：凝结 → 三条原生等宽圆弧旋切 → 定格 → 穿透中心留白的光圈推镜退场）。支持 `mode="fullscreen" | "contained"`、`speed`、受控 `progress` 逐帧审视、点击/`Escape` 跳过与 `prefers-reduced-motion`。在 `/components#coexist-mark` 与 `/components#coexist-intro` 提供交互预览。
-- `CoexistBrandChrome`（`components/blocks/coexist-brand-chrome.tsx`）：挂载在 `app/layout.tsx` 的品牌常驻层，负责：① 在 `.minimal-site` 页面左上角显示常驻 `CoexistMark`（桌面 `>= 768px` 固定、悬停 `120°` 同心旋转；窄屏 `< 768px` 随页面顶部滚走并预留顶部间距；全屏交互原型体验态自动隐藏；首页点击回顶部、子页点击回首页）；② 配合 `<head>` 中的 `coexist-intro-init` 同步防闪屏脚本，在直接打开或刷新首页 `/` 时播放 `CoexistIntro`，从站内子页返回、浏览器前进/后退或开启 `prefers-reduced-motion` 时跳过。
+- `CoexistBrandChrome`（`components/blocks/coexist-brand-chrome.tsx`）：挂载在 `app/layout.tsx` 的开场动效管理层，配合 `<head>` 中的 `coexist-intro-init` 同步防闪屏脚本与 `scrollbar-gutter: stable` 槽位预留，在直接打开或刷新首页 `/` 时播放 `CoexistIntro`（无滚动条跳动），从站内子页返回、浏览器前进/后退或开启 `prefers-reduced-motion` 时跳过。常驻品牌图形标统一位于底部 `SiteQuickActions` 胶囊工具条首位，不再单独固定在页面左上角。

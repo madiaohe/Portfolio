@@ -15,40 +15,22 @@
 }
 
 body:has(.minimal-site) {
-  --minimal-bg: #fdfdfc;
-  --minimal-text: #21201c;
-  --minimal-prose: #45453f;
-  --minimal-muted: #73736c;
-  --minimal-subtle: #8d8d86;
-  --minimal-underline: #bcbbb5;
-  --minimal-hover: #f5f4f4;
-  --minimal-surface: #fff;
-  --minimal-surface-soft: #fafaf9;
-  --minimal-border: #e9e9e7;
-  --minimal-divider: #efefec;
-  --minimal-ring: #00000014;
-  --minimal-focus-ring: #0003;
-  --minimal-button-hover: #21201ce6;
+  --minimal-bg: #ffffff;
+  --minimal-text: #000000;
+  --minimal-prose: #171717;
+  --minimal-muted: #666666;
+  --minimal-subtle: #8a8a8a;
+  --minimal-underline: #c4c4c4;
+  --minimal-hover: #f5f5f5;
+  --minimal-surface: #ffffff;
+  --minimal-surface-soft: #fafafa;
+  --minimal-border: #e5e5e5;
+  --minimal-divider: #ececec;
+  --minimal-ring: rgb(0 0 0 / 8%);
+  --minimal-focus-ring: rgb(0 0 0 / 28%);
+  --minimal-button-hover: rgb(0 0 0 / 88%);
   background: var(--minimal-bg);
   color-scheme: light;
-}
-
-html[data-minimal-theme='dark'] body:has(.minimal-site) {
-  --minimal-bg: #191918;
-  --minimal-text: #eeede8;
-  --minimal-prose: #eeede8;
-  --minimal-muted: #96958f;
-  --minimal-subtle: #92918b;
-  --minimal-underline: #5d5c56;
-  --minimal-hover: #262624;
-  --minimal-surface: #222220;
-  --minimal-surface-soft: #1e1e1c;
-  --minimal-border: #393936;
-  --minimal-divider: #30302d;
-  --minimal-ring: #ffffff24;
-  --minimal-focus-ring: #ffffff60;
-  --minimal-button-hover: #d8d7d0;
-  color-scheme: dark;
 }
 
 .minimal-site {
@@ -71,6 +53,11 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
 }
 .minimal-site a {
   text-decoration-color: var(--minimal-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    text-decoration-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .minimal-site a:hover {
   text-decoration-color: currentColor;
@@ -121,7 +108,7 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
   width: 48px;
   height: 48px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .minimal-header a {
   font-weight: 500;
@@ -226,19 +213,26 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
 .minimal-home .minimal-heading {
   margin-bottom: var(--space-sm);
   color: var(--muted-foreground);
-  font-size: var(--text-meta);
+  font-size: var(--text-caption);
   line-height: var(--leading-meta);
   font-weight: var(--font-weight-normal);
+  letter-spacing: 0.04em;
 }
 .minimal-home .minimal-intro {
-  color: var(--foreground);
+  color: var(--prose);
   font-weight: var(--font-weight-body);
   line-height: var(--leading-body);
 }
+.minimal-home[lang='zh-CN'] .minimal-intro {
+  line-height: var(--leading-body-zh);
+}
 .minimal-home .minimal-pending-link {
+  color: var(--foreground);
   text-decoration-line: underline;
   text-decoration-color: var(--minimal-underline);
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .minimal-home button.minimal-pending-link {
   appearance: none;
@@ -265,12 +259,16 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
   margin-bottom: 0;
 }
 .minimal-home .minimal-more {
-  /* Keep the copyright 128px below the Writing section's last row. */
-  margin-top: var(--space-5xl);
+  margin-top: var(--space-4xl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-caption);
+  line-height: var(--leading-meta);
+  letter-spacing: 0.01em;
 }
 .minimal-home .minimal-directory > .minimal-heading {
   margin-bottom: 0 !important;
-  padding-bottom: var(--space-2xs);
+  padding-bottom: var(--space-xs);
   border-bottom: 1px solid var(--border);
 }
 .minimal-home .minimal-writing-list {
@@ -310,8 +308,9 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
   min-height: var(--space-2xl);
   margin: 0 calc(-1 * var(--space-2xs));
   padding: var(--space-xs) var(--space-2xs);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
+  transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .minimal-home a.minimal-writing-link:hover {
   background: var(--muted);
@@ -355,7 +354,13 @@ html[data-minimal-theme='dark'] body:has(.minimal-site) {
 @media (min-width: 640px) {
   .minimal-home .minimal-shell {
     padding-top: var(--space-5xl);
-    padding-bottom: var(--space-5xl);
+    padding-bottom: calc(var(--space-5xl) + var(--space-lg));
+  }
+  .minimal-home .minimal-section {
+    margin-top: var(--space-4xl);
+  }
+  .minimal-home .minimal-more {
+    margin-top: var(--space-5xl);
   }
   .minimal-home .minimal-writing-list {
     --minimal-writing-year-column: 96px;

@@ -16,7 +16,7 @@ const english = {
   profileSocialSuffix: '.',
   copied: 'Copied',
   copyFailed: 'Press Ctrl/⌘+C to copy',
-  copyright: '© {year} Xu Xianyu. All rights reserved.',
+  copyright: '© {year} Xu Xianyu · coexist',
 };
 
 export const homeCopy: Record<
@@ -40,6 +40,6 @@ export const homeCopy: Record<
     profileSocialSuffix: '联系我。',
     copied: '已复制',
     copyFailed: '请手动复制',
-    copyright: '© {year} Xu Xianyu 版权所有。',
+    copyright: '© {year} Xu Xianyu · coexist',
   },
 };

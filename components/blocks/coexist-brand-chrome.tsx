@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CoexistIntro } from '@/components/blocks/coexist-intro';
-import { CoexistMark } from '@/components/ui/coexist-mark';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import './coexist-brand-chrome.css';
 
@@ -90,44 +88,16 @@ export function CoexistBrandChrome() {
     }, REVEAL_SETTLE_MS);
   }, [clearIntroState]);
 
-  const handleCornerClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (pathname !== '/') return;
-    event.preventDefault();
-    const reduce = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-  };
+  if (!showIntro) return null;
 
   return (
-    <>
-      <Link
-        href="/"
-        className="coexist-corner-mark"
-        aria-label={
-          pathname === '/'
-            ? zh
-              ? 'coexist — 回到顶部'
-              : 'coexist — Back to top'
-            : zh
-              ? 'coexist — 返回首页'
-              : 'coexist — Back to home'
-        }
-        onClick={handleCornerClick}
-      >
-        <CoexistMark className="coexist-corner-mark__svg" />
-      </Link>
-
-      {showIntro ? (
-        <CoexistIntro
-          mode="fullscreen"
-          active
-          respectReducedMotion
-          skipLabel={zh ? '跳过开场动画' : 'Skip intro animation'}
-          onReveal={handleReveal}
-          onComplete={handleComplete}
-        />
-      ) : null}
-    </>
+    <CoexistIntro
+      mode="fullscreen"
+      active
+      respectReducedMotion
+      skipLabel={zh ? '跳过开场动画' : 'Skip intro animation'}
+      onReveal={handleReveal}
+      onComplete={handleComplete}
+    />
   );
 }
