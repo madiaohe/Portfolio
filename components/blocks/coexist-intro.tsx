@@ -3,50 +3,58 @@
 import { useCallback, useEffect, useRef } from 'react';
 import {
   COEXIST_MARK_GEOMETRY,
-  COEXIST_MARK_PATHS,
+  CoexistMark,
 } from '@/components/ui/coexist-mark';
-import { EASE_IN_OUT, EASE_OUT } from '@/lib/ease';
 import { cn } from '@/lib/utils';
 import './coexist-intro.css';
 
-export const COEXIST_INTRO_DURATION_MS = 1900;
+export const COEXIST_INTRO_DURATION_MS = 3380;
 
-/** Normalized progress when the aperture window opens enough to reveal the page. */
-export const COEXIST_INTRO_REVEAL_PROGRESS = 1560 / COEXIST_INTRO_DURATION_MS;
+/** Normalized progress when the white veil begins fading to unveil the page. */
+export const COEXIST_INTRO_REVEAL_PROGRESS = 2420 / COEXIST_INTRO_DURATION_MS;
 
 export const COEXIST_INTRO_PHASES = [
-  { id: 'genesis', start: 0, end: 380, en: 'Genesis', zh: '凝结' },
-  { id: 'division', start: 380, end: 1040, en: 'Division', zh: '旋切' },
-  { id: 'hold', start: 1040, end: 1260, en: 'Hold', zh: '定格' },
-  { id: 'aperture', start: 1260, end: 1900, en: 'Aperture', zh: '推镜' },
+  { id: 'gather', start: 0, end: 960, en: 'Gather', zh: '凝合' },
+  { id: 'statement', start: 960, end: 2320, en: 'Statement', zh: '宣言' },
+  { id: 'dock', start: 2320, end: 3380, en: 'Dock', zh: '落位' },
 ] as const;
 
-const {
-  center: CENTER,
-  radius: RADIUS,
-  innerRadius: INNER_RADIUS,
-} = COEXIST_MARK_GEOMETRY;
+const BASE_MARK_PX = 48;
+const TARGET_MARK_PX = 18;
+const DEFAULT_COLLAPSED_W = 54;
+const DEFAULT_EXPANDED_W = 115;
+const DEFAULT_DOCK_HEIGHT = 54;
+const DEFAULT_DOCK_BOTTOM = 24;
+/** Two 120-degree symmetry turns so the mark lands identically oriented. */
+const DROP_ROTATION_DEG = 240;
+/** Initial outward offset in SVG viewBox units (~3.88px at 48px mark). */
+const PETAL_SPREAD = 6.2;
 
-const SQRT3 = Math.sqrt(3);
-const RAY_ANGLE = -Math.PI / 6;
-const SEG_LEN = COEXIST_MARK_GEOMETRY.lobeOrbit / 2;
-const MID_X = Math.cos(RAY_ANGLE) * SEG_LEN;
-const MID_Y = Math.sin(RAY_ANGLE) * SEG_LEN;
-const ARC_CX = (COEXIST_MARK_GEOMETRY.lobeOrbit * SQRT3) / 2;
-const ARC_CY = COEXIST_MARK_GEOMETRY.lobeOrbit / 2;
-const ARC_R = COEXIST_MARK_GEOMETRY.channelArcRadius;
-const ARC_START = (-120 * Math.PI) / 180;
-const ARC_END = (42 * Math.PI) / 180;
-const ARC_LEN = ARC_R * (ARC_END - ARC_START);
-const CHANNEL_LEN = SEG_LEN + ARC_LEN;
-const MAX_PETAL_SPREAD = 10;
+const PETAL_OFFSETS = {
+  left: {
+    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[0]) * PETAL_SPREAD,
+    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[0]) * PETAL_SPREAD,
+  },
+  top: {
+    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[1]) * PETAL_SPREAD,
+    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[1]) * PETAL_SPREAD,
+  },
+  bottom: {
+    x: Math.cos(COEXIST_MARK_GEOMETRY.petalAngles[2]) * PETAL_SPREAD,
+    y: Math.sin(COEXIST_MARK_GEOMETRY.petalAngles[2]) * PETAL_SPREAD,
+  },
+} as const;
 
-const DEG = Math.PI / 180;
-
-const PETAL_VECTORS = COEXIST_MARK_GEOMETRY.petalAngles.map((angle) => ({
-  x: Math.cos(angle),
-  y: Math.sin(angle),
-}));
+type DockMetrics = {
+  startX: number;
+  startY: number;
+  startDiameter: number;
+  targetX: number;
+  targetY: number;
+  targetDiameter: number;
+  collapsedW: number;
+  expandedW: number;
+};
 
 function clamp01(value: number): number {
   return value <= 0 ? 0 : value >= 1 ? 1 : value;
@@ -83,34 +91,12 @@ function makeCubicBezier(x1: number, y1: number, x2: number, y2: number) {
   };
 }
 
-const easeOutExpo = makeCubicBezier(...EASE_OUT);
-const easeInOutExpo = makeCubicBezier(...EASE_IN_OUT);
-const easeBlade = makeCubicBezier(0.65, 0, 0.35, 1);
-const easeOpen = makeCubicBezier(0.76, 0, 0.24, 1);
-const easeRotate = makeCubicBezier(0.22, 1, 0.36, 1);
-const easeAntic = makeCubicBezier(0.4, 0, 0.2, 1);
-const easeZoom = makeCubicBezier(0.55, 0, 0.78, 0.25);
-
-function traceChannel(ctx: CanvasRenderingContext2D, fraction: number) {
-  const length = clamp01(fraction) * CHANNEL_LEN;
-  if (length <= 0.001) return;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  if (length <= SEG_LEN) {
-    ctx.lineTo(Math.cos(RAY_ANGLE) * length, Math.sin(RAY_ANGLE) * length);
-    return;
-  }
-  ctx.lineTo(MID_X, MID_Y);
-  const arcFraction = (length - SEG_LEN) / ARC_LEN;
-  ctx.arc(
-    ARC_CX,
-    ARC_CY,
-    ARC_R,
-    ARC_START,
-    ARC_START + (ARC_END - ARC_START) * arcFraction,
-    false,
-  );
-}
+const easeSerene = makeCubicBezier(0.22, 1, 0.36, 1);
+const easeFade = makeCubicBezier(0, 0, 0.58, 1);
+const easeDropY = makeCubicBezier(0.32, 0, 0.2, 1);
+const easeDropX = makeCubicBezier(0.45, 0, 0.25, 1);
+const easeRotate = makeCubicBezier(0.28, 0, 0.22, 1);
+const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 export function getCoexistIntroPhase(progress: number) {
   const ms = clamp01(progress) * COEXIST_INTRO_DURATION_MS;
@@ -120,9 +106,30 @@ export function getCoexistIntroPhase(progress: number) {
   );
 }
 
+function PreviewLanguageIcon() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      className="coexist-intro__preview-lang"
+      aria-hidden="true"
+    >
+      <path
+        d="M6.5 3v1.9M2.75 5h7.5M8.6 5c-.55 2.75-2.2 4.85-5.1 6.35M4.65 7.4c.9 1.5 2.35 2.8 4.1 3.8M11.65 17 14.5 9.35 17.35 17M12.65 14.6h3.7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export type CoexistIntroProps = {
   /** 'fullscreen' fixes across the viewport; 'contained' fills a positioned parent. */
   mode?: 'fullscreen' | 'contained';
+  /** Render a self-contained mirror dock instead of driving SiteQuickActions. */
+  previewDock?: boolean;
   active?: boolean;
   /** Increment to restart playback from the beginning. */
   replayKey?: number;
@@ -130,300 +137,355 @@ export type CoexistIntroProps = {
   speed?: number;
   /** When set (0..1), pauses autoplay and renders that exact frame. */
   progress?: number | null;
-  /** Base rendered diameter of the mark in CSS pixels. */
+  /** Starting diameter of the mark in CSS pixels. */
   markSize?: number;
+  language?: 'zh' | 'en';
+  statement?: string;
   allowSkip?: boolean;
   skipLabel?: string;
+  closeLabel?: string;
   respectReducedMotion?: boolean;
   onProgress?: (progress: number) => void;
   onReveal?: () => void;
   onComplete?: () => void;
+  onDismiss?: () => void;
   className?: string;
 };
 
 export function CoexistIntro({
   mode = 'fullscreen',
+  previewDock = false,
   active = true,
   replayKey = 0,
   speed = 1,
   progress = null,
   markSize,
+  language = 'zh',
+  statement,
   allowSkip = true,
   skipLabel = 'Skip intro animation',
+  closeLabel = 'Close preview',
   respectReducedMotion = true,
   onProgress,
   onReveal,
   onComplete,
+  onDismiss,
   className,
 }: CoexistIntroProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pathsRef = useRef<readonly [Path2D, Path2D, Path2D] | null>(null);
-  const sizeRef = useRef({ width: 0, height: 0, dpr: 1 });
+  const flightRef = useRef<HTMLDivElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const markWrapRef = useRef<HTMLSpanElement>(null);
+  const statementRef = useRef<HTMLParagraphElement>(null);
+  const previewDockRef = useRef<HTMLDivElement>(null);
+  const previewBrandRef = useRef<SVGSVGElement>(null);
+  const previewSepRef = useRef<HTMLSpanElement>(null);
+  const dismissRef = useRef<HTMLButtonElement>(null);
+  const metricsRef = useRef<DockMetrics | null>(null);
   const progressRef = useRef(0);
   const speedRef = useRef(speed);
   const revealedRef = useRef(false);
   const completedRef = useRef(false);
-  const callbacksRef = useRef({ onProgress, onReveal, onComplete });
+  const callbacksRef = useRef({ onProgress, onReveal, onComplete, onDismiss });
+
+  const usePreviewDock = mode === 'contained' || previewDock;
+  const resolvedStatement =
+    statement ??
+    (language === 'zh' ? '为真实的世界设计' : 'Design for the Real World');
 
   useEffect(() => {
     speedRef.current = speed > 0 ? speed : 1;
   }, [speed]);
 
   useEffect(() => {
-    callbacksRef.current = { onProgress, onReveal, onComplete };
-  }, [onProgress, onReveal, onComplete]);
+    callbacksRef.current = { onProgress, onReveal, onComplete, onDismiss };
+  }, [onProgress, onReveal, onComplete, onDismiss]);
 
-  const drawFrame = useCallback(
+  const measureMetrics = useCallback((): DockMetrics => {
+    const flight = flightRef.current;
+    const flightRect = flight?.getBoundingClientRect();
+    const width =
+      flightRect && flightRect.width > 0
+        ? flightRect.width
+        : typeof window !== 'undefined'
+          ? window.innerWidth
+          : 1280;
+    const height =
+      flightRect && flightRect.height > 0
+        ? flightRect.height
+        : typeof window !== 'undefined'
+          ? window.innerHeight
+          : 800;
+    const originLeft = flightRect ? flightRect.left : 0;
+    const originTop = flightRect ? flightRect.top : 0;
+
+    const startDiameter =
+      markSize ?? (mode === 'contained' ? 40 : width < 640 ? 40 : BASE_MARK_PX);
+
+    if (usePreviewDock) {
+      const bottomOffset = mode === 'contained' ? 16 : DEFAULT_DOCK_BOTTOM;
+      const dockNode = previewDockRef.current;
+      const computedBottom = dockNode
+        ? parseFloat(window.getComputedStyle(dockNode).bottom) || bottomOffset
+        : bottomOffset;
+      const centerX = width * 0.5;
+      const targetX =
+        centerX - (DEFAULT_EXPANDED_W - DEFAULT_COLLAPSED_W) * 0.5;
+      const targetY = height - computedBottom - DEFAULT_DOCK_HEIGHT * 0.5;
+      return {
+        startX: centerX,
+        startY: height * 0.45,
+        startDiameter,
+        targetX,
+        targetY,
+        targetDiameter: TARGET_MARK_PX,
+        collapsedW: DEFAULT_COLLAPSED_W,
+        expandedW: DEFAULT_EXPANDED_W,
+      };
+    }
+
+    const layer = document.querySelector<HTMLElement>(
+      '.site-quick-actions:not(.site-quick-actions--project)',
+    );
+    const fan = layer?.querySelector<HTMLElement>('.floating-button__fan');
+    if (layer && fan) {
+      const layerRect = layer.getBoundingClientRect();
+      const homeBtn = fan.querySelector<HTMLElement>('[data-action="left"]');
+      const langBtn = fan.querySelector<HTMLElement>(
+        '[data-action="top-right"]',
+      );
+      const sep = fan.querySelector<HTMLElement>('.floating-button__separator');
+      const fanStyle = window.getComputedStyle(fan);
+      const homeW = homeBtn?.offsetWidth || 44;
+      const langW = langBtn?.offsetWidth || 44;
+      const sepW = sep?.offsetWidth || 1;
+      const gap = parseFloat(fanStyle.columnGap || fanStyle.gap) || 8;
+      const padLeft = parseFloat(fanStyle.paddingLeft) || 4;
+      const padRight = parseFloat(fanStyle.paddingRight) || 4;
+      const borderLeft = parseFloat(fanStyle.borderLeftWidth) || 1;
+      const borderRight = parseFloat(fanStyle.borderRightWidth) || 1;
+      const fanBottom = parseFloat(fanStyle.bottom) || DEFAULT_DOCK_BOTTOM;
+      const fanHeight = fan.offsetHeight || DEFAULT_DOCK_HEIGHT;
+
+      const collapsedW = Math.round(
+        langW + padLeft + padRight + borderLeft + borderRight,
+      );
+      const expandedW = Math.round(
+        homeW +
+          gap +
+          sepW +
+          gap +
+          langW +
+          padLeft +
+          padRight +
+          borderLeft +
+          borderRight,
+      );
+      const fanCenterX = layerRect.left - originLeft + layerRect.width * 0.5;
+      const targetX =
+        fanCenterX - expandedW * 0.5 + borderLeft + padLeft + homeW * 0.5;
+      const targetY =
+        layerRect.top -
+        originTop +
+        layerRect.height -
+        fanBottom -
+        fanHeight * 0.5;
+
+      const measured: DockMetrics = {
+        startX: fanCenterX,
+        startY: layerRect.top - originTop + layerRect.height * 0.46,
+        startDiameter,
+        targetX,
+        targetY,
+        targetDiameter: TARGET_MARK_PX,
+        collapsedW,
+        expandedW,
+      };
+      metricsRef.current = measured;
+      return measured;
+    }
+
+    const fallbackCenterX = width * 0.5;
+    return {
+      startX: fallbackCenterX,
+      startY: height * 0.46,
+      startDiameter,
+      targetX:
+        fallbackCenterX - (DEFAULT_EXPANDED_W - DEFAULT_COLLAPSED_W) * 0.5,
+      targetY: height - DEFAULT_DOCK_BOTTOM - DEFAULT_DOCK_HEIGHT * 0.5,
+      targetDiameter: TARGET_MARK_PX,
+      collapsedW: DEFAULT_COLLAPSED_W,
+      expandedW: DEFAULT_EXPANDED_W,
+    };
+  }, [markSize, mode, usePreviewDock]);
+
+  const applyFrame = useCallback(
     (normalized: number) => {
-      const canvas = canvasRef.current;
-      const backdrop = backdropRef.current;
-      if (!canvas || !backdrop) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      if (!pathsRef.current && typeof Path2D !== 'undefined') {
-        pathsRef.current = [
-          new Path2D(COEXIST_MARK_PATHS.left),
-          new Path2D(COEXIST_MARK_PATHS.top),
-          new Path2D(COEXIST_MARK_PATHS.bottom),
-        ];
-      }
-      const petals = pathsRef.current;
-      if (!petals) return;
-
-      const { width, height, dpr } = sizeRef.current;
-      if (width <= 0 || height <= 0) return;
-
       const p = clamp01(normalized);
       const ms = p * COEXIST_INTRO_DURATION_MS;
       progressRef.current = p;
 
-      const minDim = Math.min(width, height);
-      const baseDiameter =
-        markSize ??
-        (mode === 'contained'
-          ? Math.max(56, Math.min(92, minDim * 0.26))
-          : Math.max(84, Math.min(116, minDim * 0.135)));
-      const baseScale = baseDiameter / COEXIST_MARK_GEOMETRY.size;
+      const metrics = metricsRef.current ?? measureMetrics();
+      const landed = p >= 0.999;
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-
-      // Default opaque pure-white gallery backdrop
-      backdrop.style.background = '#ffffff';
-      backdrop.style.opacity = '1';
-
-      const drawPetals = (spread: number) => {
-        ctx.fillStyle = '#000000';
-        for (let i = 0; i < 3; i += 1) {
-          const vec = PETAL_VECTORS[i];
-          ctx.save();
-          if (spread !== 0) {
-            ctx.translate(vec.x * spread, vec.y * spread);
-          }
-          ctx.translate(-CENTER, -CENTER);
-          ctx.fill(petals[i]);
-          ctx.restore();
-        }
-      };
-
-      // Phase 1: Genesis (0 -> 380ms) — solid black circle settles in the void
-      if (ms < 380) {
-        const u = remap(ms, 0, 300);
-        const discScale = easeOutExpo(u);
-        if (discScale > 0.001) {
-          ctx.save();
-          ctx.translate(width * 0.5, height * 0.5);
-          ctx.scale(baseScale * discScale, baseScale * discScale);
-          ctx.fillStyle = '#000000';
-          ctx.beginPath();
-          ctx.arc(0, 0, RADIUS, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        return;
+      // 1. White veil fades away while the mark begins descending.
+      const veilOpacity = 1 - easeInOutSine(remap(ms, 2420, 3120));
+      const veilNode = veilRef.current;
+      if (veilNode) {
+        veilNode.style.opacity = veilOpacity.toFixed(4);
       }
 
-      // Phase 2: Division (380 -> 1040ms) — three native geometric arcs carve the disc
-      if (ms < 1040) {
-        const divU = remap(ms, 380, 1040);
-        const bladeU = remap(ms, 380, 740);
-        const openU = remap(ms, 560, 1040);
+      // 2. Bottom display statement enters after the mark settles, then clears cleanly.
+      const statementNode = statementRef.current;
+      if (statementNode) {
+        const inU = easeSerene(remap(ms, 1220, 1760));
+        const outU = easeInOutSine(remap(ms, 2280, 2620));
+        const opacity = inU * (1 - outU);
+        const offsetY = lerp(8, 0, inU) + lerp(0, 4, outU);
+        statementNode.style.opacity = opacity.toFixed(4);
+        statementNode.style.transform = `translate3d(0, ${offsetY.toFixed(2)}px, 0)`;
+      }
 
-        const rotation = lerp(-72 * DEG, 0, easeRotate(divU));
-        const bladeLen = easeBlade(bladeU);
-        const tipAppear = clamp01(remap(ms, 380, 440));
-        const bladeWidth = lerp(
-          lerp(0, 1.35, easeOutExpo(tipAppear)),
-          2.25,
-          bladeLen,
-        );
-        const openEased = easeOpen(openU);
-        const cutWidth = lerp(bladeWidth, 9.6, openEased);
-        const centerCutR = lerp(bladeWidth * 0.5, 10.2, openEased);
+      // 3. Dock appears as a single language circle, then expands left to receive.
+      const dockFadeU = easeSerene(remap(ms, 2620, 2940));
+      const dockScale = lerp(0.94, 1, dockFadeU);
+      const dockOpenU = easeSerene(remap(ms, 2820, 3260));
+      const dockWidth = lerp(metrics.collapsedW, metrics.expandedW, dockOpenU);
+      const sepOpacity = remap(dockOpenU, 0.45, 0.92);
 
-        ctx.save();
-        ctx.translate(width * 0.5, height * 0.5);
-        ctx.rotate(rotation);
-        ctx.scale(baseScale, baseScale);
-
-        const fullyCarved = bladeLen >= 0.999 && cutWidth >= 9.4;
-        if (!fullyCarved) {
-          ctx.fillStyle = '#000000';
-          ctx.beginPath();
-          ctx.arc(0, 0, RADIUS, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (cutWidth > 0.02 && bladeLen > 0.001) {
-            ctx.save();
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.lineWidth = cutWidth;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = '#000000';
-
-            for (let k = 0; k < 3; k += 1) {
-              ctx.save();
-              ctx.rotate((k * 2 * Math.PI) / 3);
-              traceChannel(ctx, bladeLen);
-              ctx.stroke();
-              ctx.restore();
-            }
-
-            if (centerCutR > 0.05) {
-              ctx.beginPath();
-              ctx.arc(0, 0, centerCutR, 0, Math.PI * 2);
-              ctx.fill();
-            }
-            ctx.restore();
-          }
+      if (usePreviewDock) {
+        const dockNode = previewDockRef.current;
+        if (dockNode) {
+          dockNode.style.opacity = dockFadeU.toFixed(4);
+          dockNode.style.width = `${dockWidth.toFixed(2)}px`;
+          dockNode.style.transform = `translate(-50%, 0) scale(${dockScale.toFixed(4)})`;
         }
-
-        // Lossless original mark always guards the final boundary
-        ctx.globalCompositeOperation = 'source-over';
-        drawPetals(0);
-        ctx.restore();
-        return;
-      }
-
-      // Phase 3: Hold (1040 -> 1260ms) — crisp silent beat
-      if (ms < 1260) {
-        ctx.save();
-        ctx.translate(width * 0.5, height * 0.5);
-        ctx.scale(baseScale, baseScale);
-        drawPetals(0);
-        ctx.restore();
-        return;
-      }
-
-      // Phase 4: Aperture Zoom (1260 -> 1900ms) — fly through the central white void
-      let zoomScale = 1;
-      let rotation = 0;
-      let spread = 0;
-
-      if (ms < 1340) {
-        // Subtle mechanical shutter anticipation
-        const aU = easeAntic(remap(ms, 1260, 1340));
-        zoomScale = lerp(1, 0.968, aU);
-        rotation = lerp(0, -3.5 * DEG, aU);
+        const sepNode = previewSepRef.current;
+        if (sepNode) {
+          sepNode.style.opacity = sepOpacity.toFixed(4);
+        }
+        const brandNode = previewBrandRef.current;
+        if (brandNode) {
+          brandNode.style.opacity = landed ? '1' : '0';
+        }
       } else {
-        const zU = remap(ms, 1340, COEXIST_INTRO_DURATION_MS);
-        const halfDiag = Math.hypot(width * 0.5, height * 0.5);
-        const clearedInner = INNER_RADIUS + MAX_PETAL_SPREAD;
-        const maxScale = Math.max(
-          16,
-          (halfDiag * 1.15) / (baseScale * clearedInner),
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--coexist-dock-opacity', dockFadeU.toFixed(4));
+        rootStyle.setProperty('--coexist-dock-scale', dockScale.toFixed(4));
+        rootStyle.setProperty(
+          '--coexist-dock-width',
+          `${dockWidth.toFixed(2)}px`,
         );
+        rootStyle.setProperty(
+          '--coexist-dock-sep-opacity',
+          sepOpacity.toFixed(4),
+        );
+      }
 
-        // Logarithmic scale interpolation gives perceptually smooth camera acceleration
-        const zEased = easeZoom(zU);
-        zoomScale = 0.968 * Math.pow(maxScale / 0.968, zEased);
-        rotation = lerp(-3.5 * DEG, 46 * DEG, easeInOutExpo(zU));
-        spread = MAX_PETAL_SPREAD * Math.pow(zU, 2.4);
+      // 4. Mark petals gather gently, then the mark rotates and descends into slot.
+      const markWrap = markWrapRef.current;
+      if (markWrap) {
+        const markFadeU = easeFade(remap(ms, 60, 840));
+        const gatherRemain = 1 - easeSerene(remap(ms, 60, 960));
+        const dropU = remap(ms, 2420, COEXIST_INTRO_DURATION_MS);
 
-        const holeR = (INNER_RADIUS + spread) * baseScale * zoomScale;
-        if (zU > 0.08) {
-          const innerStop = Math.max(0, holeR * 0.62);
-          const outerStop = Math.max(innerStop + 1, holeR * 1.18);
-          backdrop.style.background = `radial-gradient(circle at center, rgba(255,255,255,0) ${innerStop.toFixed(1)}px, rgba(255,255,255,1) ${outerStop.toFixed(1)}px)`;
-        }
-        if (zU > 0.62) {
-          const fadeU = remap(zU, 0.62, 0.9);
-          backdrop.style.opacity = String(1 - fadeU * fadeU);
+        const x = lerp(metrics.startX, metrics.targetX, easeDropX(dropU));
+        const y = lerp(metrics.startY, metrics.targetY, easeDropY(dropU));
+        const rotation = lerp(0, DROP_ROTATION_DEG, easeRotate(dropU));
+        const diameter = lerp(
+          metrics.startDiameter,
+          metrics.targetDiameter,
+          easeDropY(dropU),
+        );
+        const scale = diameter / BASE_MARK_PX;
+        const half = BASE_MARK_PX * 0.5;
+
+        markWrap.style.visibility =
+          usePreviewDock && landed ? 'hidden' : 'visible';
+        markWrap.style.opacity = markFadeU.toFixed(4);
+        markWrap.style.transform = `translate3d(${(x - half).toFixed(2)}px, ${(y - half).toFixed(2)}px, 0) rotate(${rotation.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+
+        const keys = ['left', 'top', 'bottom'] as const;
+        for (const key of keys) {
+          const petal = markWrap.querySelector<SVGPathElement>(
+            `[data-petal='${key}']`,
+          );
+          if (!petal) continue;
+          const dx = PETAL_OFFSETS[key].x * gatherRemain;
+          const dy = PETAL_OFFSETS[key].y * gatherRemain;
+          petal.style.transform = `translate(${dx.toFixed(3)}px, ${dy.toFixed(3)}px)`;
         }
       }
 
-      if (p < 0.999) {
-        ctx.save();
-        ctx.translate(width * 0.5, height * 0.5);
-        ctx.rotate(rotation);
-        ctx.scale(baseScale * zoomScale, baseScale * zoomScale);
-        drawPetals(spread);
-        ctx.restore();
+      const dismissNode = dismissRef.current;
+      if (dismissNode) {
+        const u = easeSerene(remap(ms, 3000, COEXIST_INTRO_DURATION_MS));
+        dismissNode.style.opacity = u.toFixed(4);
+        dismissNode.style.pointerEvents = u > 0.2 ? 'auto' : 'none';
       }
     },
-    [markSize, mode],
+    [measureMetrics, usePreviewDock],
   );
 
-  // Sync canvas resolution with host size
+  // Re-measure dock target on resize so the landing stays pixel-accurate.
   useEffect(() => {
     if (!active) return;
-    const root = rootRef.current;
-    const canvas = canvasRef.current;
-    if (!root || !canvas) return;
-
-    const resize = () => {
-      const rect = root.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const width = rect.width;
-      const height = rect.height;
-      sizeRef.current = { width, height, dpr };
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      drawFrame(progressRef.current);
+    const handleResize = () => {
+      metricsRef.current = null;
+      applyFrame(progressRef.current);
     };
+    window.addEventListener('resize', handleResize);
+    const flight = flightRef.current;
+    const observer =
+      flight && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(handleResize)
+        : null;
+    if (observer && flight) observer.observe(flight);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      observer?.disconnect();
+    };
+  }, [active, applyFrame]);
 
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [active, drawFrame]);
-
-  // Lock page scroll while fullscreen intro is active
+  // Lock page scroll only during the /components fullscreen sandbox preview.
   useEffect(() => {
-    if (!active || mode !== 'fullscreen') return;
+    if (!active || mode !== 'fullscreen' || !previewDock) return;
     const prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     return () => {
       document.documentElement.style.overflow = prevOverflow;
     };
-  }, [active, mode]);
+  }, [active, mode, previewDock]);
 
   const finishImmediately = useCallback(() => {
-    if (completedRef.current) return;
+    if (completedRef.current) {
+      if (mode === 'fullscreen' && usePreviewDock) {
+        callbacksRef.current.onDismiss?.();
+      }
+      return;
+    }
     if (!revealedRef.current) {
       revealedRef.current = true;
       callbacksRef.current.onReveal?.();
     }
     completedRef.current = true;
-    progressRef.current = 1;
-    drawFrame(1);
+    applyFrame(1);
     callbacksRef.current.onProgress?.(1);
     callbacksRef.current.onComplete?.();
-  }, [drawFrame]);
+    if (!usePreviewDock && markWrapRef.current) {
+      markWrapRef.current.style.visibility = 'hidden';
+    }
+  }, [applyFrame, mode, usePreviewDock]);
 
-  // Controlled frame scrubbing
+  // Controlled frame scrubbing (used in /components#coexist-intro).
   useEffect(() => {
     if (!active || progress === null || progress === undefined) return;
     const clamped = clamp01(progress);
     revealedRef.current = clamped >= COEXIST_INTRO_REVEAL_PROGRESS;
     completedRef.current = clamped >= 1;
-    drawFrame(clamped);
-  }, [active, progress, drawFrame]);
+    applyFrame(clamped);
+  }, [active, progress, applyFrame]);
 
-  // Autonomous playback loop
+  // Autonomous playback loop.
   useEffect(() => {
     if (!active || (progress !== null && progress !== undefined)) return;
 
@@ -438,11 +500,12 @@ export function CoexistIntro({
 
     revealedRef.current = false;
     completedRef.current = false;
+    metricsRef.current = null;
     let elapsedMs = 0;
     let lastTs: number | null = null;
     let rafId = 0;
 
-    drawFrame(0);
+    applyFrame(0);
     callbacksRef.current.onProgress?.(0);
 
     const tick = (ts: number) => {
@@ -454,7 +517,7 @@ export function CoexistIntro({
       elapsedMs += dt;
 
       const p = clamp01(elapsedMs / COEXIST_INTRO_DURATION_MS);
-      drawFrame(p);
+      applyFrame(p);
       callbacksRef.current.onProgress?.(p);
 
       if (!revealedRef.current && p >= COEXIST_INTRO_REVEAL_PROGRESS) {
@@ -467,6 +530,9 @@ export function CoexistIntro({
       } else if (!completedRef.current) {
         completedRef.current = true;
         callbacksRef.current.onComplete?.();
+        if (!usePreviewDock && markWrapRef.current) {
+          markWrapRef.current.style.visibility = 'hidden';
+        }
       }
     };
 
@@ -477,16 +543,17 @@ export function CoexistIntro({
     replayKey,
     progress,
     respectReducedMotion,
-    drawFrame,
+    applyFrame,
     finishImmediately,
+    usePreviewDock,
   ]);
 
-  // Escape key skip in fullscreen mode
+  // Escape / wheel / touch skip in fullscreen mode.
   useEffect(() => {
     if (
       !active ||
       mode !== 'fullscreen' ||
-      !allowSkip ||
+      (!allowSkip && !onDismiss) ||
       (progress !== null && progress !== undefined)
     ) {
       return;
@@ -494,40 +561,68 @@ export function CoexistIntro({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        if (completedRef.current && callbacksRef.current.onDismiss) {
+          callbacksRef.current.onDismiss();
+        } else if (allowSkip) {
+          finishImmediately();
+        }
+      }
+    };
+    const onScrollIntent = () => {
+      if (allowSkip && !completedRef.current) {
         finishImmediately();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, mode, allowSkip, progress, finishImmediately]);
+    if (!usePreviewDock) {
+      window.addEventListener('wheel', onScrollIntent, {
+        once: true,
+        passive: true,
+      });
+      window.addEventListener('touchmove', onScrollIntent, {
+        once: true,
+        passive: true,
+      });
+    }
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('wheel', onScrollIntent);
+      window.removeEventListener('touchmove', onScrollIntent);
+    };
+  }, [
+    active,
+    mode,
+    allowSkip,
+    onDismiss,
+    progress,
+    usePreviewDock,
+    finishImmediately,
+  ]);
 
   if (!active) return null;
 
-  const canSkip = allowSkip && (progress === null || progress === undefined);
+  const isControlled = progress !== null && progress !== undefined;
+  const canInteract = !isControlled && (allowSkip || Boolean(onDismiss));
+  const langAttr = language === 'zh' ? 'zh-CN' : 'en';
 
-  return (
+  const backdropLayer = (
     <div
-      ref={rootRef}
       className={cn(
-        'coexist-intro',
-        mode === 'contained' && 'coexist-intro--contained',
-        !canSkip && 'coexist-intro--passive',
-        className,
+        'coexist-intro__backdrop',
+        !canInteract && 'coexist-intro__backdrop--passive',
       )}
-      onClick={canSkip ? finishImmediately : undefined}
+      onClick={canInteract ? finishImmediately : undefined}
       role="presentation"
     >
-      <div
-        ref={backdropRef}
-        className="coexist-intro__backdrop"
-        aria-hidden="true"
-      />
-      <canvas
-        ref={canvasRef}
-        className="coexist-intro__canvas"
-        aria-hidden="true"
-      />
-      {canSkip ? (
+      <div ref={veilRef} className="coexist-intro__veil" aria-hidden="true" />
+      <p
+        ref={statementRef}
+        className="coexist-intro__statement"
+        lang={langAttr}
+      >
+        {resolvedStatement}
+      </p>
+      {allowSkip && !isControlled ? (
         <button
           type="button"
           className="coexist-intro__skip"
@@ -537,6 +632,69 @@ export function CoexistIntro({
           }}
         >
           {skipLabel}
+        </button>
+      ) : null}
+    </div>
+  );
+
+  const flightLayer = (
+    <div ref={flightRef} className="coexist-intro__flight" aria-hidden="true">
+      <span ref={markWrapRef} className="coexist-intro__mark-wrap">
+        <CoexistMark size={BASE_MARK_PX} className="coexist-intro__mark" />
+      </span>
+    </div>
+  );
+
+  if (!usePreviewDock) {
+    return (
+      <>
+        {backdropLayer}
+        {flightLayer}
+      </>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        'coexist-intro',
+        mode === 'contained'
+          ? 'coexist-intro--contained'
+          : 'coexist-intro--fullscreen-preview',
+        className,
+      )}
+      lang={langAttr}
+    >
+      {backdropLayer}
+      <div
+        ref={previewDockRef}
+        className="coexist-intro__preview-dock"
+        aria-hidden="true"
+      >
+        <span className="coexist-intro__preview-slot">
+          <CoexistMark
+            ref={previewBrandRef}
+            size={TARGET_MARK_PX}
+            className="coexist-intro__preview-brand"
+          />
+        </span>
+        <span ref={previewSepRef} className="coexist-intro__preview-sep" />
+        <span className="coexist-intro__preview-slot">
+          <PreviewLanguageIcon />
+        </span>
+      </div>
+      {flightLayer}
+      {mode === 'fullscreen' && onDismiss && !isControlled ? (
+        <button
+          ref={dismissRef}
+          type="button"
+          className="coexist-intro__close"
+          onClick={(event) => {
+            event.stopPropagation();
+            onDismiss();
+          }}
+        >
+          {closeLabel}
         </button>
       ) : null}
     </div>

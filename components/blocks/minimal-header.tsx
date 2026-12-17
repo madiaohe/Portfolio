@@ -19,9 +19,11 @@ function formatHefeiTime(date: Date) {
 export function MinimalHeader({
   avatarSrc,
   showIdentity = true,
+  asHeading = false,
 }: {
   avatarSrc?: string;
   showIdentity?: boolean;
+  asHeading?: boolean;
 }) {
   const { language } = useSiteLanguage();
   const [now, setNow] = useState(() => new Date());
@@ -52,18 +54,28 @@ export function MinimalHeader({
   return (
     <header className="minimal-header">
       {avatarSrc ? (
-        <Image
-          className="minimal-avatar"
-          src={avatarSrc}
-          alt=""
-          width={48}
-          height={48}
-        />
+        <span className="minimal-avatar-frame">
+          <Image
+            className="minimal-avatar"
+            src={avatarSrc}
+            alt=""
+            width={96}
+            height={96}
+          />
+        </span>
       ) : null}
       <div className="minimal-identity">
-        <Link href="/" lang={isZh ? 'zh-CN' : 'en'}>
-          {isZh ? '徐现雨' : 'Xu Xianyu'}
-        </Link>
+        {asHeading ? (
+          <h1 className="minimal-name">
+            <Link href="/" lang={isZh ? 'zh-CN' : 'en'}>
+              {isZh ? '徐现雨' : 'Xu Xianyu'}
+            </Link>
+          </h1>
+        ) : (
+          <Link href="/" lang={isZh ? 'zh-CN' : 'en'}>
+            {isZh ? '徐现雨' : 'Xu Xianyu'}
+          </Link>
+        )}
         <time
           className="minimal-local-time"
           lang={isZh ? 'zh-CN' : 'en'}

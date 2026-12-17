@@ -1,14 +1,16 @@
+/* Contained / sandboxed preview wrapper (used in /components#coexist-intro). */
 .coexist-intro {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  display: block;
   overflow: hidden;
-  pointer-events: auto;
+  background: transparent;
+  color: var(--foreground, #000000);
+  font-family:
+    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
-  cursor: pointer;
 }
 
 .coexist-intro--contained {
@@ -16,23 +18,195 @@
   z-index: 20;
 }
 
-.coexist-intro--passive {
+.coexist-intro--fullscreen-preview {
+  background: var(--background, #ffffff);
+}
+
+/* Backdrop sits below the real SiteQuickActions pill (z-index: 80) so the
+   expanding single-to-dual toolbar stays crisp while the white veil fades. */
+.coexist-intro__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  color: var(--foreground, #000000);
+  font-family:
+    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.coexist-intro__backdrop--passive {
   cursor: default;
 }
 
-.coexist-intro__backdrop {
+.coexist-intro .coexist-intro__backdrop {
+  position: absolute;
+  z-index: 2;
+}
+
+.coexist-intro__veil {
   position: absolute;
   inset: 0;
-  background: #ffffff;
+  background: var(--background, #ffffff);
+  opacity: 1;
   will-change: opacity;
 }
 
-.coexist-intro__canvas {
+.coexist-intro__statement {
   position: absolute;
+  right: var(--space-md);
+  bottom: calc(var(--space-2xl) + env(safe-area-inset-bottom));
+  left: var(--space-md);
+  margin: 0;
+  color: var(--foreground, #000000);
+  font-size: clamp(22px, 2.2vw, var(--text-display, 28px));
+  line-height: 1.4;
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.coexist-intro__statement[lang='zh-CN'] {
+  letter-spacing: 0.02em;
+}
+
+.coexist-intro--contained .coexist-intro__statement {
+  bottom: var(--space-xl);
+  font-size: clamp(18px, 2.1vw, 22px);
+}
+
+/* Flying mark layer sits above SiteQuickActions (z-index: 80) so the mark
+   descends smoothly onto the newly opened left socket before handoff. */
+.coexist-intro__flight {
+  position: fixed;
   inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.coexist-intro .coexist-intro__flight {
+  position: absolute;
+  z-index: 4;
+}
+
+.coexist-intro__mark-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  transform-origin: center center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.coexist-intro__mark {
   display: block;
-  width: 100%;
-  height: 100%;
+  overflow: visible;
+  color: var(--foreground, #000000);
+}
+
+/* Mirror dock rendered strictly in previewDock mode (/components workbench). */
+.coexist-intro__preview-dock {
+  position: absolute;
+  bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: var(--space-2xs);
+  width: 54px;
+  height: 54px;
+  padding: var(--space-3xs);
+  overflow: hidden;
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card, #ffffff) 94%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 5%);
+  color: var(--foreground, #000000);
+  transform: translate(-50%, 0) scale(0.94);
+  transform-origin: center center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: width, transform, opacity;
+}
+
+.coexist-intro--contained .coexist-intro__preview-dock {
+  bottom: var(--space-sm);
+}
+
+.coexist-intro__preview-slot {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+
+.coexist-intro__preview-brand {
+  display: block;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+}
+
+.coexist-intro__preview-lang {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.coexist-intro__preview-sep {
+  flex: 0 0 1px;
+  width: 1px;
+  height: var(--space-md);
+  background: var(--border, #e5e5e5);
+  opacity: 0;
+}
+
+.coexist-intro__close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  z-index: 5;
+  padding: var(--space-2xs) var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--minimal-subtle, #8a8a8a);
+  font: inherit;
+  font-size: var(--text-caption, 13px);
+  line-height: var(--leading-meta, 20px);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: color 180ms ease;
+}
+
+.coexist-intro__close:hover,
+.coexist-intro__close:focus-visible {
+  color: var(--foreground, #000000);
+}
+
+.coexist-intro__close:focus-visible {
+  outline: 2px solid var(--ring, #8a8a8a);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs, 2px);
 }
 
 .coexist-intro__skip {
@@ -52,8 +226,8 @@
   height: auto;
   margin: 0;
   clip: auto;
+  top: 24px;
   right: 24px;
-  bottom: 24px;
   padding: 8px 14px;
   font-size: 13px;
   line-height: 1;
@@ -62,4 +236,10 @@
   border-radius: 999px;
   outline: 2px solid #000000;
   outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .coexist-intro__statement {
+    bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom));
+  }
 }

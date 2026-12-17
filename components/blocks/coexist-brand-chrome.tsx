@@ -1,30 +1,33 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CoexistIntro } from '@/components/blocks/coexist-intro';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import './coexist-brand-chrome.css';
 
-const REVEAL_SETTLE_MS = 220;
+const DOCK_VARS = [
+  '--coexist-dock-opacity',
+  '--coexist-dock-scale',
+  '--coexist-dock-width',
+  '--coexist-dock-sep-opacity',
+] as const;
+
+function clearIntroState() {
+  const root = document.documentElement;
+  delete root.dataset.coexistIntro;
+  for (const name of DOCK_VARS) {
+    root.style.removeProperty(name);
+  }
+}
 
 export function CoexistBrandChrome() {
   const pathname = usePathname();
   const { language } = useSiteLanguage();
   const zh = language === 'zh';
   const [showIntro, setShowIntro] = useState(false);
-  const revealedAtRef = useRef<number | null>(null);
-  const settleTimerRef = useRef<number | null>(null);
 
-  const clearIntroState = useCallback(() => {
-    if (settleTimerRef.current !== null) {
-      window.clearTimeout(settleTimerRef.current);
-      settleTimerRef.current = null;
-    }
-    delete document.documentElement.dataset.coexistIntro;
-  }, []);
-
-  // Pick up the pending flag set synchronously by the <head> script on `/`
+  // Pick up the pending flag set synchronously by the <head> script on `/`.
   useEffect(() => {
     const isPending =
       pathname === '/' &&
@@ -32,19 +35,18 @@ export function CoexistBrandChrome() {
 
     if (!isPending) {
       if (document.documentElement.dataset.coexistIntro === 'pending') {
-        delete document.documentElement.dataset.coexistIntro;
+        clearIntroState();
       }
       return;
     }
 
     const frame = window.requestAnimationFrame(() => {
-      revealedAtRef.current = null;
       setShowIntro(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [pathname]);
 
-  // Hand off from the CSS ::before veil to the mounted CoexistIntro backdrop
+  // Hand off from the synchronous CSS ::before veil once CoexistIntro mounts.
   useEffect(() => {
     if (!showIntro) return;
     if (document.documentElement.dataset.coexistIntro === 'pending') {
@@ -52,41 +54,22 @@ export function CoexistBrandChrome() {
     }
   }, [showIntro]);
 
-  // Abort cleanly if the user navigates away from `/` mid-intro
+  // Abort cleanly if the user navigates away from `/` mid-intro.
   useEffect(() => {
     if (pathname === '/' || !showIntro) return;
     const frame = window.requestAnimationFrame(() => {
-      setShowIntro(false);
       clearIntroState();
+      setShowIntro(false);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [pathname, showIntro, clearIntroState]);
+  }, [pathname, showIntro]);
 
-  useEffect(() => () => clearIntroState(), [clearIntroState]);
-
-  const handleReveal = useCallback(() => {
-    revealedAtRef.current = performance.now();
-    document.documentElement.dataset.coexistIntro = 'revealing';
-  }, []);
+  useEffect(() => () => clearIntroState(), []);
 
   const handleComplete = useCallback(() => {
+    clearIntroState();
     setShowIntro(false);
-    const revealedAt = revealedAtRef.current;
-    const wasSkipped =
-      revealedAt === null || performance.now() - revealedAt < 100;
-
-    if (wasSkipped) {
-      clearIntroState();
-      return;
-    }
-
-    if (settleTimerRef.current !== null) {
-      window.clearTimeout(settleTimerRef.current);
-    }
-    settleTimerRef.current = window.setTimeout(() => {
-      clearIntroState();
-    }, REVEAL_SETTLE_MS);
-  }, [clearIntroState]);
+  }, []);
 
   if (!showIntro) return null;
 
@@ -94,9 +77,9 @@ export function CoexistBrandChrome() {
     <CoexistIntro
       mode="fullscreen"
       active
+      language={language}
       respectReducedMotion
       skipLabel={zh ? '跳过开场动画' : 'Skip intro animation'}
-      onReveal={handleReveal}
       onComplete={handleComplete}
     />
   );

@@ -1,16 +1,11 @@
-/* Reserve classic scrollbar width so locking/unlocking overflow never shifts layout. */
+/* Reserve classic scrollbar width so vertical transitions never shift centered layout. */
 html[data-coexist-intro],
 html:has(.minimal-site):not(:has(.project-experience__demo:not([hidden]))) {
   scrollbar-gutter: stable;
 }
 
-/* Prevent first-paint flash of the home page while the intro is pending. */
+/* Prevent first-paint flash of the homepage before CoexistIntro mounts. */
 html[data-coexist-intro='pending'] {
-  overflow: hidden;
-  background: #ffffff;
-}
-
-html[data-coexist-intro='playing'] {
   background: #ffffff;
 }
 
@@ -23,18 +18,81 @@ html[data-coexist-intro='pending']::before {
   pointer-events: all;
 }
 
-html[data-coexist-intro='pending'] .minimal-home,
-html[data-coexist-intro='playing'] .minimal-home {
+/* Keep the real bottom dock hidden during pending and morph it from a single
+   language circle (54px) into the full two-action pill (115px) while playing. */
+html[data-coexist-intro='pending']
+  .site-quick-actions:not(
+    .site-quick-actions--project
+  )[data-action-layout='toolbar'][data-state='closed'][data-fan='open']
+  .floating-button__fan {
+  width: 54px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  overflow: hidden;
   opacity: 0;
-  transform: scale(0.968);
-  transform-origin: center 40vh;
+  pointer-events: none;
+  transition: none;
 }
 
-html[data-coexist-intro='revealing'] .minimal-home {
-  opacity: 1;
-  transform: scale(1);
-  transform-origin: center 40vh;
-  transition:
-    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+html[data-coexist-intro='playing']
+  .site-quick-actions:not(
+    .site-quick-actions--project
+  )[data-action-layout='toolbar'][data-state='closed'][data-fan='open']
+  .floating-button__fan {
+  width: var(--coexist-dock-width, 54px);
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  overflow: hidden;
+  opacity: var(--coexist-dock-opacity, 0);
+  transform: translate(-50%, 0) scale(var(--coexist-dock-scale, 0.94));
+  transform-origin: center center;
+  pointer-events: none;
+  transition: none;
+}
+
+html[data-coexist-intro]
+  .site-quick-actions:not(.site-quick-actions--project)
+  .floating-button__action-group:first-child {
+  pointer-events: none;
+}
+
+html[data-coexist-intro]
+  .site-quick-actions:not(.site-quick-actions--project)
+  .site-quick-actions__brand-mark {
+  opacity: 0;
+  transition: none;
+}
+
+html[data-coexist-intro]
+  .site-quick-actions:not(.site-quick-actions--project)
+  .floating-button__separator {
+  opacity: var(--coexist-dock-sep-opacity, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-coexist-intro='pending']::before {
+    display: none;
+  }
+
+  html[data-coexist-intro]
+    .site-quick-actions:not(
+      .site-quick-actions--project
+    )[data-action-layout='toolbar'][data-state='closed'][data-fan='open']
+    .floating-button__fan {
+    width: max-content;
+    justify-content: center;
+    overflow: visible;
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    pointer-events: auto;
+  }
+
+  html[data-coexist-intro]
+    .site-quick-actions:not(.site-quick-actions--project)
+    .site-quick-actions__brand-mark,
+  html[data-coexist-intro]
+    .site-quick-actions:not(.site-quick-actions--project)
+    .floating-button__separator {
+    opacity: 1;
+  }
 }

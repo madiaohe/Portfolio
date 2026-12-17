@@ -62,10 +62,12 @@ Tailwind 工具类：`p-md`、`mt-lg`、`gap-sm`… 由 `@theme inline` 生成
 | `--text-caption`         | 13px | 图注、脚注                                |
 | `--text-meta`            | 14px | 日期、标签、返回/导航链接                 |
 | `--text-body`            | 16px | 正文、标题                                |
+| `--text-display`         | 28px | 开场底部宣言等展示句                      |
 | `--leading-meta`         | 20px | meta 行高                                 |
 | `--leading-body`         | 28px | 正文行高（英文 1.75×）                    |
 | `--leading-body-zh`      | 32px | 正文行高（中文 2.0×）                     |
 | `--leading-heading`      | 24px | 标题行高（1.5）                           |
+| `--leading-display`      | 40px | display 行高                              |
 | `--font-weight-normal`   | 400  | 次要文字（日期、标签、导航）              |
 | `--font-weight-body`     | 450  | 正文（Reference Sans 为可变字体，可微调） |
 | `--font-weight-medium`   | 500  | —                                         |

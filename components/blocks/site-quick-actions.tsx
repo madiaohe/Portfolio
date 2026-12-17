@@ -159,7 +159,6 @@ export function SiteQuickActions({
           separatorBefore: true,
           position: 'top-right',
           label: zh ? '切换到英文' : 'Switch to Chinese',
-          active: language === 'zh',
           icon: <LanguageIcon />,
           onSelect: () => changeLanguage(language === 'en' ? 'zh' : 'en'),
         },

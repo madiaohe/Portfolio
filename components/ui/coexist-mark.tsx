@@ -57,9 +57,9 @@ export function CoexistMark({
       {...props}
     >
       {title ? <title>{title}</title> : null}
-      <path d={COEXIST_MARK_PATHS.left} />
-      <path d={COEXIST_MARK_PATHS.top} />
-      <path d={COEXIST_MARK_PATHS.bottom} />
+      <path data-petal="left" d={COEXIST_MARK_PATHS.left} />
+      <path data-petal="top" d={COEXIST_MARK_PATHS.top} />
+      <path data-petal="bottom" d={COEXIST_MARK_PATHS.bottom} />
     </svg>
   );
 }

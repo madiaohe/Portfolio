@@ -20,7 +20,6 @@ import { createPortal } from 'react-dom';
 import {
   COEXIST_INTRO_DURATION_MS,
   COEXIST_INTRO_PHASES,
-  COEXIST_INTRO_REVEAL_PROGRESS,
   CoexistIntro,
   getCoexistIntroPhase,
 } from '@/components/blocks/coexist-intro';
@@ -1023,8 +1022,8 @@ const SECTIONS: GallerySection[] = [
     en: 'Coexist Intro',
     zh: 'Coexist 开场动效',
     description: {
-      en: 'Solid black disc carved by three native geometric arcs, then an aperture push-through into the white gallery page.',
-      zh: '纯黑正圆由三条原生等宽圆弧旋切为一分为三，定格后穿过中心留白完成光圈推镜退场。',
+      en: 'Three petals gently gather on pure white, a medium-weight statement appears at the bottom and fades out, then the mark rotates and glides down into the expanding bottom toolbar.',
+      zh: '三片水滴在纯白中央微呼吸合拢，底部浮现稳重主句后淡出，随后 Logo 缓慢自转缩小并落入由单钮居中舒展的底部工具栏左侧。',
     },
     render: (zh) => (
       <section
@@ -1038,7 +1037,7 @@ const SECTIONS: GallerySection[] = [
         <pre>
           <code>
             {
-              '<CoexistIntro\n  mode="fullscreen"\n  active={showIntro}\n  onReveal={revealPage}\n  onComplete={() => setShowIntro(false)}\n/>'
+              '<CoexistIntro\n  mode="fullscreen"\n  language="zh"\n  onComplete={clearIntroState}\n/>'
             }
           </code>
         </pre>
@@ -1486,10 +1485,8 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
   const [replayKey, setReplayKey] = useState(0);
   const [speed, setSpeed] = useState<number>(1);
   const [scrubProgress, setScrubProgress] = useState<number | null>(null);
-  const [stageFinished, setStageFinished] = useState(false);
   const [fullscreenKey, setFullscreenKey] = useState<number | null>(null);
 
-  const stagePageRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
   const phaseRef = useRef<HTMLSpanElement>(null);
@@ -1510,20 +1507,6 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
         const phase = getCoexistIntroPhase(clamped);
         phaseRef.current.textContent = zh ? phase.zh : phase.en;
       }
-      const page = stagePageRef.current;
-      if (page) {
-        if (clamped <= COEXIST_INTRO_REVEAL_PROGRESS) {
-          page.style.opacity = '0';
-          page.style.transform = 'scale(0.965)';
-        } else {
-          const u =
-            (clamped - COEXIST_INTRO_REVEAL_PROGRESS) /
-            (1 - COEXIST_INTRO_REVEAL_PROGRESS);
-          const eased = 1 - Math.pow(1 - u, 3);
-          page.style.opacity = eased.toFixed(3);
-          page.style.transform = `scale(${(0.965 + 0.035 * eased).toFixed(4)})`;
-        }
-      }
     },
     [zh],
   );
@@ -1534,13 +1517,11 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
 
   const handleReplay = () => {
     setScrubProgress(null);
-    setStageFinished(false);
     setReplayKey((key) => key + 1);
   };
 
   const handlePhaseJump = (startMs: number) => {
     const target = Math.min(0.995, (startMs + 1) / COEXIST_INTRO_DURATION_MS);
-    setStageFinished(false);
     setScrubProgress(target);
   };
 
@@ -1551,63 +1532,50 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
     });
   }, []);
 
-  const showOverlay = scrubProgress !== null || !stageFinished;
-
   return (
     <div className="coexist-intro-demo__wrap">
       <div
         className="coexist-intro-demo__stage"
         aria-label={zh ? '开场动效预览舞台' : 'Intro animation stage'}
       >
-        <div ref={stagePageRef} className="coexist-intro-demo__mock">
+        <div className="coexist-intro-demo__mock" aria-hidden="true">
           <div className="coexist-intro-demo__mock-body">
-            <div className="coexist-intro-demo__mock-header">
+            <div className="coexist-intro-demo__mock-avatar-wrap">
               <Image
                 src="/media/xu-xianyu-avatar.jpg"
                 alt=""
-                width={32}
-                height={32}
+                width={64}
+                height={64}
                 className="coexist-intro-demo__mock-avatar"
               />
-              <div>
-                <div className="coexist-intro-demo__mock-name">
-                  {zh ? '徐现雨' : 'Xu Xianyu'}
-                </div>
-                <div className="coexist-intro-demo__mock-meta">
-                  {zh ? '合肥 · 安徽 · 中国' : 'Hefei, Anhui, China'}
-                </div>
-              </div>
+            </div>
+            <div className="coexist-intro-demo__mock-name">
+              {zh ? '徐现雨' : 'Xu Xianyu'}
             </div>
             <p className="coexist-intro-demo__mock-lead">
               {zh
-                ? '工业人机交互与数字产品设计师，探索秩序、留白与人与系统之间的共生关系。'
-                : 'Designing industrial HMI and digital systems—exploring order, restraint, and coexistence.'}
+                ? '我是一名设计师，把复杂的事理顺，让东西既好用，也耐看。'
+                : 'I’m a designer focused on untangling complexity—making things clear to use and quiet to look at.'}
             </p>
-            <div className="coexist-intro-demo__mock-list" aria-hidden="true">
+            <div className="coexist-intro-demo__mock-list">
               <div className="coexist-intro-demo__mock-row">
                 <span>2026</span>
-                <strong>
-                  {zh ? '陕北人印刷设备 HMI' : 'Shaanxi Beiren HMI'}
-                </strong>
-                <span>{zh ? '交互' : 'HMI'}</span>
+                <span>{zh ? '滤盾 · 滤盒全生命周期系统' : 'Filtra'}</span>
+                <span>{zh ? '12月' : 'Dec'}</span>
               </div>
               <div className="coexist-intro-demo__mock-row">
                 <span>2025</span>
-                <strong>Filtra</strong>
-                <span>{zh ? '产品' : 'Product'}</span>
+                <span>{zh ? '施耐德' : 'Schneider Electric'}</span>
+                <span>{zh ? '3月' : 'Mar'}</span>
               </div>
             </div>
           </div>
-          <div className="coexist-intro-demo__dock" aria-hidden="true">
-            <CoexistMark size={15} className="coexist-mark-demo__spin" />
-            <span className="coexist-intro-demo__dock-sep" />
-            <Languages size={15} strokeWidth={1.6} />
-          </div>
         </div>
-
         <CoexistIntro
           mode="contained"
-          active={showOverlay}
+          previewDock
+          active
+          language={zh ? 'zh' : 'en'}
           replayKey={replayKey}
           speed={speed}
           progress={scrubProgress}
@@ -1615,7 +1583,6 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
           allowSkip={scrubProgress === null}
           skipLabel={zh ? '跳过开场动画' : 'Skip intro'}
           onProgress={syncStageReadout}
-          onComplete={() => setStageFinished(true)}
         />
       </div>
 
@@ -1658,7 +1625,7 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
 
           <div className="coexist-intro-demo__readout">
             <span ref={phaseRef} className="coexist-intro-demo__phase">
-              {zh ? '凝结' : 'Genesis'}
+              {zh ? '凝合' : 'Gather'}
             </span>
             <span ref={timeRef} className="coexist-intro-demo__time">
               0.00s / {(COEXIST_INTRO_DURATION_MS / 1000).toFixed(2)}s
@@ -1676,7 +1643,6 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
             aria-label={zh ? '动效时间轴' : 'Animation timeline'}
             onInput={(event) => {
               const next = Number(event.currentTarget.value) / 1000;
-              setStageFinished(false);
               setScrubProgress(next);
             }}
           />
@@ -1702,12 +1668,15 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
         ? createPortal(
             <CoexistIntro
               mode="fullscreen"
+              previewDock
               active
+              language={zh ? 'zh' : 'en'}
               replayKey={fullscreenKey}
               speed={speed}
               respectReducedMotion={false}
               skipLabel={zh ? '跳过开场动画' : 'Skip intro'}
-              onComplete={handleFullscreenClose}
+              closeLabel={zh ? '关闭预览' : 'Close preview'}
+              onDismiss={handleFullscreenClose}
             />,
             document.body,
           )

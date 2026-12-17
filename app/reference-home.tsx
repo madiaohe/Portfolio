@@ -9,6 +9,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 
 type ContactKey = 'github' | 'rednote' | 'email';
+type DirectoryKey = 'projects' | 'writing';
 
 const COPY_FEEDBACK_MS = 1800;
 
@@ -30,6 +31,12 @@ export function ReferenceHome() {
     ok: boolean;
     value: string;
   } | null>(null);
+  const [expandedDrafts, setExpandedDrafts] = useState<
+    Record<DirectoryKey, boolean>
+  >({
+    projects: false,
+    writing: false,
+  });
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(
@@ -51,6 +58,10 @@ export function ReferenceHome() {
       setCopiedContact(null);
       copyTimerRef.current = null;
     }, COPY_FEEDBACK_MS);
+  };
+
+  const toggleDrafts = (key: DirectoryKey) => {
+    setExpandedDrafts((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const renderContactTooltip = (key: ContactKey, value: string) => {
@@ -86,7 +97,7 @@ export function ReferenceHome() {
     index: number,
     items: readonly ReferenceItem[],
   ) => {
-    const isDraft = item.status === 'draft';
+    const isExternal = item.status === 'external';
     const previous = index > 0 ? items[index - 1] : undefined;
     const previousYear = previous?.date?.slice(0, 4) ?? null;
     const year = item.date?.slice(0, 4) ?? '';
@@ -94,19 +105,9 @@ export function ReferenceHome() {
     const next = items[index + 1];
     const nextYear = next?.date?.slice(0, 4) ?? null;
     const endsYear = Boolean(next?.date) && nextYear !== year;
-    const className = `minimal-writing-link${
-      isDraft ? ' minimal-writing-link--disabled' : ''
-    }`;
     const itemDate = item.date ? parseItemDate(item.date) : null;
-    const dateLabel = isDraft
-      ? copy.comingSoon
-      : itemDate
-        ? monthFormatter.format(itemDate)
-        : '';
-    const fullDateLabel =
-      !isDraft && itemDate
-        ? monthYearFormatter.format(itemDate)
-        : copy.comingSoon;
+    const dateLabel = itemDate ? monthFormatter.format(itemDate) : '';
+    const fullDateLabel = itemDate ? monthYearFormatter.format(itemDate) : '';
 
     const contentLanguage =
       item.status === 'published' ? item.contentLanguage : undefined;
@@ -128,6 +129,11 @@ export function ReferenceHome() {
         </span>
         <span className="minimal-writing-title">
           {item.title[language]}
+          {isExternal ? (
+            <span className="minimal-writing-external" aria-hidden="true">
+              ↗
+            </span>
+          ) : null}
           {showLanguageTag ? (
             <span
               className="minimal-writing-lang"
@@ -137,9 +143,7 @@ export function ReferenceHome() {
             </span>
           ) : null}
         </span>
-        {isDraft || !item.date ? (
-          <span className="minimal-writing-date">{dateLabel}</span>
-        ) : (
+        {item.date ? (
           <time
             className="minimal-writing-date"
             dateTime={item.date}
@@ -147,6 +151,8 @@ export function ReferenceHome() {
           >
             {dateLabel}
           </time>
+        ) : (
+          <span className="minimal-writing-date" />
         )}
       </>
     );
@@ -156,13 +162,9 @@ export function ReferenceHome() {
         key={item.href ?? item.title.en}
         className={endsYear ? 'minimal-writing-list-item--year-end' : undefined}
       >
-        {isDraft ? (
-          <div className={className} aria-disabled="true">
-            {content}
-          </div>
-        ) : item.status === 'external' ? (
+        {isExternal ? (
           <a
-            className={className}
+            className="minimal-writing-link"
             href={item.href}
             target="_blank"
             rel="noreferrer"
@@ -170,11 +172,67 @@ export function ReferenceHome() {
             {content}
           </a>
         ) : (
-          <a className={className} href={item.href}>
+          <a className="minimal-writing-link" href={item.href}>
             {content}
           </a>
         )}
       </li>
+    );
+  };
+
+  const renderDirectory = (
+    key: DirectoryKey,
+    title: string,
+    items: readonly ReferenceItem[],
+    moreTemplate: string,
+  ) => {
+    const published = items.filter((item) => item.status !== 'draft');
+    const drafts = items.filter((item) => item.status === 'draft');
+    const isExpanded = expandedDrafts[key];
+    const draftsId = `${key}-drafts`;
+
+    return (
+      <section
+        className={`minimal-section minimal-directory minimal-${key}`}
+        aria-labelledby={`${key}-heading`}
+      >
+        <h2 className="minimal-heading" id={`${key}-heading`}>
+          {title}
+        </h2>
+        <ul className="minimal-writing-list">
+          {published.map(renderReferenceItem)}
+        </ul>
+        {drafts.length > 0 ? (
+          <div className="minimal-drafts">
+            <button
+              type="button"
+              className="minimal-drafts__toggle"
+              aria-expanded={isExpanded}
+              aria-controls={draftsId}
+              onClick={() => toggleDrafts(key)}
+            >
+              <span>
+                {moreTemplate.replace('{count}', String(drafts.length))}
+              </span>
+              <span className="minimal-drafts__symbol" aria-hidden="true">
+                {isExpanded ? '−' : '+'}
+              </span>
+            </button>
+            {isExpanded ? (
+              <ul id={draftsId} className="minimal-drafts__list">
+                {drafts.map((item) => (
+                  <li key={item.title.en} className="minimal-drafts__item">
+                    <span>{item.title[language]}</span>
+                    <span className="minimal-drafts__status">
+                      {copy.comingSoon}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
     );
   };
 
@@ -184,11 +242,11 @@ export function ReferenceHome() {
       lang={language === 'zh' ? 'zh-CN' : 'en'}
     >
       <div className="minimal-shell">
-        <MinimalHeader avatarSrc="/media/xu-xianyu-avatar.jpg" />
+        <MinimalHeader avatarSrc="/media/xu-xianyu-avatar.jpg" asHeading />
 
         <main id="main-content">
           <div>
-            <p className="minimal-intro">{copy.location}</p>
+            <p className="minimal-intro">{copy.lead}</p>
             <p className="minimal-intro">
               {copy.workPrefix}
               <NotionMentionLink
@@ -213,10 +271,7 @@ export function ReferenceHome() {
               >
                 SAVE HMI
               </NotionMentionLink>
-              {copy.workSuffix}
-            </p>
-            <p className="minimal-intro">
-              {copy.previousPrefix}
+              {copy.workMiddle}
               <NotionMentionLink
                 url="https://www.camerich.com"
                 className="minimal-pending-link"
@@ -238,7 +293,7 @@ export function ReferenceHome() {
               >
                 CAMERICH
               </NotionMentionLink>
-              {copy.previousSuffix}
+              {copy.workSuffix}
             </p>
             <p className="minimal-intro">
               {copy.profileSocialPrefix}
@@ -313,33 +368,23 @@ export function ReferenceHome() {
             </p>
           </div>
 
-          {projects && projects.items.length > 0 ? (
-            <section
-              className="minimal-section minimal-directory minimal-projects"
-              aria-labelledby="projects-heading"
-            >
-              <h2 className="minimal-heading" id="projects-heading">
-                {projects.title[language]}
-              </h2>
-              <ul className="minimal-writing-list">
-                {projects.items.map(renderReferenceItem)}
-              </ul>
-            </section>
-          ) : null}
+          {projects && projects.items.length > 0
+            ? renderDirectory(
+                'projects',
+                projects.title[language],
+                projects.items,
+                copy.moreProjectsInProgress,
+              )
+            : null}
 
-          {writing ? (
-            <section
-              className="minimal-section minimal-directory minimal-writing"
-              aria-labelledby="writing-heading"
-            >
-              <h2 className="minimal-heading" id="writing-heading">
-                {writing.title[language]}
-              </h2>
-              <ul className="minimal-writing-list">
-                {writing.items.map(renderReferenceItem)}
-              </ul>
-            </section>
-          ) : null}
+          {writing
+            ? renderDirectory(
+                'writing',
+                writing.title[language],
+                writing.items,
+                copy.moreWritingInProgress,
+              )
+            : null}
 
           <footer className="minimal-section minimal-more">
             <p className="minimal-muted">{copyright}</p>

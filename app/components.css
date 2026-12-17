@@ -108,10 +108,12 @@ body {
   --text-caption: 13px;
   --text-meta: 14px;
   --text-body: 16px;
+  --text-display: 28px;
   --leading-meta: 20px;
   --leading-body: 28px;
   --leading-body-zh: 32px;
   --leading-heading: 24px;
+  --leading-display: 40px;
   --font-weight-normal: 400;
   --font-weight-body: 450;
   --font-weight-medium: 500;
