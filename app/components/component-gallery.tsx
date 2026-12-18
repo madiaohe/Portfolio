@@ -1548,15 +1548,22 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
             className="coexist-intro-demo__mock-photo"
           />
           <div className="coexist-intro-demo__mock-scrim" />
-          <div className="coexist-intro-demo__mock-caption">
-            <span className="coexist-intro-demo__mock-sub">
-              {zh ? '滤盾 · 滤盒全生命周期系统' : 'Filtra'}
+          <div className="coexist-intro-demo__mock-axis">
+            <span className="coexist-intro-demo__mock-edge">01</span>
+            <span className="coexist-intro-demo__mock-cat">
+              {zh ? '软硬协同系统' : 'Lifecycle System'}
+            </span>
+            <span className="coexist-intro-demo__mock-ticks">
+              <span />
+              <span />
+              <span className="is-mid" />
+              <span />
+              <span />
             </span>
             <span className="coexist-intro-demo__mock-title">
-              {zh
-                ? '守护每一次呼吸，回到光里。'
-                : 'Guarding every breath, back into the light.'}
+              {zh ? '滤盾' : 'Filtra'}
             </span>
+            <span className="coexist-intro-demo__mock-edge">2026</span>
           </div>
         </div>
         <CoexistIntro

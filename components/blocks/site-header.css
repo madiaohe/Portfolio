@@ -17,7 +17,14 @@
 .site-header[data-tone='overlay'] {
   border-bottom: 1px solid transparent;
   background: transparent;
-  color: #ffffff;
+  color: color-mix(
+    in srgb,
+    #ffffff calc(var(--home-stage-img, 1) * 100%),
+    #000000
+  );
+  transition:
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header[data-tone='solid'] {

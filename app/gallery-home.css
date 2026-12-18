@@ -1,493 +1,340 @@
 /* =====================================================================
-   Gallery Homepage — full-bleed NDC-style Hero, T2 two-column Writing
-   rows, and MAD-style curtain-reveal footer layering.
+   Immersive Gallery Homepage — full-bleed 100svh vertical exhibition
+   stage with vernier optical dial, shrink-to-plate card transit,
+   monochrome follow cursor, and subpage skeleton styles.
    ===================================================================== */
 
-/* Use clip (not hidden) so position: sticky on SiteFooter works natively. */
-.gallery-page {
+.ws-stage {
+  --ws-img: 1;
+  --ws-gutter: clamp(24px, 4vw, 48px);
+  --ws-tick-w: 36px;
+  --ws-axis-gap: 50px;
   position: relative;
-  min-height: 100svh;
-  background: #f4f4f4;
-  color: var(--foreground, #000000);
+  width: 100%;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  background: var(--background, #ffffff);
+  color: #ffffff;
   font-family:
     'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
     'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
-  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.gallery-page :is(h1, h2, h3, p, ul, li) {
-  margin: 0;
-  padding: 0;
+.ws-stage[data-custom-cursor='true'] {
+  cursor: none;
 }
 
-.gallery-sheet {
-  position: relative;
-  z-index: 2;
-  background: var(--background, #ffffff);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 5%);
+.ws-stage[data-custom-cursor='true'] .ws-stage__hit,
+.ws-stage[data-custom-cursor='true'] .ws-wheel__item {
+  cursor: none;
 }
 
-/* ── Full-bleed Hero ─────────────────────────────────────────────────── */
-.gallery-hero {
-  position: relative;
-  width: 100%;
-  height: 100svh;
-  min-height: 540px;
-  max-height: 1120px;
+/* ── Full-bleed / card-plate vertical slide stack ────────────────────── */
+.ws-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ws-slide {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   border-radius: 0;
-  background: #0f0f0f;
-  color: #ffffff;
+  background: #101010;
+  transform-origin: center center;
+  will-change: transform, opacity;
 }
 
-.gallery-hero__slides {
-  position: absolute;
-  inset: 0;
-}
-
-.gallery-hero__slide {
-  position: absolute;
-  inset: 0;
+.ws-slide:not(:first-child) {
   opacity: 0;
-  transition: opacity 920ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
 }
 
-.gallery-hero__slide[data-active='true'] {
-  z-index: 1;
-  opacity: 1;
+.ws-slide__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
 }
 
-.gallery-hero__image {
+.ws-slide__image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.035);
-  transition: transform 7400ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-.gallery-hero__slide[data-active='true'] .gallery-hero__image {
-  transform: scale(1);
-}
-
-.gallery-hero__scrim-top,
-.gallery-hero__scrim-bottom {
-  position: absolute;
-  right: 0;
-  left: 0;
-  z-index: 2;
   pointer-events: none;
 }
 
-.gallery-hero__scrim-top {
-  top: 0;
-  height: 180px;
+.ws-slide__scrim {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  opacity: 0.44;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Soft top contrast band for overlaid SiteHeader; fades cleanly in card mode. */
+.ws-top-scrim {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 164px;
   background: linear-gradient(
     to bottom,
-    rgb(0 0 0 / 44%) 0%,
-    rgb(0 0 0 / 12%) 56%,
+    rgb(0 0 0 / 34%) 0%,
+    rgb(0 0 0 / 8%) 58%,
     rgb(0 0 0 / 0%) 100%
   );
+  opacity: var(--ws-img, 1);
+  pointer-events: none;
 }
 
-.gallery-hero__scrim-bottom {
-  bottom: 0;
-  height: 46%;
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 68%) 0%,
-    rgb(0 0 0 / 26%) 52%,
-    rgb(0 0 0 / 0%) 100%
-  );
-}
-
-/* Clicking anywhere on the open Hero canvas opens the active project. */
-.gallery-hero__backdrop-link {
+/* Open canvas link — clicking anywhere enters the active project. */
+.ws-stage__hit {
   position: absolute;
   inset: 0;
   z-index: 3;
   display: block;
 }
 
-.gallery-hero__content {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 4;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-lg, 32px);
-  padding: 0 clamp(24px, 4vw, 48px)
-    calc(clamp(28px, 4.4vw, 52px) + env(safe-area-inset-bottom));
-  pointer-events: none;
-}
-
-.gallery-hero__caption {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: min(680px, 100%);
-  color: #ffffff;
-  text-decoration: none;
-  pointer-events: auto;
-  animation: gallery-caption-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes gallery-caption-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.gallery-hero__caption:focus-visible,
-.gallery-hero__tab:focus-visible,
-.gallery-hero__backdrop-link:focus-visible {
-  border-radius: var(--radius-xs, 2px);
+.ws-stage__hit:focus-visible {
   outline: 2px solid #ffffff;
-  outline-offset: 6px;
-}
-
-.gallery-hero__backdrop-link:focus-visible {
   outline-offset: -4px;
 }
 
-.gallery-hero__subtitle {
-  margin-bottom: 10px;
-  color: rgb(255 255 255 / 78%);
-  font-size: var(--text-meta, 14px);
-  font-weight: var(--font-weight-normal, 400);
+/* ── Center Optical Vernier Axis ─────────────────────────────────────── */
+.ws-info {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ws-slot {
+  position: absolute;
+  top: 50%;
+  transform: translate3d(0, -50%, 0);
+  color: color-mix(
+    in srgb,
+    rgb(255 255 255 / 78%) calc(var(--ws-img, 1) * 100%),
+    rgb(0 0 0 / 56%)
+  );
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.4;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
-.gallery-hero__tagline {
+.ws-slot--index {
+  left: var(--ws-gutter);
+}
+
+.ws-slot--year {
+  right: var(--ws-gutter);
+}
+
+.ws-slot__window {
+  position: relative;
+  height: 1.4em;
+  min-width: 5.5ch;
+  overflow: hidden;
+}
+
+.ws-slot--index .ws-slot__window {
+  min-width: 3.5ch;
+}
+
+.ws-slot--year .ws-slot__item {
+  right: 0;
+  left: auto;
+  text-align: right;
+}
+
+.ws-slot__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.ws-slot__item:not(:first-child) {
+  opacity: 0;
+}
+
+/* ── 9-Tick Vernier Ruler ────────────────────────────────────────────── */
+.ws-ticks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ws-tick-w);
+  height: 92px;
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+}
+
+.ws-tick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ws-tick-w);
+  height: 1.5px;
+  background: #ffffff;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+/* ── Left Category & Right Project Name Perspective Wheels ───────────── */
+.ws-wheel {
+  position: absolute;
+  top: 50%;
+  height: 0;
+  pointer-events: none;
+}
+
+.ws-wheel--cat {
+  left: calc(50% - var(--ws-axis-gap));
+}
+
+.ws-wheel--name {
+  left: calc(50% + var(--ws-axis-gap));
+}
+
+.ws-wheel__item {
+  position: absolute;
+  top: 0;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
   color: #ffffff;
-  font-size: clamp(26px, 3.1vw, 44px);
+  font: inherit;
+  font-size: clamp(16px, 1.35vw, 19px);
   font-weight: var(--font-weight-medium, 500);
-  line-height: 1.24;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-}
-
-.gallery-page[lang='zh-CN'] .gallery-hero__tagline {
-  letter-spacing: 0.01em;
-}
-
-.gallery-hero__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: var(--space-sm, 16px);
-  color: rgb(255 255 255 / 78%);
-  font-size: var(--text-caption, 13px);
-  font-weight: var(--font-weight-normal, 400);
-  line-height: 1;
-  transition: color 180ms ease;
-}
-
-.gallery-hero__cta-arrow {
-  display: inline-block;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.gallery-hero__caption:hover .gallery-hero__cta {
-  color: #ffffff;
-}
-
-.gallery-hero__caption:hover .gallery-hero__cta-arrow {
-  transform: translate3d(3px, 0, 0);
-}
-
-.gallery-hero__controls {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-md, 24px);
-  flex-shrink: 0;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  will-change: transform, opacity;
   pointer-events: auto;
 }
 
-.gallery-hero__tab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 88px;
-  padding: 6px 0 0;
-  border: 0;
-  background: transparent;
-  color: rgb(255 255 255 / 56%);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: color 200ms ease;
+.ws-stage[lang='zh-CN'] .ws-wheel__item {
+  letter-spacing: 0.015em;
 }
 
-.gallery-hero__tab:hover,
-.gallery-hero__tab[aria-selected='true'] {
-  color: #ffffff;
-}
-
-.gallery-hero__tab-meta {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.gallery-hero__tab-index {
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.72;
-}
-
-.gallery-hero__tab-label {
-  font-size: var(--text-caption, 13px);
+.ws-wheel--cat .ws-wheel__item {
+  right: 0;
+  transform-origin: right center;
+  text-align: right;
   font-weight: var(--font-weight-normal, 400);
 }
 
-.gallery-hero__tab-track {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 1px;
-  overflow: hidden;
-  background: rgb(255 255 255 / 26%);
-}
-
-.gallery-hero__tab-fill {
-  position: absolute;
-  inset: 0;
-  background: #ffffff;
-  transform: scaleX(0);
+.ws-wheel--name .ws-wheel__item {
+  left: 0;
   transform-origin: left center;
+  text-align: left;
 }
 
-.gallery-hero__tab[aria-selected='true'] .gallery-hero__tab-fill {
-  animation: gallery-slide-progress var(--hero-duration, 7000ms) linear forwards;
-  animation-play-state: var(--hero-play-state, running);
+/* Active center text lets clicks pass straight through to the full-canvas project link. */
+.ws-wheel__item[data-current='true'] {
+  pointer-events: none;
+  transform: translate3d(0, -50%, 0);
 }
 
-@keyframes gallery-slide-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.ws-wheel__item:not([data-current='true']) {
+  opacity: 0;
 }
 
-/* ── Writing Section (T2 two-column editorial layout) ────────────────── */
-.gallery-writing {
-  background: var(--background, #ffffff);
-  padding: clamp(84px, 10vw, 144px) clamp(24px, 4vw, 48px)
-    clamp(96px, 11vw, 160px);
-}
-
-.gallery-writing__inner {
-  width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-}
-
-.gallery-writing__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-md, 24px);
-  margin-bottom: clamp(36px, 4.5vw, 56px);
-}
-
-.gallery-writing__title {
-  color: var(--foreground, #000000);
-  font-size: clamp(28px, 3vw, 40px);
-  font-weight: var(--font-weight-medium, 500);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.gallery-writing__all {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted-foreground, #666666);
-  font-size: var(--text-meta, 14px);
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 180ms ease;
-}
-
-.gallery-writing__all:hover {
-  color: var(--foreground, #000000);
-}
-
-.gallery-writing__all:focus-visible,
-.gallery-writing__link:focus-visible {
+.ws-wheel__item:focus-visible {
   border-radius: var(--radius-xs, 2px);
-  outline: 2px solid var(--ring, #8a8a8a);
-  outline-offset: 6px;
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
-.gallery-writing__list {
-  list-style: none;
-  border-top: 1px solid var(--border, #e5e5e5);
-}
-
-.gallery-writing__item {
-  border-bottom: 1px solid var(--border, #e5e5e5);
-}
-
-.gallery-writing__link,
-.gallery-writing__static {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 48%);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: stretch;
-  padding: clamp(32px, 4vw, 52px) 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.gallery-writing__left {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-lg, 32px);
-  min-width: 0;
-}
-
-.gallery-writing__meta {
+/* ── Monochrome Custom Follow Cursor ─────────────────────────────────── */
+.ws-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs, 12px);
-  color: var(--muted-foreground, #666666);
-  font-size: var(--text-meta, 14px);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  gap: 10px;
+  margin-top: -5px;
+  margin-left: -5px;
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms ease;
+  will-change: transform, opacity;
 }
 
-.gallery-writing__badge {
-  color: var(--ring, #8a8a8a);
-  font-size: 12px;
-  letter-spacing: 0.02em;
+.ws-cursor[data-visible='true'] {
+  opacity: 1;
 }
 
-.gallery-writing__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 46ch;
+.ws-cursor[data-on-photo='0'] {
+  color: #000000;
 }
 
-.gallery-writing__heading {
-  color: var(--foreground, #000000);
-  font-size: clamp(20px, 1.95vw, 27px);
-  font-weight: var(--font-weight-medium, 500);
-  line-height: 1.38;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  transition: opacity 180ms ease;
-}
-
-.gallery-page[lang='zh-CN'] .gallery-writing__heading {
-  letter-spacing: 0;
-}
-
-.gallery-writing__item--muted .gallery-writing__heading {
-  color: #404040;
-}
-
-.gallery-writing__link:hover .gallery-writing__heading {
-  opacity: 0.68;
-}
-
-.gallery-writing__excerpt {
-  margin-top: var(--space-xs, 12px);
-  color: var(--muted-foreground, #666666);
-  font-size: 15px;
-  font-weight: var(--font-weight-normal, 400);
-  line-height: 1.75;
-  text-wrap: pretty;
-}
-
-.gallery-writing__item--muted .gallery-writing__excerpt {
-  color: var(--ring, #8a8a8a);
-}
-
-.gallery-writing__read {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: var(--space-md, 24px);
-  color: var(--foreground, #000000);
-  font-size: var(--text-caption, 13px);
-  font-weight: var(--font-weight-medium, 500);
-  line-height: 1;
-}
-
-.gallery-writing__read-arrow {
-  display: inline-block;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.gallery-writing__link:hover .gallery-writing__read-arrow {
-  transform: translate3d(3px, 0, 0);
-}
-
-.gallery-writing__media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  border-radius: 0;
-  background: #f2f2f2;
-}
-
-.gallery-writing__img {
+.ws-cursor__dot {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.4);
 }
 
-.gallery-writing__link:hover .gallery-writing__img {
-  transform: scale(1.03);
+.ws-cursor[data-visible='true'] .ws-cursor__dot {
+  transform: scale(1);
 }
 
-.gallery-writing__placeholder {
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  width: 100%;
-  height: 100%;
-  padding: var(--space-sm, 16px) var(--space-md, 24px);
-  background: linear-gradient(145deg, #f5f5f5 0%, #eaeaea 100%);
-  color: #9a9a9a;
+.ws-cursor__label {
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
   font-size: 11px;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.gallery-writing__note {
-  margin-top: var(--space-md, 24px);
-  color: var(--ring, #8a8a8a);
-  font-size: 12px;
-  line-height: 1.6;
+.ws-cursor[data-on-photo='1'] .ws-cursor__label {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 38%);
+}
+
+.ws-cursor[data-on-photo='1'] .ws-cursor__dot {
+  box-shadow: 0 1px 8px rgb(0 0 0 / 28%);
+}
+
+/* ── Accessible Screen-Reader Only Utility ───────────────────────────── */
+.ws-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── Subpage skeleton wrappers (/work, /writing, /about) ─────────────── */
@@ -543,37 +390,28 @@
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────── */
-@media (max-width: 839px) {
-  .gallery-hero__content {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-md, 24px);
-    padding-inline: 20px;
+@media (max-width: 767px) {
+  .ws-stage {
+    --ws-gutter: 20px;
+    --ws-tick-w: 22px;
+    --ws-axis-gap: 24px;
   }
 
-  .gallery-hero__controls {
-    width: 100%;
-    gap: var(--space-sm, 16px);
+  .ws-wheel__item {
+    font-size: 13px;
+    padding: 5px 2px;
   }
 
-  .gallery-hero__tab {
-    flex: 1 1 0;
-    min-width: 0;
+  .ws-wheel--name .ws-wheel__item {
+    font-size: 14px;
   }
 
-  .gallery-writing {
-    padding: 64px 20px 80px;
-  }
-
-  .gallery-writing__link,
-  .gallery-writing__static {
-    grid-template-columns: 1fr;
-    gap: var(--space-md, 24px);
-    padding: 28px 0;
-  }
-
-  .gallery-writing__left {
-    gap: var(--space-xs, 12px);
+  /* Move index & year cleanly to the bottom corners on narrow mobile screens
+     so the centered category · ticks · name axis has generous room. */
+  .ws-slot {
+    top: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: none;
   }
 
   .subpage-sheet .minimal-home .minimal-shell {
@@ -583,23 +421,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gallery-hero__slide,
-  .gallery-hero__image,
-  .gallery-hero__caption,
-  .gallery-hero__cta-arrow,
-  .gallery-writing__img,
-  .gallery-writing__read-arrow {
-    animation: none;
-    transition: none;
-  }
-
-  .gallery-hero__image,
-  .gallery-writing__link:hover .gallery-writing__img {
-    transform: none;
-  }
-
-  .gallery-hero__tab[aria-selected='true'] .gallery-hero__tab-fill {
-    animation: none;
-    transform: scaleX(1);
+  .ws-cursor {
+    display: none;
   }
 }

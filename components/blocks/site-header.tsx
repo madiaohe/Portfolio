@@ -29,42 +29,7 @@ export function SiteHeader() {
   const [brandMode, setBrandMode] = useState<BrandMode>('mark');
   const [brandPaused, setBrandPaused] = useState(false);
   const [introLocked, setIntroLocked] = useState(false);
-  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const timerRef = useRef<number | null>(null);
-
-  // Sync tone against the full-bleed Hero on `/` (overlay white -> solid black).
-  useEffect(() => {
-    if (!isHome || isHidden) {
-      const frame = window.requestAnimationFrame(() =>
-        setScrolledPastHero(true),
-      );
-      return () => window.cancelAnimationFrame(frame);
-    }
-
-    let rafId = 0;
-    const measure = () => {
-      rafId = 0;
-      const hero = document.getElementById('home-hero');
-      if (hero) {
-        setScrolledPastHero(hero.getBoundingClientRect().bottom <= 68);
-        return;
-      }
-      setScrolledPastHero(window.scrollY > window.innerHeight * 0.75);
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(measure);
-    };
-
-    rafId = window.requestAnimationFrame(measure);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [isHome, isHidden]);
 
   // Keep the brand anchor pinned to CoexistMark while the intro is active,
   // then start a fresh 6s cycle once CoexistIntro hands off.
@@ -119,15 +84,12 @@ export function SiteHeader() {
 
   if (isHidden) return null;
 
-  const tone = isHome && !scrolledPastHero ? 'overlay' : 'solid';
+  const tone = isHome ? 'overlay' : 'solid';
 
   const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isHome) return;
     event.preventDefault();
-    const reduce = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    window.dispatchEvent(new CustomEvent('home-stage-reset'));
   };
 
   const handleBrandEngage = () => {
