@@ -88,11 +88,15 @@ export function ProjectControls({
     );
     const viewport = document.documentElement;
     const { trigger, content } = layout;
-    const right = trigger.left + trigger.width + gap;
+    const toolbarRect = triggerRef.current
+      ?.closest('fieldset')
+      ?.getBoundingClientRect();
+    const rightAnchor = toolbarRect
+      ? toolbarRect.right
+      : trigger.left + trigger.width;
+    const right = rightAnchor + gap;
     const fitsRight = right + content.width <= viewport.clientWidth - gap;
-    const toolbarTop =
-      triggerRef.current?.closest('fieldset')?.getBoundingClientRect().top ??
-      trigger.top;
+    const toolbarTop = toolbarRect?.top ?? trigger.top;
     const availableBottom = fitsRight
       ? viewport.clientHeight - gap
       : toolbarTop - gap;

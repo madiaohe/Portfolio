@@ -1,0 +1,901 @@
+/* =====================================================================
+   Narrative Project Detail Page — NDC bit-by-bit visual cadence fused
+   with Standard Architecture's fixed 960px frame, 680px left-aligned
+   reading spine, Movie-style Prototype plate, and Next Project banner.
+   ===================================================================== */
+
+.narrative-page {
+  --narrative-frame: 960px;
+  --narrative-gutter: clamp(24px, 4vw, 48px);
+  min-height: 100svh;
+  background: var(--background, #ffffff);
+  color: var(--foreground, #000000);
+  font-family:
+    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.narrative-page :where(h1, h2, h3, p, dl, dd, dt, figure) {
+  margin: 0;
+}
+
+/* ── 1. Full-Bleed Opening Hero ──────────────────────────────────────── */
+.narrative-hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 540px;
+  max-height: 1080px;
+  overflow: hidden;
+  background: #0f0f0f;
+  color: #ffffff;
+}
+
+.narrative-hero__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.narrative-hero__scrim-top,
+.narrative-hero__scrim-bottom {
+  position: absolute;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.narrative-hero__scrim-top {
+  top: 0;
+  height: 170px;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 42%) 0%,
+    rgb(0 0 0 / 12%) 56%,
+    rgb(0 0 0 / 0%) 100%
+  );
+}
+
+.narrative-hero__scrim-bottom {
+  bottom: 0;
+  height: 50%;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 64%) 0%,
+    rgb(0 0 0 / 22%) 54%,
+    rgb(0 0 0 / 0%) 100%
+  );
+}
+
+.narrative-hero__overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg, 32px);
+  padding: 0 var(--narrative-gutter)
+    calc(clamp(32px, 4.5vw, 52px) + env(safe-area-inset-bottom));
+}
+
+.narrative-hero__copy {
+  max-width: min(760px, 100%);
+}
+
+.narrative-hero__name {
+  margin-bottom: 10px;
+  color: rgb(255 255 255 / 80%);
+  font-size: var(--text-meta, 14px);
+  font-weight: var(--font-weight-normal, 400);
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+}
+
+.narrative-hero__tagline {
+  color: #ffffff;
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.narrative-page[lang='zh-CN'] .narrative-hero__tagline {
+  letter-spacing: 0.01em;
+}
+
+.narrative-hero__scroll {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(255 255 255 / 82%);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color 180ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.narrative-hero__scroll:hover {
+  color: #ffffff;
+  transform: translate3d(0, 4px, 0);
+}
+
+.narrative-hero__scroll:focus-visible {
+  border-radius: var(--radius-xs, 2px);
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+/* ── Fixed 960px Editorial Column ────────────────────────────────────── */
+.narrative-main {
+  width: 100%;
+  max-width: calc(var(--narrative-frame) + var(--narrative-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--narrative-gutter);
+}
+
+.narrative-section {
+  padding-top: clamp(96px, 11vw, 152px);
+}
+
+.narrative-section__heading {
+  margin-bottom: clamp(28px, 3.6vw, 44px);
+  color: var(--foreground, #000000);
+  font-size: clamp(22px, 2vw, 26px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.narrative-page[lang='zh-CN'] .narrative-section__heading {
+  letter-spacing: 0.01em;
+}
+
+/* ── 2. Project Introduction (NDC large calm opening) ────────────────── */
+.narrative-intro {
+  padding-top: clamp(88px, 10vw, 136px);
+  scroll-margin-top: 76px;
+}
+
+.narrative-intro__lead {
+  color: #141414;
+  font-size: clamp(19px, 1.85vw, 23px);
+  font-weight: var(--font-weight-normal, 400);
+  line-height: 1.78;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+.narrative-page[lang='zh-CN'] .narrative-intro__lead {
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+}
+
+.narrative-intro__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: clamp(32px, 4vw, 48px);
+  color: var(--muted-foreground, #666666);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 3. Interactive Prototype Entry Plate (NDC Movie-style) ──────────── */
+.narrative-proto__trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 0;
+  overflow: hidden;
+  background: #121212;
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+}
+
+.narrative-proto__trigger:focus-visible {
+  outline: 2px solid var(--foreground, #000000);
+  outline-offset: 6px;
+}
+
+.narrative-proto__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.narrative-proto__trigger:hover .narrative-proto__image {
+  transform: scale(1.022);
+}
+
+.narrative-proto__veil {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 16%);
+  transition: background-color 280ms ease;
+}
+
+.narrative-proto__trigger:hover .narrative-proto__veil {
+  background: rgb(0 0 0 / 6%);
+}
+
+.narrative-proto__cta {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border: 1px solid rgb(255 255 255 / 26%);
+  background: rgb(16 16 16 / 84%);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translate3d(-50%, -50%, 0);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.narrative-proto__trigger:hover .narrative-proto__cta {
+  border-color: #000000;
+  background: #ffffff;
+  color: #000000;
+}
+
+.narrative-proto__hint {
+  margin-top: 14px;
+  color: var(--muted-foreground, #666666);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ── 4. Narrative Chapters & Exhibition Plates ───────────────────────── */
+.narrative-chapter__body > * + * {
+  margin-top: 24px;
+}
+
+.narrative-prose {
+  color: #2b2b2b;
+  font-size: 15.5px;
+  font-weight: var(--font-weight-normal, 400);
+  line-height: 1.78;
+  text-wrap: pretty;
+}
+
+.narrative-page[lang='zh-CN'] .narrative-prose {
+  line-height: 1.9;
+}
+
+.narrative-subheading {
+  padding-top: 24px;
+  color: var(--foreground, #000000);
+  font-size: 17px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.45;
+}
+
+.narrative-figure img,
+.narrative-gallery__plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 0;
+  background: #f2f2f2;
+}
+
+.narrative-figure figcaption {
+  margin-top: 10px;
+  color: var(--muted-foreground, #666666);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.narrative-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 32px);
+}
+
+/* ── 4a. Archival Gallery Plates, Scale Matrix & SVG Diagrams ────────── */
+.narrative-chapter__body > .narrative-exhibit {
+  margin-top: clamp(32px, 4vw, 44px);
+}
+
+.narrative-chapter__body > .narrative-exhibit + .narrative-exhibit {
+  margin-top: clamp(24px, 3vw, 32px);
+}
+
+.narrative-mat {
+  padding: clamp(20px, 4.2vw, 48px);
+  border-radius: 0;
+  background: #f4f4f3;
+}
+
+.narrative-mat--compact {
+  padding: clamp(16px, 2.8vw, 30px);
+}
+
+.narrative-mat--diagram {
+  padding: clamp(24px, 4vw, 44px) clamp(20px, 4.2vw, 48px);
+}
+
+.narrative-mat__screen {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgb(0 0 0 / 8%);
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.narrative-caption {
+  margin-top: 12px;
+  color: var(--muted-foreground, #666666);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 2-up Side-by-Side Exhibition Plates */
+.narrative-pair__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.narrative-pair__cell {
+  min-width: 0;
+}
+
+.narrative-pair__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.narrative-pair__code {
+  color: var(--foreground, #000000);
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.narrative-pair__label {
+  color: var(--muted-foreground, #666666);
+}
+
+/* Multi-Scale Interface Matrix Plate */
+.narrative-scale__secondary {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr;
+  align-items: end;
+  gap: clamp(20px, 3vw, 28px);
+  margin-top: clamp(24px, 3.4vw, 36px);
+}
+
+.narrative-scale__primary,
+.narrative-scale__item {
+  min-width: 0;
+}
+
+.narrative-scale__spec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.narrative-scale__code {
+  color: var(--foreground, #000000);
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.narrative-scale__label {
+  color: #595959;
+  font-size: 12px;
+}
+
+/* Swiss / Braun Monochrome Architectural Diagram */
+.narrative-diagram__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(0 0 0 / 10%);
+}
+
+.narrative-diagram__eyebrow {
+  color: var(--foreground, #000000);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: 0.08em;
+}
+
+.narrative-diagram__unit {
+  color: var(--muted-foreground, #666666);
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.narrative-diagram__canvas {
+  margin-top: 22px;
+}
+
+.narrative-diagram__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.narrative-diagram__tick {
+  fill: #6e6e6b;
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.narrative-diagram__inframe {
+  fill: #666664;
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.narrative-diagram__inframe-strong {
+  fill: #111111;
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.narrative-diagram__inframe-sub {
+  fill: #595959;
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 9.5px;
+}
+
+.narrative-diagram__halo {
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.narrative-diagram__note-code {
+  fill: #666664;
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.narrative-diagram__note-title {
+  fill: #111111;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.narrative-diagram__note-desc {
+  fill: #595959;
+  font-size: 11.5px;
+}
+
+.narrative-diagram__matrix-wrap {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(0 0 0 / 10%);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.narrative-diagram__matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.narrative-diagram__matrix th,
+.narrative-diagram__matrix td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid rgb(0 0 0 / 8%);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.narrative-diagram__matrix th {
+  color: var(--muted-foreground, #666666);
+  font-size: 11.5px;
+  font-weight: var(--font-weight-normal, 400);
+  letter-spacing: 0.03em;
+}
+
+.narrative-diagram__matrix td {
+  color: #2b2b2b;
+}
+
+.narrative-diagram__matrix tbody tr:last-child td {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.narrative-diagram__matrix tr.is-shift td:first-child {
+  color: #000000;
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.narrative-diagram__matrix td.is-mono {
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 4b. Markdown Body (e.g. Filtra detailed narrative) ──────────────── */
+.narrative-markdown > :first-child {
+  margin-top: 0;
+}
+
+.narrative-markdown h2 {
+  margin: clamp(72px, 9vw, 112px) 0 clamp(20px, 3vw, 32px);
+  color: var(--foreground, #000000);
+  font-size: clamp(22px, 2vw, 26px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.narrative-markdown h3 {
+  margin: 40px 0 14px;
+  color: var(--foreground, #000000);
+  font-size: 17px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.45;
+}
+
+.narrative-markdown p,
+.narrative-markdown ul,
+.narrative-markdown ol,
+.narrative-markdown blockquote {
+  color: #2b2b2b;
+  font-size: 15.5px;
+  line-height: 1.88;
+}
+
+.narrative-markdown p + p,
+.narrative-markdown p + ul,
+.narrative-markdown p + ol,
+.narrative-markdown ul + p,
+.narrative-markdown ol + p,
+.narrative-markdown blockquote + p,
+.narrative-markdown p + blockquote {
+  margin-top: 18px;
+}
+
+.narrative-markdown ul,
+.narrative-markdown ol {
+  padding-left: 20px;
+}
+
+.narrative-markdown ul {
+  list-style-type: disc;
+}
+
+.narrative-markdown ol {
+  list-style-type: decimal;
+}
+
+.narrative-markdown li + li {
+  margin-top: 8px;
+}
+
+.narrative-markdown blockquote {
+  padding-left: 18px;
+  border-left: 2px solid var(--border, #e5e5e5);
+  color: var(--muted-foreground, #666666);
+}
+
+.narrative-markdown strong {
+  color: var(--foreground, #000000);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.narrative-markdown hr {
+  margin: 56px 0;
+  border: 0;
+  border-top: 1px solid var(--border, #e5e5e5);
+}
+
+.narrative-markdown code {
+  padding: 2px 5px;
+  background: #f4f4f4;
+  border-radius: 2px;
+  font-family:
+    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.narrative-table-scroll {
+  width: 100%;
+  margin: 28px 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.narrative-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.narrative-table-scroll th,
+.narrative-table-scroll td {
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--border, #e5e5e5);
+  text-align: left;
+  vertical-align: top;
+}
+
+.narrative-table-scroll th {
+  color: var(--foreground, #000000);
+  font-weight: var(--font-weight-medium, 500);
+  white-space: nowrap;
+}
+
+.narrative-table-scroll td {
+  color: #333333;
+}
+
+/* ── 5. Bottom Credit Colophon ───────────────────────────────────────── */
+.narrative-credit {
+  margin-top: clamp(96px, 11vw, 148px);
+  padding-top: clamp(48px, 6vw, 68px);
+  border-top: 1px solid var(--border, #e5e5e5);
+}
+
+.narrative-credit__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 32px 36px;
+}
+
+.narrative-credit__item dt {
+  margin-bottom: 8px;
+  color: var(--muted-foreground, #666666);
+  font-size: 12px;
+  font-weight: var(--font-weight-normal, 400);
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+.narrative-credit__item dd {
+  color: #141414;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.narrative-credit__item dd + dd {
+  margin-top: 4px;
+}
+
+/* ── Breadcrumb above Next Project Banner ────────────────────────────── */
+.narrative-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(88px, 10vw, 136px);
+  padding-bottom: 32px;
+  color: var(--muted-foreground, #666666);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.narrative-breadcrumb__link {
+  color: var(--foreground, #000000);
+  text-decoration: none;
+  text-underline-offset: 5px;
+  transition: opacity 180ms ease;
+}
+
+.narrative-breadcrumb__link:hover {
+  opacity: 0.6;
+  text-decoration: underline;
+}
+
+.narrative-breadcrumb__sep {
+  opacity: 0.4;
+}
+
+/* ── 6. NDC-style Full-Width Next Project Visual Banner ──────────────── */
+.narrative-next {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(340px, 52svh, 520px);
+  overflow: hidden;
+  background: #101010;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.narrative-next:focus-visible {
+  outline: 2px solid var(--foreground, #000000);
+  outline-offset: -4px;
+}
+
+.narrative-next__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.narrative-next:hover .narrative-next__image {
+  transform: scale(1.03);
+}
+
+.narrative-next__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 72%) 0%,
+    rgb(0 0 0 / 30%) 52%,
+    rgb(0 0 0 / 16%) 100%
+  );
+  pointer-events: none;
+}
+
+.narrative-next__inner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: calc(var(--narrative-frame) + var(--narrative-gutter) * 2);
+  margin-inline: auto;
+  padding: 0 var(--narrative-gutter)
+    calc(clamp(32px, 5vw, 56px) + env(safe-area-inset-bottom));
+}
+
+.narrative-next__eyebrow {
+  margin-bottom: 10px;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.narrative-next__tagline {
+  max-width: 720px;
+  color: #ffffff;
+  font-size: clamp(22px, 2.7vw, 34px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.narrative-next__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: rgb(255 255 255 / 80%);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.narrative-next__arrow {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.narrative-next:hover .narrative-next__arrow {
+  transform: translate3d(4px, 0, 0);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .narrative-page {
+    --narrative-gutter: 20px;
+  }
+
+  .narrative-hero__overlay {
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  .narrative-proto__cta {
+    padding: 11px 20px;
+    font-size: 13px;
+  }
+
+  .narrative-credit__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+
+  .narrative-pair__grid,
+  .narrative-scale__secondary {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .narrative-hero__scroll,
+  .narrative-proto__image,
+  .narrative-proto__veil,
+  .narrative-proto__cta,
+  .narrative-next__image,
+  .narrative-next__arrow {
+    transition: none;
+  }
+
+  .narrative-proto__trigger:hover .narrative-proto__image,
+  .narrative-next:hover .narrative-next__image {
+    transform: none;
+  }
+}

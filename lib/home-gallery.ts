@@ -12,6 +12,7 @@ export type HeroSlide = {
   category: LocalizedText;
   name: LocalizedText;
   projectTitle: LocalizedText;
+  tagline: LocalizedText;
 };
 
 function resolveProjectTitle(slug: string, fallback: LocalizedText) {
@@ -50,6 +51,10 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
       zh: '滤盾 · 滤盒全生命周期系统',
       en: 'Filtra · Filter Lifecycle System',
     }),
+    tagline: {
+      zh: '守护每一次呼吸，回到光里。',
+      en: 'Guarding every breath, back into the light.',
+    },
   },
   {
     slug: 'renbo-oil-mist',
@@ -74,6 +79,10 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
       zh: '仁博智能油雾过滤',
       en: 'Renbo Oil Mist Filtration',
     }),
+    tagline: {
+      zh: '让车间的空气，重新清澈。',
+      en: 'Letting the workshop air breathe clear again.',
+    },
   },
   {
     slug: 'schneider-electric',
@@ -98,6 +107,10 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
       zh: '施耐德',
       en: 'Schneider Electric',
     }),
+    tagline: {
+      zh: '为复杂现场，建立同一套秩序。',
+      en: 'One shared order for complex field screens.',
+    },
   },
   {
     slug: 'camerich-interaction',
@@ -122,6 +135,10 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
       zh: '“合”之内外 · 锐驰白盒子展厅',
       en: 'Interaction · CAMERICH Pavilion',
     }),
+    tagline: {
+      zh: '打破内外边界，与自然共生。',
+      en: 'Dissolving boundaries into natural coexistence.',
+    },
   },
   {
     slug: 'camerich-bamboo-field',
@@ -146,5 +163,19 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
       zh: '结构的维度 · 竹林空间',
       en: 'The Structural Field · Bamboo Pavilion',
     }),
+    tagline: {
+      zh: '以三万九千根竹，造一座静谧圣所。',
+      en: 'Thirty-nine thousand bamboo poles woven into a quiet sanctuary.',
+    },
   },
 ];
+
+export function getHeroSlide(slug: string) {
+  return HERO_SLIDES.find((slide) => slide.slug === slug);
+}
+
+export function getNextHeroSlide(slug: string) {
+  const index = HERO_SLIDES.findIndex((slide) => slide.slug === slug);
+  if (index === -1) return HERO_SLIDES[0];
+  return HERO_SLIDES[(index + 1) % HERO_SLIDES.length];
+}

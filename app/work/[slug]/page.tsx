@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ProjectDetail } from './project-detail';
-import { ProjectShowcase } from './project-showcase';
-import { getProject, publishedProjects } from '../../../lib/projects';
+import { ProjectNarrative } from './project-narrative';
+import { getHeroSlide } from '@/lib/home-gallery';
+import { getProject, publishedProjects } from '@/lib/projects';
 import { buildSocialMetadata, SITE_DESCRIPTION } from '@/lib/site-metadata';
-import '../../minimal.css';
-import '../../detail.css';
-import '../../showcase.css';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -28,11 +25,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? overviewParagraph.text.en
       : '') ||
     SITE_DESCRIPTION;
-  const previewImage = project.cover
-    ? { url: project.cover.src, alt: project.cover.alt }
-    : project.gallery?.[0]
-      ? { url: project.gallery[0].src, alt: project.gallery[0].alt }
-      : undefined;
+  const heroSlide = getHeroSlide(project.slug);
+  const previewImage = heroSlide
+    ? { url: heroSlide.image, alt: heroSlide.alt.en }
+    : project.cover
+      ? { url: project.cover.src, alt: project.cover.alt }
+      : project.gallery?.[0]
+        ? { url: project.gallery[0].src, alt: project.gallery[0].alt }
+        : undefined;
 
   return {
     title,
@@ -50,10 +50,5 @@ export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
-  if (project.prototype) return null;
-  return project.layout === 'showcase' ? (
-    <ProjectShowcase project={project} />
-  ) : (
-    <ProjectDetail project={project} />
-  );
+  return <ProjectNarrative project={project} />;
 }

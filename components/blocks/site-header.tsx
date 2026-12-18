@@ -5,12 +5,10 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { CoexistMark } from '@/components/ui/coexist-mark';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
-import { PROTOTYPE_PROJECT_SLUGS } from '@/lib/prototype-slugs';
 import './site-header.css';
 
 const BRAND_SWAP_INTERVAL_MS = 6000;
 const NAV_ITEMS = [
-  { href: '/work', zh: '项目', en: 'Work' },
   { href: '/writing', zh: '文章', en: 'Writing' },
   { href: '/about', zh: '关于', en: 'About' },
 ] as const;
@@ -22,19 +20,53 @@ export function SiteHeader() {
   const { language, changeLanguage } = useSiteLanguage();
   const zh = language === 'zh';
   const isHome = pathname === '/';
-  const workMatch = pathname.match(/^\/work\/([^/]+)/);
-  const isPrototypeWork =
-    workMatch !== null &&
-    (PROTOTYPE_PROJECT_SLUGS as readonly string[]).includes(workMatch[1]);
+  const isPrototypeRoute =
+    pathname.startsWith('/work/') && pathname.endsWith('/prototype');
+  const isProjectNarrative = /^\/work\/[^/]+$/.test(pathname);
   const isHidden =
-    isPrototypeWork ||
+    isPrototypeRoute ||
     pathname.startsWith('/journal') ||
     pathname === '/contact';
 
   const [brandMode, setBrandMode] = useState<BrandMode>('mark');
   const [brandPaused, setBrandPaused] = useState(false);
   const [introLocked, setIntroLocked] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const timerRef = useRef<number | null>(null);
+
+  // Sync overlay -> solid header tone against `#project-hero` on `/work/[slug]`.
+  useEffect(() => {
+    if (!isProjectNarrative || isHidden) {
+      const frame = window.requestAnimationFrame(() =>
+        setScrolledPastHero(false),
+      );
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    let rafId = 0;
+    const measure = () => {
+      rafId = 0;
+      const hero = document.getElementById('project-hero');
+      if (hero) {
+        setScrolledPastHero(hero.getBoundingClientRect().bottom <= 68);
+        return;
+      }
+      setScrolledPastHero(window.scrollY > window.innerHeight * 0.75);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(measure);
+    };
+
+    rafId = window.requestAnimationFrame(measure);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isProjectNarrative, isHidden, pathname]);
 
   // Keep the brand anchor pinned to CoexistMark while the intro is active,
   // then start a fresh 6s cycle once CoexistIntro hands off.
@@ -89,7 +121,8 @@ export function SiteHeader() {
 
   if (isHidden) return null;
 
-  const tone = isHome ? 'overlay' : 'solid';
+  const tone =
+    isHome || (isProjectNarrative && !scrolledPastHero) ? 'overlay' : 'solid';
 
   const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (!isHome) return;
@@ -109,8 +142,6 @@ export function SiteHeader() {
   };
 
   const isRouteActive = (href: string) => {
-    if (href === '/work')
-      return pathname === '/work' || pathname.startsWith('/work/');
     if (href === '/writing')
       return pathname === '/writing' || pathname.startsWith('/writing/');
     return pathname === href;

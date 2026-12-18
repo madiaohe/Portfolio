@@ -287,6 +287,8 @@ export function ShowcasePage({
                               fullscreenPreview
                             />
                           ) : null;
+                        default:
+                          return null;
                       }
                     })}
                   </div>

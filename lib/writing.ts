@@ -16,10 +16,47 @@ export type WritingMarkdown =
  */
 export type DetailLayout = 'article' | 'showcase';
 
+export type ShowcasePlateItem = {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  label?: LocalizedText;
+  /** Monospace hardware / technical spec tag (e.g. "1920 × 1080 · large"). */
+  meta?: string;
+};
+
+export type ShowcaseDiagramId = 'schneider-density-matrix';
+
 export type ShowcaseBlock =
   | { type: 'paragraph'; text: LocalizedText }
   | { type: 'heading'; id: string; text: LocalizedText }
-  | { type: 'image'; src: string; alt: string; caption?: LocalizedText }
+  | {
+      type: 'image';
+      src: string;
+      alt: string;
+      width?: number;
+      height?: number;
+      /** 'mat' mounts inside a #F4F4F3 gallery backing; default 'bleed' spans 960px. */
+      frame?: 'mat' | 'bleed';
+      caption?: LocalizedText;
+    }
+  | {
+      type: 'plate-pair';
+      items: [ShowcasePlateItem, ShowcasePlateItem];
+      caption?: LocalizedText;
+    }
+  | {
+      type: 'scale-matrix';
+      primary: ShowcasePlateItem;
+      secondary: [ShowcasePlateItem, ShowcasePlateItem];
+      caption?: LocalizedText;
+    }
+  | {
+      type: 'diagram';
+      id: ShowcaseDiagramId;
+      caption?: LocalizedText;
+    }
   | { type: 'gallery' };
 
 export type ShowcaseCover = {
