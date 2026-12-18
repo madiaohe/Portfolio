@@ -9,9 +9,7 @@ export function ProjectShowcase({ project }: { project: PublishedProject }) {
     <ShowcasePage
       item={project}
       clientBackNavigation={Boolean(project.prototype)}
-      backHref={
-        project.prototype ? `/work/${project.slug}` : '/#projects-heading'
-      }
+      backHref={project.prototype ? `/work/${project.slug}` : '/work'}
       backLabel={
         project.prototype
           ? { zh: '体验原型', en: 'Try prototype' }

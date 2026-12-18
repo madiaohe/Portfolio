@@ -77,8 +77,13 @@
 .ws-slide__scrim {
   position: absolute;
   inset: 0;
-  background: #000000;
-  opacity: 0.44;
+  background: radial-gradient(
+    ellipse 48% 30% at 50% 50%,
+    rgb(0 0 0 / 100%) 0%,
+    rgb(0 0 0 / 74%) 55%,
+    rgb(0 0 0 / 62%) 100%
+  );
+  opacity: 0.56;
   pointer-events: none;
   will-change: opacity;
 }
@@ -194,6 +199,7 @@
   width: var(--ws-tick-w);
   height: 1.5px;
   background: #ffffff;
+  box-shadow: 0 1px 8px rgb(0 0 0 / 28%);
   transform-origin: center center;
   will-change: transform, opacity;
 }
@@ -226,6 +232,7 @@
   font-weight: var(--font-weight-medium, 500);
   line-height: 1.25;
   letter-spacing: -0.01em;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 34%);
   white-space: nowrap;
   will-change: transform, opacity;
   pointer-events: auto;

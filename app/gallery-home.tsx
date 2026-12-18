@@ -7,6 +7,7 @@ import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import { HERO_SLIDES } from '@/lib/home-gallery';
 
 const SLIDE_COUNT = HERO_SLIDES.length;
+const SLIDE_TOTAL_LABEL = String(SLIDE_COUNT).padStart(2, '0');
 const TICK_COUNT = 9;
 const TICK_CENTER = 4;
 const TICK_PITCH_PX = 10;
@@ -269,8 +270,8 @@ export function GalleryHome() {
 
         if (scrimEl) {
           const scrimOpacity = lerp(
-            lerp(0.12, 0.34, activeWeight),
-            0.44,
+            lerp(0.18, 0.48, activeWeight),
+            0.56,
             expand,
           );
           scrimEl.style.opacity = scrimOpacity.toFixed(3);
@@ -287,21 +288,24 @@ export function GalleryHome() {
         const opacity =
           a <= 1 ? lerp(1, 0.52, a) : lerp(0.52, 0, smoothstep(1, 1.36, a));
         const isCurrent = a < 0.45;
+        const clickable = !isCurrent && opacity > 0.15;
         const transform = `translate3d(0, calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(4)})`;
 
         const catEl = catRefs.current[i];
         if (catEl) {
           catEl.style.transform = transform;
           catEl.style.opacity = opacity.toFixed(3);
+          catEl.style.pointerEvents = clickable ? 'auto' : 'none';
           catEl.dataset.current = isCurrent ? 'true' : 'false';
-          catEl.tabIndex = !isCurrent && opacity > 0.2 ? 0 : -1;
+          catEl.tabIndex = clickable ? 0 : -1;
         }
         const nameEl = nameRefs.current[i];
         if (nameEl) {
           nameEl.style.transform = transform;
           nameEl.style.opacity = opacity.toFixed(3);
+          nameEl.style.pointerEvents = clickable ? 'auto' : 'none';
           nameEl.dataset.current = isCurrent ? 'true' : 'false';
-          nameEl.tabIndex = !isCurrent && opacity > 0.2 ? 0 : -1;
+          nameEl.tabIndex = clickable ? 0 : -1;
         }
       }
 
@@ -612,8 +616,8 @@ export function GalleryHome() {
         className="ws-stage__hit"
         aria-label={
           zh
-            ? `查看项目：${activeSlide.projectTitle.zh}（${activeSlide.indexLabel} / 0${SLIDE_COUNT}）`
-            : `View project: ${activeSlide.projectTitle.en} (${activeSlide.indexLabel} / 0${SLIDE_COUNT})`
+            ? `查看项目：${activeSlide.projectTitle.zh}（${activeSlide.indexLabel} / ${SLIDE_TOTAL_LABEL}）`
+            : `View project: ${activeSlide.projectTitle.en} (${activeSlide.indexLabel} / ${SLIDE_TOTAL_LABEL})`
         }
         onClick={handleCanvasClick}
       />
@@ -728,7 +732,7 @@ export function GalleryHome() {
 
       <h1 className="ws-sr-only">{activeSlide.projectTitle[language]}</h1>
       <div className="ws-sr-only" aria-live="polite" aria-atomic="true">
-        {`${activeSlide.indexLabel} / 0${SLIDE_COUNT} — ${activeSlide.projectTitle[language]}`}
+        {`${activeSlide.indexLabel} / ${SLIDE_TOTAL_LABEL} — ${activeSlide.projectTitle[language]}`}
       </div>
 
       {finePointer ? (

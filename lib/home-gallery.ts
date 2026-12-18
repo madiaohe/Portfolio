@@ -99,4 +99,52 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
       en: 'Schneider Electric',
     }),
   },
+  {
+    slug: 'camerich-interaction',
+    indexLabel: '04',
+    year: resolveProjectYear('camerich-interaction', '2023'),
+    href: '/work/camerich-interaction',
+    image: '/media/home/hero-interaction.jpg',
+    objectPosition: '50% 54%',
+    alt: {
+      zh: '素白墙面切出修长水平窗洞借景蓝调院落，窗下摆放极简白色沙发、深绿大理石茶几与一枝绿叶',
+      en: 'A matte white architectural wall with a long horizontal window framing a cool-lit courtyard above a minimalist white sofa and stone side table',
+    },
+    category: {
+      zh: '展陈空间',
+      en: 'Exhibition Space',
+    },
+    name: {
+      zh: '“合”之内外',
+      en: 'Interaction',
+    },
+    projectTitle: resolveProjectTitle('camerich-interaction', {
+      zh: '“合”之内外 · 锐驰白盒子展厅',
+      en: 'Interaction · CAMERICH Pavilion',
+    }),
+  },
+  {
+    slug: 'camerich-bamboo-field',
+    indexLabel: '05',
+    year: resolveProjectYear('camerich-bamboo-field', '2022'),
+    href: '/work/camerich-bamboo-field',
+    image: '/media/home/hero-bamboo.jpg',
+    objectPosition: '50% 52%',
+    alt: {
+      zh: '碎石地面之上由数万根竹竿构筑的暖光立体竹林矩阵，中央深黑色廊桥通向空间内部',
+      en: 'An illuminated architectural bamboo grid pavilion resting on crushed gravel with a central dark bridge leading inside',
+    },
+    category: {
+      zh: '可持续建构',
+      en: 'Sustainable Tectonics',
+    },
+    name: {
+      zh: '结构的维度',
+      en: 'The Structural Field',
+    },
+    projectTitle: resolveProjectTitle('camerich-bamboo-field', {
+      zh: '结构的维度 · 竹林空间',
+      en: 'The Structural Field · Bamboo Pavilion',
+    }),
+  },
 ];

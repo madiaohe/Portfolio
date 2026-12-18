@@ -140,18 +140,24 @@ function createShowcaseFacts(
   overrides: ShowcaseFactsOverride = {},
 ): ShowcaseFact[] {
   const rows: (ShowcaseFact | null)[] = [
-    {
-      label: { zh: '时间', en: 'Date' },
-      value: overrides.date ?? { zh: publishedAt, en: publishedAt },
-    },
-    {
-      label: { zh: '角色', en: 'Role' },
-      value: overrides.role ?? SHOWCASE_FACT_DEFAULTS.role,
-    },
-    {
-      label: { zh: '类型', en: 'Type' },
-      value: overrides.type ?? SHOWCASE_FACT_DEFAULTS.type,
-    },
+    overrides.date === null
+      ? null
+      : {
+          label: { zh: '时间', en: 'Date' },
+          value: overrides.date ?? { zh: publishedAt, en: publishedAt },
+        },
+    overrides.role === null
+      ? null
+      : {
+          label: { zh: '角色', en: 'Role' },
+          value: overrides.role ?? SHOWCASE_FACT_DEFAULTS.role,
+        },
+    overrides.type === null
+      ? null
+      : {
+          label: { zh: '类型', en: 'Type' },
+          value: overrides.type ?? SHOWCASE_FACT_DEFAULTS.type,
+        },
     ...(overrides.extra ?? []),
   ];
 
@@ -823,6 +829,221 @@ export const projects: Project[] = [
             text: {
               zh: '本作品为纯前端交互原型，所有网络接口、串口自检、Wi-Fi 扫描、VPN 状态与诊断轮询均为本地模拟数据，未连接真实工业设备或云端服务。点击控制台中的「重新开始」或刷新页面可恢复初始演示状态。',
               en: 'This prototype runs entirely in the browser with simulated states for network interfaces, serial self-tests, Wi-Fi scanning, VPN status and diagnostic polling, and is not connected to field hardware or cloud services. Use Restart demo or reload the page to restore the initial state.',
+            },
+          },
+        ],
+      },
+    ],
+  }),
+  createShowcaseProject({
+    slug: 'camerich-interaction',
+    publishedAt: '2023-03-19',
+    layout: 'showcase',
+    title: {
+      zh: '“合”之内外 · 锐驰白盒子展厅',
+      en: 'Interaction · CAMERICH Pavilion',
+    },
+    description: {
+      zh: '第 51 届中国（广州）国际家具博览会 CAMERICH 锐驰 436 ㎡「白盒子」现代合院展厅，以长窗、青砖与树影打破空间内外边界，在家具与建筑之间建立自然共生的居住情境。',
+      en: 'A 436 m² “White Box” modern courtyard pavilion for CAMERICH at the 51st CIFF Guangzhou, blurring interior and exterior boundaries through horizontal framing windows, blue-gray brick, and dappled tree shadows.',
+    },
+    cover: {
+      src: '/media/camerich-interaction/01-lounge-window.jpg',
+      alt: 'Minimalist white lounge and horizontal framing window opening to a courtyard inside the CAMERICH pavilion',
+    },
+    galleryAspect: '3 / 2',
+    gallery: [
+      {
+        src: '/media/camerich-interaction/01-lounge-window.jpg',
+        alt: 'Minimalist sofa and horizontal framing window in the CAMERICH White Box pavilion',
+      },
+      {
+        src: '/media/camerich-interaction/03-tea-axis.jpg',
+        alt: 'Blue-gray brick courtyard with RUBIX modular sofa and projected tree shadows on white walls',
+      },
+      {
+        src: '/media/camerich-interaction/06-window-dialogue.jpg',
+        alt: 'Contemporary tea space with marble table, arc floor lamp, and poufs on blue-gray brick paving',
+      },
+      {
+        src: '/media/camerich-interaction/05-brick-tea.jpg',
+        alt: 'Transition between quiet bedroom plane and open brick courtyard framed by white architectural walls',
+      },
+      {
+        src: '/media/camerich-interaction/04-dining.jpg',
+        alt: 'Minimalist dining room with stone table, glass pendant light, and indoor foliage',
+      },
+    ],
+    facts: {
+      date: { zh: '2023 年 3 月', en: 'March 2023' },
+      role: null,
+      type: [
+        { zh: '建筑与家具', en: 'Architecture & Furniture' },
+        { zh: '展陈空间', en: 'Exhibition Space' },
+      ],
+      extra: [
+        {
+          label: { zh: '地点', en: 'Location' },
+          value: { zh: '广州 · 第 51 届 CIFF', en: 'Guangzhou · 51st CIFF' },
+        },
+        {
+          label: { zh: '规模', en: 'Scale' },
+          value: {
+            zh: '436 ㎡ · 4 大功能 10 个分区',
+            en: '436 m² · 4 functions, 10 zones',
+          },
+        },
+        {
+          label: { zh: '品牌', en: 'Brand' },
+          value: { zh: 'CAMERICH 锐驰', en: 'CAMERICH' },
+        },
+      ],
+    },
+    blocks: [],
+    chapters: [
+      {
+        id: 'overview',
+        heading: { zh: '项目概览', en: 'Overview' },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '「“合”之内外」以中国传统园林与合院文化为线索，在 436 ㎡ 的白色建筑体量内组织出 4 大功能与 10 个生活分区。大面积素白墙面切出修长水平长窗，在保障私密尺度的同时联通内外视线与光线；地面由室内木面过渡至室外青砖，配合曲径动线、无障碍入口坡道与投射在白墙上的树影，弱化展厅与庭院的边界。',
+              en: 'Drawing from traditional Chinese gardens and courtyard (he-yuan) architecture, Interaction organizes four functions and ten living zones inside a 436 m² matte-white volume. Long horizontal windows cut through solid planes to link sightlines and daylight without sacrificing calm enclosure, while pale interior timber transitions onto blue-gray brick paving, meandering paths, an accessible entrance ramp, and dappled botanical shadows.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'gallery',
+        heading: { zh: '现场摄影', en: 'Photography' },
+        hideHeading: true,
+        blocks: [{ type: 'gallery' }],
+      },
+      {
+        id: 'furniture-and-space',
+        heading: { zh: '家具与空间关系', en: 'Furniture & Space' },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '展厅中将 RUBIX 魔方沙发、大理石茶桌、弧形落地灯与当代茶空间单品嵌入建筑序列：家具并非孤立陈列在展台之上，而是与墙洞借景、青砖肌理和光影变化构成互为依存的整体，传递人与空间、自然和谐共生的现代居住图景。',
+              en: 'Rather than placing pieces on isolated plinths, the RUBIX modular sofa, stone tea table, curved floor lamp, and contemporary tea-room furniture are woven directly into the architectural sequence—interacting with framed window views, brick texture, and shifting light.',
+            },
+          },
+        ],
+      },
+    ],
+  }),
+  createShowcaseProject({
+    slug: 'camerich-bamboo-field',
+    publishedAt: '2022-09-05',
+    layout: 'showcase',
+    title: {
+      zh: '结构的维度 · 竹林空间',
+      en: 'The Structural Field · Bamboo Pavilion',
+    },
+    description: {
+      zh: '第 50 届中国（上海）国际家具博览会 CAMERICH 锐驰携手如恩设计共建的 907.5 ㎡ 可持续竹构展亭，以 56 × 28 轴网与约 39,000 根竹竿构筑十处自然沉静的人文空间。',
+      en: 'A 907.5 m² sustainable bamboo pavilion co-created by CAMERICH and Neri&Hu at the 50th CIFF Shanghai, weaving ten serene living spaces within a 56 × 28 structural grid of ~39,000 bamboo poles.',
+    },
+    cover: {
+      src: '/media/camerich-bamboo-field/00-poster.jpg',
+      alt: 'Full architectural facade of The Structural Field bamboo pavilion with central dark bridge entrance over crushed gravel',
+    },
+    galleryAspect: '3 / 2',
+    gallery: [
+      {
+        src: '/media/camerich-bamboo-field/00-poster.jpg',
+        alt: 'Illuminated bamboo pavilion exterior facade and central dark bridge portal',
+      },
+      {
+        src: '/media/camerich-bamboo-field/02-passage.jpg',
+        alt: 'Dark corridor descending through the illuminated bamboo roof matrix',
+      },
+      {
+        src: '/media/camerich-bamboo-field/05-tearoom.jpg',
+        alt: 'Minimalist light tea room with stone table and dark wood chairs beneath the bamboo grid canopy',
+      },
+    ],
+    facts: {
+      date: { zh: '2022 年 9 月', en: 'September 2022' },
+      role: null,
+      type: [
+        { zh: '建筑与家具', en: 'Architecture & Furniture' },
+        { zh: '可持续建构', en: 'Sustainable Tectonics' },
+      ],
+      extra: [
+        {
+          label: { zh: '地点', en: 'Location' },
+          value: { zh: '上海 · 第 50 届 CIFF', en: 'Shanghai · 50th CIFF' },
+        },
+        {
+          label: { zh: '规模', en: 'Specs' },
+          value: [
+            {
+              zh: '907.5 ㎡（43.5 × 21 × 6 m）',
+              en: '907.5 m² (43.5 × 21 × 6 m)',
+            },
+            {
+              zh: '56 × 28 轴网 · 约 39,000 根竹竿',
+              en: '56 × 28 grid · ~39,000 bamboo poles',
+            },
+          ],
+        },
+        {
+          label: { zh: '合作方', en: 'Credits' },
+          value: [
+            { zh: 'CAMERICH 锐驰', en: 'CAMERICH' },
+            {
+              zh: '如恩设计 Neri&Hu（空间设计）',
+              en: 'Neri&Hu (Space Design)',
+            },
+            {
+              zh: '清华大学建筑设计研究院 · 经杰（结构）',
+              en: 'THAD · Jing Jie (Structure)',
+            },
+            {
+              zh: '清华大学建筑学院 · 张昕团队（灯光）',
+              en: 'Tsinghua Architecture · Prof. Zhang Xin Team (Lighting)',
+            },
+          ],
+        },
+      ],
+    },
+    blocks: [],
+    chapters: [
+      {
+        id: 'overview',
+        heading: { zh: '项目概览', en: 'Overview' },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '「结构的维度」以可持续再生的竹材为媒介，围绕「自然与人工」「混沌与圣所」「物件与观者」「传统与创新」四组二元关系展开空间实验。理性克制的竹构矩阵在喧闹的展会大厅中围合出一座静谧圣所，以轻盈、模块化且可循环的建构方式回应低碳人居议题。',
+              en: 'The Structural Field uses renewable bamboo to explore four dualities—Nature vs. Artificial, Chaos vs. Sanctuary, Object vs. Viewer, and Tradition vs. Innovation. Inside a bustling trade fair hall, the rational bamboo matrix carves out a quiet sanctuary built through lightweight, modular, and recyclable tectonics.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'gallery',
+        heading: { zh: '现场摄影', en: 'Photography' },
+        hideHeading: true,
+        blocks: [{ type: 'gallery' }],
+      },
+      {
+        id: 'structure-and-living',
+        heading: {
+          zh: '建构秩序与栖居场景',
+          en: 'Tectonic Order & Living Zones',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '整座竹构体量长 43.5 米、宽 21 米、高 6 米，由 56 × 28 轴网组织约 39,000 根竹竿、2,000 ㎡ 竹板、40 吨碎石及 27,500 余组金属连接件装配而成。黑色围合墙面与碎石步道在竹林中嵌入十处沉静的人文起居场景，涵盖配备 RUBIX 魔方沙发的百变中庭与竹影天顶下的轻茶室。',
+              en: 'Measuring 43.5 m × 21 m × 6 m, the pavilion assembles roughly 39,000 bamboo poles, 2,000 m² of bamboo boards, 40 tons of crushed gravel, and over 27,500 metal connectors on a 56 × 28 grid. Matte black enclosure walls and gravel paths carve out ten tranquil domestic scenes—from a modular RUBIX sofa atrium to a light tea room beneath the woven bamboo canopy.',
             },
           },
         ],

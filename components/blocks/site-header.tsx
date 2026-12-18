@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { CoexistMark } from '@/components/ui/coexist-mark';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
+import { PROTOTYPE_PROJECT_SLUGS } from '@/lib/prototype-slugs';
 import './site-header.css';
 
 const BRAND_SWAP_INTERVAL_MS = 6000;
@@ -21,8 +22,12 @@ export function SiteHeader() {
   const { language, changeLanguage } = useSiteLanguage();
   const zh = language === 'zh';
   const isHome = pathname === '/';
+  const workMatch = pathname.match(/^\/work\/([^/]+)/);
+  const isPrototypeWork =
+    workMatch !== null &&
+    (PROTOTYPE_PROJECT_SLUGS as readonly string[]).includes(workMatch[1]);
   const isHidden =
-    pathname.startsWith('/work/') ||
+    isPrototypeWork ||
     pathname.startsWith('/journal') ||
     pathname === '/contact';
 
@@ -104,7 +109,8 @@ export function SiteHeader() {
   };
 
   const isRouteActive = (href: string) => {
-    if (href === '/work') return pathname === '/work';
+    if (href === '/work')
+      return pathname === '/work' || pathname.startsWith('/work/');
     if (href === '/writing')
       return pathname === '/writing' || pathname.startsWith('/writing/');
     return pathname === href;
