@@ -36,6 +36,11 @@
   backdrop-filter: blur(12px);
 }
 
+body:has(.editorial-page) .site-header[data-tone='solid'] {
+  border-bottom-color: rgb(0 0 0 / 6%);
+  background: color-mix(in srgb, #ededed 88%, transparent);
+}
+
 .site-header__inner {
   display: flex;
   align-items: center;

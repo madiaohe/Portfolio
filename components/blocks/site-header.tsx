@@ -51,7 +51,9 @@ export function SiteHeader() {
         setScrolledPastHero(hero.getBoundingClientRect().bottom <= 68);
         return;
       }
-      setScrolledPastHero(window.scrollY > window.innerHeight * 0.75);
+      // Without a full-bleed dark hero (e.g. light editorial sheet pages),
+      // keep the dark-ink solid header tone immediately from y = 0.
+      setScrolledPastHero(true);
     };
 
     const onScroll = () => {

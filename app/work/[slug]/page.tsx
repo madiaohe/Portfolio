@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ProjectEditorial } from './project-editorial';
 import { ProjectNarrative } from './project-narrative';
 import { getHeroSlide } from '@/lib/home-gallery';
 import { getProject, publishedProjects } from '@/lib/projects';
@@ -50,5 +51,8 @@ export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
+  if (project.layout === 'editorial') {
+    return <ProjectEditorial project={project} />;
+  }
   return <ProjectNarrative project={project} />;
 }

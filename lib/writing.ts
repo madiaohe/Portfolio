@@ -14,7 +14,25 @@ export type WritingMarkdown =
  * references and 4:3 blocks. 'showcase' uses ShowcasePage: cover,
  * optional facts and image-led chapters.
  */
-export type DetailLayout = 'article' | 'showcase';
+export type DetailLayout = 'article' | 'showcase' | 'editorial';
+
+export type EditorialSpecimenId =
+  | 'schneider-scale-floor'
+  | 'schneider-principles'
+  | 'schneider-radial-scale'
+  | 'schneider-light-polarity'
+  | 'schneider-guardrails';
+
+export type ProjectEditorialMeta = {
+  /** Monospace kicker next to the opening Braun signal dot. */
+  kicker?: LocalizedText;
+  /** Left column opening statement (problem / tension). */
+  openingLeft?: LocalizedText;
+  /** Right column opening statement (approach / scope). */
+  openingRight?: LocalizedText;
+  /** Compact spec strip directly beneath the opening two-column spread. */
+  specs?: { label: LocalizedText; value: LocalizedText }[];
+};
 
 export type ShowcasePlateItem = {
   src: string;
@@ -30,6 +48,7 @@ export type ShowcaseDiagramId = 'schneider-density-matrix';
 
 export type ShowcaseBlock =
   | { type: 'paragraph'; text: LocalizedText }
+  | { type: 'statement'; text: LocalizedText }
   | { type: 'heading'; id: string; text: LocalizedText }
   | {
       type: 'image';
@@ -56,6 +75,22 @@ export type ShowcaseBlock =
       type: 'diagram';
       id: ShowcaseDiagramId;
       caption?: LocalizedText;
+    }
+  | {
+      type: 'specimen';
+      id: EditorialSpecimenId;
+      caption?: LocalizedText;
+    }
+  | {
+      type: 'prototype-launch';
+      checks?: LocalizedText[];
+      caption?: LocalizedText;
+    }
+  | {
+      /** Two-column scientific boundary declaration: simulated vs field-pending. */
+      type: 'verification';
+      verified: { title: LocalizedText; items: LocalizedText[] };
+      open: { title: LocalizedText; items: LocalizedText[] };
     }
   | { type: 'gallery' };
 
@@ -87,6 +122,10 @@ export type ShowcaseFact = {
 
 export type ShowcaseChapter = {
   id: string;
+  /** Quiet monospace section marker (e.g. "01 · 物理边界"). */
+  eyebrow?: LocalizedText;
+  /** Compact title used in the opening TOC and left vernier ruler. */
+  shortTitle?: LocalizedText;
   heading: LocalizedText;
   /** Keep the chapter in the side directory but omit its heading from prose. */
   hideHeading?: boolean;

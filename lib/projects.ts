@@ -1,6 +1,7 @@
 import type {
   DetailLayout,
   LocalizedText,
+  ProjectEditorialMeta,
   ShowcaseChapter,
   ShowcaseCover,
   ShowcaseFact,
@@ -73,6 +74,8 @@ export type PublishedProject = {
   galleryAspect?: ShowcaseGalleryAspect;
   facts?: ShowcaseFact[];
   chapters?: ShowcaseChapter[];
+  /** Optional editorial sheet opening spread metadata (used when layout === 'editorial'). */
+  editorial?: ProjectEditorialMeta;
   /** Optional Markdown body reusing ShowcasePage's Markdown rendering and h2 TOC. */
   markdown?: WritingMarkdown;
   references?: { en: string[]; zh: string[] };
@@ -94,6 +97,7 @@ export type DraftProject = {
   galleryAspect?: ShowcaseGalleryAspect;
   facts?: ShowcaseFact[];
   chapters?: ShowcaseChapter[];
+  editorial?: ProjectEditorialMeta;
   markdown?: WritingMarkdown;
   references?: { en: string[]; zh: string[] };
 };
@@ -202,7 +206,7 @@ function createShowcaseProject(
 
 export type InteractiveProjectInput = Omit<
   ShowcaseProjectInput,
-  'layout' | 'blocks' | 'prototype' | 'chapters' | 'status'
+  'blocks' | 'prototype' | 'chapters' | 'status'
 > & {
   prototype: ProjectPrototype;
   chapters: ShowcaseChapter[];
@@ -248,7 +252,7 @@ export function createInteractiveProject(
     );
   return createShowcaseProject({
     ...project,
-    layout: 'showcase',
+    layout: project.layout ?? 'showcase',
     blocks: [],
     facts: {
       type: [{ zh: '交互原型', en: 'Interactive prototype' }],
@@ -731,14 +735,49 @@ export const projects: Project[] = [
   createInteractiveProject({
     slug: 'schneider-electric',
     publishedAt: '2025-03-03',
+    layout: 'editorial',
     logo: {
       src: '/media/schneider-electric-logo.png',
       alt: 'Schneider Electric logo',
     },
-    title: { zh: '施耐德', en: 'Schneider Electric' },
+    title: {
+      zh: '施耐德电气 · 多分辨率 HMI',
+      en: 'Schneider Electric · Multi-Resolution HMI',
+    },
     description: {
-      zh: '一套面向工业现场 HMI 的多分辨率设计系统与交互原型，覆盖 1920 × 1080 至 480 × 272 六档物理屏尺寸，涵盖离线配置、系统设置与诊断监控。',
-      en: 'A multi-resolution industrial HMI design system and interactive prototype spanning six panel sizes from 1920 × 1080 down to 480 × 272, covering offline configuration, system settings and diagnostics.',
+      zh: '同一套设备配置系统跨越 6 种工业屏（1920 × 1080 至 480 × 272，像素面积差近 16 倍）：以 5 档语义密度、日夜色彩角色反转与两道现场硬拦截，守住戴手套操作的物理下限。',
+      en: 'One industrial configuration system spanning six panel sizes (1920 × 1080 down to 480 × 272, nearly 16× in area)—built around five semantic density tiers, day/night color polarity inversion, and two hard field guardrails.',
+    },
+    editorial: {
+      kicker: {
+        zh: 'SCHNEIDER ELECTRIC · 工业 HMI 系统 · 2025',
+        en: 'SCHNEIDER ELECTRIC · HMI SYSTEM · 2025',
+      },
+      openingLeft: {
+        zh: '同一套设备配置系统，要装进 6 种工业屏：最大是中控台上的 21 寸（1920 × 1080），最小是机柜门上的 4.3 寸（480 × 272），像素面积少了 94%。可屏幕再小，操作它的还是同一双戴着手套的手。',
+        en: 'One equipment configuration system has to fit six industrial panels—from a 21-inch console (1920 × 1080) down to a 4.3-inch cabinet panel (480 × 272), losing 94% of its pixel area. Yet the same gloved hands still operate it.',
+      },
+      openingRight: {
+        zh: '这是一份聚焦真实物理约束的系统拆解：如何把 6 块屏收敛为 5 档密度与三次结构减法、在强光与暗室之间反转色彩权重，并用两道硬拦截挡住现场最昂贵的误操作。',
+        en: 'A constraint-first breakdown: converging six screens into five density tiers and three structural cuts, inverting green polarity between bright floors and dark rooms, and blocking costly field slips at the boundary.',
+      },
+      specs: [
+        {
+          label: { zh: '角色', en: 'ROLE' },
+          value: { zh: '产品与交互设计', en: 'Product & Interaction' },
+        },
+        {
+          label: { zh: '跨度', en: 'SPAN' },
+          value: {
+            zh: '6 屏 · 5 档密度 · 15.9× 面积',
+            en: '6 panels · 5 tiers · 15.9× area',
+          },
+        },
+        {
+          label: { zh: '交付', en: 'DELIVERABLE' },
+          value: { zh: '浏览器 6 屏仿真原型', en: 'Live 6-panel prototype' },
+        },
+      ],
     },
     prototype: {
       src: '/prototypes/schneider-electric/index.html',
@@ -746,8 +785,8 @@ export const projects: Project[] = [
       height: 1080,
       previewImage: '/media/prototypes/schneider-electric.png',
       hint: {
-        zh: '进入全屏后可通过底部「控制器」实时切换 6 档物理屏分辨率；点击界面左下角按钮可切换浅色与深色主题。',
-        en: 'Once launched, use Controls at the bottom to switch across all six physical panel resolutions, or toggle light and dark modes from the bottom-left sidebar.',
+        zh: '原型可以直接运行。进入全屏后，用底部「控制器」在 6 种分辨率之间切换，下文提到的每一个取舍都能在里面亲手看到。',
+        en: 'The prototype runs live. Go fullscreen and use Controls at the bottom to switch between all six resolutions—every trade-off described below can be seen first-hand.',
       },
       controls: {
         resolutions: [
@@ -774,181 +813,234 @@ export const projects: Project[] = [
       ],
       extra: [
         {
-          label: { zh: '覆盖规格', en: 'Panel Specs' },
+          label: { zh: '覆盖范围', en: 'Coverage' },
           value: [
             {
-              zh: '6 档分辨率 · 5 级密度',
-              en: '6 resolutions · 5 density tiers',
+              zh: '6 种屏幕 · 面积相差约 16 倍',
+              en: '6 screens · ~16× area span',
             },
-            { zh: '浅色 / 深色双主题', en: 'Light & dark themes' },
+            {
+              zh: '5 档密度 · 浅色 / 深色',
+              en: '5 density tiers · Light / Dark',
+            },
           ],
         },
         {
-          label: { zh: '演示说明', en: 'Demo Scope' },
+          label: { zh: '演示范围', en: 'Demo Scope' },
           value: [
-            { zh: '前端交互仿真原型', en: 'Browser simulation prototype' },
-            { zh: '未接入真实工业设备', en: 'Not connected to field hardware' },
+            { zh: '浏览器可运行原型', en: 'Live browser prototype' },
+            {
+              zh: '未接入真实 PLC / 总线硬件',
+              en: 'No live PLC / fieldbus hardware',
+            },
           ],
         },
       ],
     },
     chapters: [
       {
-        id: 'multi-resolution-order',
+        id: 'two-dead-ends',
+        eyebrow: { zh: '01 · 物理边界', en: '01 · PHYSICAL BOUNDARY' },
+        shortTitle: { zh: '01 · 两条死路', en: '01 · Two Dead Ends' },
         heading: {
-          zh: '从 4.3 寸到 21 寸：同一套心智',
-          en: 'One Mental Model from 4.3" to 21"',
+          zh: '两个现成的答案，都走不通',
+          en: 'Two Obvious Answers, Both Dead Ends',
         },
         blocks: [
           {
+            type: 'statement',
+            text: {
+              zh: '等比缩放牺牲手指，分屏设计牺牲记忆。真正要解的题，是把「空间结构」和「视觉密度」拆开。',
+              en: 'Proportional scaling sacrifices the finger; six bespoke UIs sacrifice spatial memory. The real task is decoupling structure from density.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-scale-floor',
+            caption: {
+              zh: '点击上方任意工业屏分辨率，直接以 1:1 真实像素高度对比「线性等比缩放」与「5 档语义密度」的按钮与字号下限。',
+              en: 'Select any panel above to compare naive linear scaling against semantic density tiers at true 1:1 CSS pixel height.',
+            },
+          },
+          {
             type: 'paragraph',
             text: {
-              zh: '工业现场的 HMI 面板尺寸跨度极大——从嵌在机柜门上的 4.3 寸屏（480 × 272），到立在中控台的 21 寸宽屏（1920 × 1080）。如果只做简单等比缩放，小屏的字号会小到无法辨认，触控热区也会失效。项目将 6 档硬件分辨率收敛为 5 级语义密度策略：不改变信息架构与位置记忆，只按物理尺度的边界逐级收束网格列数、状态条标签与侧边导航形态，让工程师面对任何一块屏幕都无需重新学习。',
-              en: 'Industrial field HMIs span a dramatic range of physical enclosures—from compact 4.3-inch cabinet panels (480 × 272) to 21-inch control-desk displays (1920 × 1080). Naive proportional scaling breaks legibility and touch targets at the lower end. Instead, six hardware resolutions are consolidated into five semantic density tiers: information architecture and spatial memory stay constant while card grids, status labels, and navigation rails step down cleanly across physical thresholds.',
-            },
-          },
-          {
-            type: 'diagram',
-            id: 'schneider-density-matrix',
-            caption: {
-              zh: '图 01 · 六档物理分辨率按 1:4 比例叠加，标注结构收敛边界与五级语义密度参数。',
-              en: 'Fig. 01 · Six physical panel resolutions overlaid at 1:4 scale, mapping structural convergence thresholds and five density tiers.',
-            },
-          },
-          {
-            type: 'scale-matrix',
-            primary: {
-              src: '/media/schneider-electric/plate-1920x1080-light.png',
-              alt: 'Schneider Electric HMI Offline screen rendered at 1920 by 1080 large density',
-              width: 1920,
-              height: 1080,
-              meta: '1920 × 1080 · large',
-              label: {
-                zh: '3 列主卡片 · 284 px 完整侧栏与文字状态条',
-                en: '3-col cards · 284 px rail & labeled status strip',
-              },
-            },
-            secondary: [
-              {
-                src: '/media/schneider-electric/plate-1024x600-light.png',
-                alt: 'Schneider Electric HMI Offline screen rendered at 1024 by 600 medium density',
-                width: 1600,
-                height: 937,
-                meta: '1024 × 600 · medium',
-                label: {
-                  zh: '2 列卡片 · 188 px 紧凑侧栏',
-                  en: '2-col cards · 188 px rail',
-                },
-              },
-              {
-                src: '/media/schneider-electric/plate-480x272-light.png',
-                alt: 'Schneider Electric HMI Offline screen rendered at 480 by 272 compact density with icon-only sidebar',
-                width: 1100,
-                height: 623,
-                meta: '480 × 272 · compact',
-                label: {
-                  zh: '48 px 纯图标导航 · 纯图标状态条',
-                  en: '48 px icon rail · icon-only status',
-                },
-              },
-            ],
-            caption: {
-              zh: '图 02 · 同一离线配置首页在三类代表屏宽下的实机渲染：大屏展开信息密度，小屏退去冗余文字、保住触控操作区。',
-              en: 'Fig. 02 · The same Offline home screen rendered across three representative panel classes—expanding density on large screens while stripping redundant labels on compact panels.',
+              zh: '在 480 × 272 这块最小机柜屏上，线性等比一算就不成立：按钮瘪成 15 px，正文只剩 5.25 px，戴手套根本无法准确落指；而为 6 种屏幕各画一套独立界面，又会让跨机台巡检的工程师面对 6 套陌生坐标。所以 6 块屏最终收敛为 5 档语义密度——字号、控件与留白随屏宽收紧，但碰到 28 px 控件与 11 px 正文的物理下限即停。',
+              en: 'At 480 × 272, linear math fails on sight: buttons collapse to 15 px and body text to 5.25 px—unusable with gloves. Yet six separate UIs force field engineers to relearn navigation on every machine. Converging six panels into five semantic density tiers tightens spacing and type with width, stopping hard at the 28 px control and 11 px type floor.',
             },
           },
         ],
       },
       {
-        id: 'ambient-themes',
+        id: 'four-rules',
+        eyebrow: { zh: '02 · 核心法则', en: '02 · FOUR RULES' },
+        shortTitle: { zh: '02 · 四条铁律', en: '02 · Four Rules' },
         heading: {
-          zh: '强光车间与暗室值守',
-          en: 'Daylight Floor & Dark Control Room',
+          zh: '锁死什么，放开什么',
+          en: 'What Stays Locked, What Gives Way',
         },
         blocks: [
           {
-            type: 'paragraph',
+            type: 'statement',
             text: {
-              zh: '工厂屏幕很少停留在理想的室内光照里：白天要对抗顶灯与天窗反光，夜间值守室又要避免大面积亮白界面刺眼。设计系统内置浅色与深色两套工业高对比语义主题——深色模式并非简单反色，而是将画布沉降至低眩光深灰（#090B0C）、将品牌绿明度由 #3DCD58 压低至 #008029，同时保持断连告警与在线状态的即时辨识度。',
-              en: 'Factory panels rarely sit in controlled office lighting: by day they fight overhead glare, and during night shifts bright white surfaces cause rapid visual fatigue. The system pairs two high-contrast industrial themes—dark mode is not a naive inversion, lowering canvas luminance to #090B0C and stepping brand green down from #3DCD58 to #008029 while preserving instant recognition of active links and disconnection alarms.',
+              zh: '像素少了 94%，控件又不肯再缩，整套系统只靠四条不可逾越的工业规则保持秩序。',
+              en: 'When 94% of pixels disappear while controls hold their floor, four non-negotiable rules hold the entire system together.',
             },
           },
           {
-            type: 'plate-pair',
-            items: [
-              {
-                src: '/media/schneider-electric/plate-1920x1080-light.png',
-                alt: 'Schneider Electric HMI Offline home screen in high-contrast light mode',
-                width: 1920,
-                height: 1080,
-                meta: 'LIGHT · #EEF0F2',
-                label: {
-                  zh: '浅色高对比 · 强光产线环境',
-                  en: 'High-contrast light · Bright shop floor',
-                },
-              },
-              {
-                src: '/media/schneider-electric/plate-1920x1080-dark.png',
-                alt: 'Schneider Electric HMI Offline home screen in low-glare dark mode',
-                width: 1920,
-                height: 1080,
-                meta: 'DARK · #090B0C',
-                label: {
-                  zh: '深色低眩光 · 暗室值守环境',
-                  en: 'Low-glare dark · Dim control room',
-                },
-              },
-            ],
+            type: 'specimen',
+            id: 'schneider-principles',
+          },
+        ],
+      },
+      {
+        id: 'scale-timeline',
+        eyebrow: { zh: '03 · 三次舍弃', en: '03 · THREE CUTS' },
+        shortTitle: { zh: '03 · 六屏刻度', en: '03 · Scale Dial' },
+        heading: {
+          zh: '屏幕越小，越要舍得',
+          en: 'The Smaller the Screen, the More You Let Go',
+        },
+        blocks: [
+          {
+            type: 'statement',
+            text: {
+              zh: '规则只有一条：说明性文字可以分批退场，但入口一个不能少，坐标也一个不能挪。',
+              en: 'One rule governs every step down: descriptive text can leave in stages, but no entry point is ever removed or moved.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-radial-scale',
             caption: {
-              zh: '图 03 · 浅色与深色主题同屏对照：告警红（Secure Connect）与运行状态在两种照度环境中维持一致的视觉层级。',
-              en: 'Fig. 03 · Side-by-side comparison of light and dark themes, keeping fault states (Secure Connect) and status hierarchy consistent across ambient lighting conditions.',
+              zh: '左右拨动弧形游标或点击任意刻度，按真实相对比例观察 6 种分辨率的连续收敛；右上角可随时切换 100% 放大检视文字细节。',
+              en: 'Scrub or click along the radial dial to watch all six resolutions converge in relative scale, or toggle 100% inspection to read fine typography.',
             },
           },
         ],
       },
       {
-        id: 'safeguards',
+        id: 'on-the-floor',
+        eyebrow: { zh: '04 · 光线与手套', en: '04 · ON THE FLOOR' },
+        shortTitle: { zh: '04 · 光线与防错', en: '04 · Light & Guards' },
         heading: {
-          zh: '信息架构与现场防误操作',
-          en: 'Architecture & Field Safeguards',
+          zh: '离开实验室以后',
+          en: 'Off the Bench, Onto the Floor',
         },
         blocks: [
           {
-            type: 'paragraph',
+            type: 'statement',
             text: {
-              zh: '分散的以太网、无线 4G/Wi-Fi、VPN、IO 与串口自检被收拢进「离线配置 / 系统设置 / 诊断监控」三大主域，顶部常驻硬件状态条可一键直达对应配置页。面对站立操作与戴手套触控的现场容错需求，所有配置子页统一采用主卡片分组，并植入防误操作护栏：未保存修改离开时强制二次确认，数值输入自动唤起带边界校验（Min / Max）的大键距虚拟小键盘，降低现场配错网络参数的风险。',
-              en: 'Ethernet, 4G/Wi-Fi, VPN, IO, and serial self-tests are consolidated under three primary domains—Offline, System, and Diagnostics—with a persistent top strip acting as direct hardware shortcuts. Designed for standing operators and gloved touch input, every subpage follows a unified master-card layout reinforced with field safeguards: navigating away with unsaved edits triggers a confirmation guard, while numeric fields summon range-bounded (Min / Max) touch keypads to prevent invalid network configurations.',
+              zh: '屏幕尺寸只是一半，另一半是白班车间的强反光、夜班暗室的眩光，以及戴着手套误触的真实代价。',
+              en: 'Panel size is half the challenge; the rest is overhead workshop glare, dark night-shift control rooms, and the cost of a gloved slip.',
             },
           },
           {
-            type: 'plate-pair',
-            items: [
+            type: 'specimen',
+            id: 'schneider-light-polarity',
+            caption: {
+              zh: '拨动右上角白班 / 夜班开关：亮绿与深绿刻意反转角色，确保红色断连告警卡在任何光线下都是画面第一焦点。',
+              en: 'Toggle Day / Night above: bright and deep green swap roles intentionally so the red fault card stays the first visual anchor in any light.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '如果把浅色界面机械反色成深色，大面积的品牌亮绿会在暗室里变成一块刺眼光斑，把真正的故障告警淹没。因此浅色下大块标识条用亮绿（#3DCD58）、小字用深绿（#008029）保对比；深色下正好对调——大块压暗成深绿，文字与指示灯提亮成亮绿。',
+              en: 'Mechanically inverting a light UI turns large green chrome into a blinding patch in a dark room, drowning out real alarms. Instead, the two greens trade roles: bright green fills large chrome in daylight while deep green carries crisp text; at night, large chrome dims to deep green while text and status indicators lift to bright green.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-guardrails',
+            caption: {
+              zh: '直接在上方两块微标本中动手操作：左卡模拟修改网络参数后误触侧栏；右卡可真实按键测试 0–255 物理限幅。',
+              en: 'Try both guardrails inline: tap System on the left after an unsaved IP edit, or enter a value above 255 on the right keypad.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '按现场失效模式逐条排查，最容易发生、后果也最贵的两类错误，不是靠工程师“更小心”来避免的：未保存切页由状态闸门硬拦截，给出「放弃 / 取消 / 保存并离开」三选一；IP 分段跳过拥挤的系统键盘，改用大键位专用小键盘并物理锁死在 0–255 之间，错的数字根本输不进去。',
+              en: 'Walking through field failure modes, the two costliest errors should never rely on human caution alone: leaving with unsaved edits hits a hard state gate offering Discard / Cancel / Save & Leave, while IP octets replace cramped OS keyboards with wide touch keys locked to 0–255 so invalid numbers simply cannot be typed.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'verify-and-limits',
+        eyebrow: { zh: '05 · 实机验真与边界', en: '05 · PROTOTYPE & LIMITS' },
+        shortTitle: { zh: '05 · 原型与边界', en: '05 · Limits' },
+        heading: {
+          zh: '亲手检验，也承认边界',
+          en: 'Test Every Rule, Name the Limits',
+        },
+        blocks: [
+          {
+            type: 'statement',
+            text: {
+              zh: '前面讲到的每一条规则都已经跑在完整仿真原型里；但浏览器终究不是车间，有几件事必须上了真机才知道。',
+              en: 'Every rule above runs live in the full prototype below—yet a browser is not a factory floor, and several questions stay open until real hardware testing.',
+            },
+          },
+          {
+            type: 'prototype-launch',
+            checks: [
               {
-                src: '/media/schneider-electric/plate-unsaved-guard.png',
-                alt: 'Unsaved Changes confirmation modal intercepting navigation on the Network configuration screen',
-                width: 1600,
-                height: 900,
-                meta: 'SAFEGUARD · 01',
-                label: {
-                  zh: '未保存修改离开拦截弹窗',
-                  en: 'Unsaved-changes navigation guard',
-                },
+                zh: '打开底部「控制器」，从 1920 × 1080 一路切到 480 × 272，亲手验证三次减法与滚动零抖动。',
+                en: 'Open Controls at the bottom and step from 1920 × 1080 down to 480 × 272 to verify all three cuts.',
               },
               {
-                src: '/media/schneider-electric/plate-numeric-keypad.png',
-                alt: 'Range-bounded on-screen numeric keypad for IP Address octet input showing Min 0 and Max 255',
-                width: 1600,
-                height: 900,
-                meta: 'SAFEGUARD · 02',
-                label: {
-                  zh: '范围约束工业触控小键盘',
-                  en: 'Range-bounded touch numeric keypad',
-                },
+                zh: '点击界面左下角日夜开关，观察品牌绿角色对调后红色告警卡的视觉优先级。',
+                en: 'Flip the bottom-left Day/Night switch and watch brand green invert while the red fault card stays dominant.',
+              },
+              {
+                zh: '进入 Offline → Network 修改 IP 并直接点击左侧 System，触发未保存拦截与 0–255 键盘。',
+                en: 'Open Offline → Network, edit an IP octet, and tap System to trigger both the keypad and unsaved guard.',
               },
             ],
-            caption: {
-              zh: '图 04 · 现场防错细节：左为参数变更后切换导航时的拦截确认，右为 IP 分段输入自动唤起的范围约束数字键盘（0–255）。',
-              en: 'Fig. 04 · Field error prevention: unsaved-changes interception on navigation (left) and the range-constrained numeric keypad (0–255) summoned for IP octets (right).',
+          },
+          {
+            type: 'verification',
+            verified: {
+              title: {
+                zh: '原型里已经验证',
+                en: 'Checked in Prototype',
+              },
+              items: [
+                {
+                  zh: '6 种分辨率下，5 档密度全部守住 28 px / 11 px 下限，滚动时界面不跳动。',
+                  en: 'All five density tiers hold the 28 px / 11 px floors across six resolutions with zero layout shift.',
+                },
+                {
+                  zh: '两套主题对调绿色之后，红色故障告警始终维持最高视觉权重。',
+                  en: 'With green roles swapped across themes, red fault alerts stay the first element you notice.',
+                },
+                {
+                  zh: '三大主域导航、未保存离页拦截、0–255 范围键盘，以及串口与诊断模拟流程。',
+                  en: 'Three-domain navigation, unsaved-edit gate, 0–255 bounded keypad, and simulated serial & diagnostic flows.',
+                },
+              ],
+            },
+            open: {
+              title: {
+                zh: '要上真机才知道',
+                en: 'Needs Real Hardware',
+              },
+              items: [
+                {
+                  zh: '4.3 寸电阻屏上 28 px 的控件，戴厚工业手套时的实际误触率。',
+                  en: 'Actual mis-tap rate of 28 px targets on a 4.3-inch resistive touch screen with heavy gloves.',
+                },
+                {
+                  zh: '强光直射下，浅色界面搭配不同防眩膜面板时的真实对比可读性。',
+                  en: 'Sunlight readability of the light theme across different industrial anti-glare panel coatings.',
+                },
+                {
+                  zh: '接入真实 PLC 与 Modbus 总线后，高频轮询延迟与断线重连耗时。',
+                  en: 'Real polling latency and reconnection behavior over a live PLC and Modbus fieldbus.',
+                },
+              ],
             },
           },
         ],

@@ -192,9 +192,16 @@ export function ProjectNarrative({ project }: { project: PublishedProject }) {
                 aria-label={chapter.heading[language]}
               >
                 {chapter.hideHeading ? null : (
-                  <h2 className="narrative-section__heading">
-                    {chapter.heading[language]}
-                  </h2>
+                  <header className="narrative-chapter__header">
+                    {chapter.eyebrow ? (
+                      <p className="narrative-section__eyebrow">
+                        {chapter.eyebrow[language]}
+                      </p>
+                    ) : null}
+                    <h2 className="narrative-section__heading">
+                      {chapter.heading[language]}
+                    </h2>
+                  </header>
                 )}
                 <div className="narrative-chapter__body">
                   {chapter.blocks.map((block, index) => {
@@ -392,6 +399,34 @@ export function ProjectNarrative({ project }: { project: PublishedProject }) {
                             ) : null}
                           </figure>
                         );
+                      case 'verification':
+                        return (
+                          <div
+                            key={index}
+                            className="narrative-exhibit narrative-verification"
+                          >
+                            <div className="narrative-verification__col">
+                              <h3 className="narrative-verification__title">
+                                {block.verified.title[language]}
+                              </h3>
+                              <ul className="narrative-verification__list">
+                                {block.verified.items.map((entry, idx) => (
+                                  <li key={idx}>{entry[language]}</li>
+                                ))}
+                              </ul>
+                            </div>
+                            <div className="narrative-verification__col">
+                              <h3 className="narrative-verification__title is-open">
+                                {block.open.title[language]}
+                              </h3>
+                              <ul className="narrative-verification__list">
+                                {block.open.items.map((entry, idx) => (
+                                  <li key={idx}>{entry[language]}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        );
                       case 'gallery':
                         return project.gallery && project.gallery.length > 0 ? (
                           <div key="gallery" className="narrative-gallery">
@@ -415,6 +450,8 @@ export function ProjectNarrative({ project }: { project: PublishedProject }) {
                             ))}
                           </div>
                         ) : null;
+                      default:
+                        return null;
                     }
                   })}
                 </div>
