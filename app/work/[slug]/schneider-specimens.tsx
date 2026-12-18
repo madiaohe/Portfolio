@@ -224,7 +224,10 @@ const SCHNEIDER_PANELS: readonly PanelSpec[] = [
 ];
 
 /* =====================================================================
-   Specimen 01 — 15 px Collapse vs 28 px Physical Floor Comparator
+   Specimen 01 — Minimalist Swiss Engineering Plate (Option A)
+   Single 0px-radius hairline plate: flush 6-panel scale rail on top,
+   full-width proportional 6-screen wireframe in the middle, and a
+   shared-baseline 1:1 button comparator crossed by a 28 px datum line.
    ===================================================================== */
 export function SchneiderScaleFloorSpecimen({
   language,
@@ -236,17 +239,22 @@ export function SchneiderScaleFloorSpecimen({
   const [selectedIdx, setSelectedIdx] = useState(5);
   const current = SCHNEIDER_PANELS[selectedIdx];
   const naiveFails = current.naiveBtnPx < 28;
+  const naiveTextFails = current.naiveFontPx < 11;
 
-  // 1:4 proportional SVG envelope (1920 -> 480, 1080 -> 270)
-  const s = 0.22;
-  const x0 = 40;
-  const y0 = 32;
+  // Proportional SVG envelope: 1920 × 1080 -> 624 × 351 inside a 760 × 398 drafting box
+  const s = 0.325;
+  const x0 = 68;
+  const y0 = 36;
+  const maxW = 1920 * s;
+  const maxH = 1080 * s;
+  const curW = current.width * s;
+  const curH = current.height * s;
 
   return (
     <div className="sp-floor">
-      {/* Top 6-panel tactile selector strip */}
+      {/* Band 1: Flush single-row 6-panel precision rail */}
       <div
-        className="sp-floor__tabs"
+        className="sp-floor__rail"
         role="tablist"
         aria-label={
           zh ? '选择工业屏分辨率' : 'Select industrial panel resolution'
@@ -260,233 +268,244 @@ export function SchneiderScaleFloorSpecimen({
               type="button"
               role="tab"
               aria-selected={active}
-              className={`sp-floor__tab ${active ? 'is-active' : ''}`}
+              className={`sp-floor__rail-item ${active ? 'is-active' : ''}`}
               onClick={() => setSelectedIdx(index)}
             >
-              <span className="sp-floor__tab-res">{panel.label}</span>
-              <span className="sp-floor__tab-area">{panel.areaPct}</span>
+              {panel.label}
             </button>
           );
         })}
       </div>
 
-      {/* Main split: Left proportional envelope | Right 1:1 true pixel button height comparator */}
-      <div className="sp-floor__grid">
-        <div className="sp-floor__envelope">
-          <div className="sp-floor__subhead">
-            <span>
-              {zh
-                ? '物理分辨率嵌套 · 1:4.5 比例'
-                : 'PANEL ENVELOPE · 1:4.5 SCALE'}
-            </span>
-            <span className="sp-mono">
-              {current.label} · {current.areaPct}
-            </span>
-          </div>
-          <svg
-            viewBox="0 0 490 296"
-            width="490"
-            height="296"
-            className="sp-floor__svg"
+      {/* Band 2: Full-width proportional 6-screen nested wireframe */}
+      <div className="sp-floor__blueprint">
+        <div className="sp-floor__blueprint-meta">
+          <span className="sp-mono">
+            {zh ? '物理分辨率等比嵌套' : 'PROPORTIONAL RESOLUTION OVERLAY'}
+          </span>
+          <span className="sp-mono sp-floor__blueprint-area">
+            {zh ? `面积 ${current.areaPct}` : `${current.areaPct} area`}
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 760 398"
+          width="760"
+          height="398"
+          className="sp-floor__svg"
+        >
+          <title>
+            {zh
+              ? '六种工业屏物理分辨率等比嵌套图'
+              : 'Proportional overlay of six industrial panel resolutions'}
+          </title>
+
+          {/* Horizontal & vertical hairline rulers */}
+          <line
+            x1={x0}
+            y1={24}
+            x2={x0 + maxW}
+            y2={24}
+            stroke="#d4d4d0"
+            strokeWidth="1"
+          />
+          <line
+            x1={56}
+            y1={y0}
+            x2={56}
+            y2={y0 + maxH}
+            stroke="#d4d4d0"
+            strokeWidth="1"
+          />
+
+          {/* Active axis tick notches */}
+          <line
+            x1={x0 + curW}
+            y1={20}
+            x2={x0 + curW}
+            y2={28}
+            stroke="#ff670d"
+            strokeWidth="1.25"
+          />
+          <line
+            x1={52}
+            y1={y0 + curH}
+            x2={60}
+            y2={y0 + curH}
+            stroke="#ff670d"
+            strokeWidth="1.25"
+          />
+
+          {/* X-axis labels */}
+          <text x={x0} y={14} className="sp-floor__tick">
+            0
+          </text>
+          <text
+            x={x0 + curW}
+            y={14}
+            textAnchor={current.width === 1920 ? 'end' : 'middle'}
+            className="sp-floor__tick is-accent"
           >
-            <title>
-              {zh
-                ? '六种工业屏物理分辨率等比嵌套图'
-                : 'Proportional overlay of six industrial panel resolutions'}
-            </title>
-
-            {/* Horizontal & vertical hairline rulers */}
-            <line
-              x1={x0}
-              y1={18}
-              x2={x0 + 1920 * s}
-              y2={18}
-              stroke="#d5d5d2"
-              strokeWidth="1"
-            />
-            <line
-              x1={26}
-              y1={y0}
-              x2={26}
-              y2={y0 + 1080 * s}
-              stroke="#d5d5d2"
-              strokeWidth="1"
-            />
-            <text x={x0} y={12} className="sp-floor__tick">
-              0
-            </text>
+            {current.width}
+          </text>
+          {current.width !== 1920 ? (
             <text
-              x={x0 + current.width * s}
-              y={12}
-              textAnchor={current.width === 1920 ? 'end' : 'middle'}
-              className="sp-floor__tick is-accent"
-            >
-              {current.width}
-            </text>
-            {current.width !== 1920 ? (
-              <text
-                x={x0 + 1920 * s}
-                y={12}
-                textAnchor="end"
-                className="sp-floor__tick"
-              >
-                1920
-              </text>
-            ) : null}
-
-            <text
-              x={21}
-              y={y0 + current.height * s + 3}
+              x={x0 + maxW}
+              y={14}
               textAnchor="end"
-              className="sp-floor__tick is-accent"
+              className="sp-floor__tick"
             >
-              {current.height}
+              1920
             </text>
+          ) : null}
 
-            {/* Diagonal aspect ray */}
-            <line
-              x1={x0}
-              y1={y0}
-              x2={x0 + 1920 * s}
-              y2={y0 + 1080 * s}
-              stroke="#e5e5e2"
-              strokeWidth="1"
-              strokeDasharray="2 4"
-            />
+          {/* Y-axis labels */}
+          <text
+            x={48}
+            y={y0 + curH + 3.5}
+            textAnchor="end"
+            className="sp-floor__tick is-accent"
+          >
+            {current.height}
+          </text>
+          {current.height !== 1080 ? (
+            <text
+              x={48}
+              y={y0 + maxH + 3.5}
+              textAnchor="end"
+              className="sp-floor__tick"
+            >
+              1080
+            </text>
+          ) : null}
 
-            {/* Nested screen rectangles (clickable directly) */}
-            {SCHNEIDER_PANELS.map((panel, index) => {
-              const isSelected = index === selectedIdx;
-              return (
-                <rect
-                  key={panel.id}
-                  x={x0}
-                  y={y0}
-                  width={panel.width * s}
-                  height={panel.height * s}
-                  fill={isSelected ? 'rgba(255, 103, 13, 0.08)' : '#ffffff'}
-                  fillOpacity={isSelected ? 1 : index === 0 ? 1 : 0}
-                  stroke={isSelected ? '#ff670d' : '#c6c6c2'}
-                  strokeWidth={isSelected ? 1.75 : 1}
-                  strokeDasharray={
-                    panel.id === '1280x800' && !isSelected ? '3 3' : undefined
-                  }
-                  className="sp-floor__rect"
-                  onClick={() => setSelectedIdx(index)}
-                />
-              );
-            })}
+          {/* Diagonal 16:9 aspect ray */}
+          <line
+            x1={x0}
+            y1={y0}
+            x2={x0 + maxW}
+            y2={y0 + maxH}
+            stroke="#e8e8e5"
+            strokeWidth="1"
+            strokeDasharray="2 4"
+          />
 
-            {/* Active corner dot */}
-            <circle
-              cx={x0 + current.width * s}
-              cy={y0 + current.height * s}
-              r="3.2"
-              fill="#ff670d"
-            />
-          </svg>
-        </div>
+          {/* 6 nested resolution rectangles (largest -> smallest for direct click targeting) */}
+          {SCHNEIDER_PANELS.map((panel, index) => {
+            const isSelected = index === selectedIdx;
+            return (
+              <rect
+                key={panel.id}
+                x={x0}
+                y={y0}
+                width={panel.width * s}
+                height={panel.height * s}
+                fill={isSelected ? 'rgba(255, 103, 13, 0.06)' : '#ffffff'}
+                fillOpacity={isSelected ? 1 : index === 0 ? 1 : 0}
+                stroke={isSelected ? 'none' : '#c8c8c4'}
+                strokeWidth={1}
+                strokeDasharray={
+                  panel.id === '1280x800' && !isSelected ? '3 3' : undefined
+                }
+                className="sp-floor__rect"
+                onClick={() => setSelectedIdx(index)}
+              />
+            );
+          })}
 
-        {/* 1:1 True CSS Pixel Height Comparator */}
-        <div className="sp-floor__compare">
-          <div className="sp-floor__subhead">
-            <span>
-              {zh ? '1:1 真实像素高度对照' : '1:1 ACTUAL CSS PIXEL HEIGHT'}
-            </span>
-            <span className="sp-mono">
-              {zh ? '下限 ≥ 28 px' : 'FLOOR ≥ 28 PX'}
-            </span>
-          </div>
+          {/* Unbroken active screen perimeter drawn above inner borders */}
+          <rect
+            x={x0}
+            y={y0}
+            width={curW}
+            height={curH}
+            fill="none"
+            stroke="#ff670d"
+            strokeWidth={1.5}
+            pointerEvents="none"
+          />
 
-          <div className="sp-floor__stage-pair">
-            {/* Naive proportional scaling card */}
-            <div className={`sp-floor__sample ${naiveFails ? 'is-fail' : ''}`}>
-              <div className="sp-floor__sample-head">
-                <span className="sp-floor__sample-tag">
-                  {zh ? '等比缩放（死路）' : 'Naive Linear'}
-                </span>
-                <span className="sp-floor__sample-num">
-                  {current.naiveBtnPx} px
-                </span>
-              </div>
-
-              <div className="sp-floor__btn-well">
-                <div
-                  className="sp-floor__mock-btn is-naive"
-                  style={{
-                    height: `${current.naiveBtnPx}px`,
-                    fontSize: `${Math.max(5.25, current.naiveFontPx)}px`,
-                  }}
-                >
-                  To Run Mode
-                </div>
-                <span className="sp-floor__caliper" aria-hidden="true">
-                  {current.naiveBtnPx}px
-                </span>
-              </div>
-
-              <p className="sp-floor__verdict">
-                {naiveFails
-                  ? zh
-                    ? `缩至 ${current.naiveBtnPx} px · 戴手套误触，字号 ${current.naiveFontPx} px 无法辨认`
-                    : `Shrinks to ${current.naiveBtnPx} px—unusable with gloves, ${current.naiveFontPx} px type unreadable`
-                  : zh
-                    ? `大屏尚可（正文 ${current.naiveFontPx} px），继续缩小将线性崩塌`
-                    : `Viable here (${current.naiveFontPx} px text), collapses linearly below 1024`}
-              </p>
-            </div>
-
-            {/* Semantic density tier card */}
-            <div className="sp-floor__sample is-pass">
-              <div className="sp-floor__sample-head">
-                <span className="sp-floor__sample-tag">
-                  {zh ? `密度档 · ${current.tier}` : `Tier · ${current.tier}`}
-                </span>
-                <span className="sp-floor__sample-num is-accent">
-                  {current.actualBtnPx} px
-                </span>
-              </div>
-
-              <div className="sp-floor__btn-well">
-                <div
-                  className="sp-floor__mock-btn is-actual"
-                  style={{
-                    height: `${current.actualBtnPx}px`,
-                    fontSize: `${current.actualFontPx}px`,
-                  }}
-                >
-                  To Run Mode
-                </div>
-                <span
-                  className="sp-floor__caliper is-accent"
-                  aria-hidden="true"
-                >
-                  {current.actualBtnPx}px
-                </span>
-              </div>
-
-              <p className="sp-floor__verdict">
-                {current.id === '480x272'
-                  ? zh
-                    ? `比等比高出 87% · 守住 28 px 控件与 11 px 清晰下限`
-                    : `87% taller than linear—holds 28 px control & 11 px type floor`
-                  : zh
-                    ? `正文 ${current.actualFontPx} px · 按视距与触控收紧，绝不跌破下限`
-                    : `${current.actualFontPx} px type—tightens by distance while holding the touch floor`}
-              </p>
-            </div>
-          </div>
-        </div>
+          {/* Sharp corner anchor marker on active screen */}
+          <rect
+            x={x0 + curW - 2.5}
+            y={y0 + curH - 2.5}
+            width="5"
+            height="5"
+            fill="#ff670d"
+          />
+        </svg>
       </div>
 
-      {/* Quiet bottom telemetry bar */}
-      <div className="sp-floor__footer">
-        <span className="sp-signature">PHYSICAL FLOOR SPECIMEN</span>
-        <span className="sp-mono">
-          {zh
-            ? `档位 ${current.tier} · 控件 ${current.actualBtnPx} px · 正文 ${current.actualFontPx} px`
-            : `TIER ${current.tier.toUpperCase()} · CONTROL ${current.actualBtnPx} PX · BODY ${current.actualFontPx} PX`}
-        </span>
+      {/* Band 3: Shared-baseline 1:1 button height comparator crossed by an exact 28 px datum line */}
+      <div className="sp-floor__compare">
+        {/* Left cell: Naive proportional scaling */}
+        <div className={`sp-floor__cell ${naiveFails ? 'is-fail' : ''}`}>
+          <div className="sp-floor__cell-head">
+            <span className="sp-floor__cell-label">
+              {zh ? '等比缩放' : 'Linear Scaling'}
+            </span>
+            <span className="sp-floor__cell-num">{current.naiveBtnPx} px</span>
+          </div>
+
+          <div className="sp-floor__stage">
+            <div
+              className="sp-floor__mock-btn is-naive"
+              style={{
+                height: `${current.naiveBtnPx}px`,
+                paddingInline: `${Math.max(6, Math.round(current.naiveBtnPx * 0.34))}px`,
+                fontSize: `${Math.max(5.25, current.naiveFontPx)}px`,
+              }}
+            >
+              To Run Mode
+            </div>
+          </div>
+
+          <div className="sp-floor__cell-foot">
+            <span
+              className={`sp-mono sp-floor__cell-body ${naiveTextFails ? 'is-fail' : ''}`}
+            >
+              {zh
+                ? `正文 ${current.naiveFontPx} px`
+                : `Body ${current.naiveFontPx} px`}
+            </span>
+          </div>
+        </div>
+
+        {/* Right cell: Semantic density tier */}
+        <div className="sp-floor__cell is-pass">
+          <div className="sp-floor__cell-head">
+            <span className="sp-floor__cell-label">
+              {zh ? `分档密度 · ${current.tier}` : `Density · ${current.tier}`}
+            </span>
+            <span className="sp-floor__cell-num is-accent">
+              {current.actualBtnPx} px
+            </span>
+          </div>
+
+          <div className="sp-floor__stage">
+            <div
+              className="sp-floor__mock-btn is-actual"
+              style={{
+                height: `${current.actualBtnPx}px`,
+                paddingInline: `${Math.max(12, Math.round(current.actualBtnPx * 0.36))}px`,
+                fontSize: `${current.actualFontPx}px`,
+              }}
+            >
+              To Run Mode
+            </div>
+            <span className="sp-floor__datum-label" aria-hidden="true">
+              {zh ? '28 px 下限' : '28 px floor'}
+            </span>
+          </div>
+
+          <div className="sp-floor__cell-foot">
+            <span className="sp-mono sp-floor__cell-body">
+              {zh
+                ? `正文 ${current.actualFontPx} px`
+                : `Body ${current.actualFontPx} px`}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );

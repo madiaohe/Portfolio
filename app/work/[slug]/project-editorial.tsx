@@ -2,7 +2,14 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import { getNextHeroSlide } from '@/lib/home-gallery';
@@ -19,6 +26,39 @@ import {
 import './project-editorial.css';
 
 const RULER_TICKS = 49;
+
+/**
+ * Parses lightweight `==keyword==` annotations in editorial copy into
+ * hand-drawn Braun-orange underlines, cycling across 3 organic stroke variants.
+ */
+function renderEditorialText(text: string): ReactNode {
+  if (!text.includes('==')) return text;
+
+  const parts = text.split(/(==[^=]+==)/g);
+  let markIdx = 0;
+
+  return parts.map((segment, index) => {
+    if (
+      segment.startsWith('==') &&
+      segment.endsWith('==') &&
+      segment.length > 4
+    ) {
+      const content = segment.slice(2, -2);
+      const variant = (markIdx + content.length) % 3;
+      markIdx += 1;
+      return (
+        <mark
+          key={index}
+          className="editorial-hand-underline"
+          data-stroke={String(variant)}
+        >
+          {content}
+        </mark>
+      );
+    }
+    return segment;
+  });
+}
 
 function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
   switch (id) {
@@ -243,7 +283,9 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
             </div>
 
             {openingText ? (
-              <p className="editorial-placard__opening">{openingText}</p>
+              <p className="editorial-placard__opening">
+                {renderEditorialText(openingText)}
+              </p>
             ) : null}
           </header>
 
@@ -257,15 +299,6 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
             >
               {chapter.hideHeading ? null : (
                 <header className="editorial-section__header">
-                  {chapter.eyebrow ? (
-                    <p className="editorial-section__eyebrow">
-                      <span
-                        className="editorial-section__eyebrow-dot"
-                        aria-hidden="true"
-                      />
-                      <span>{chapter.eyebrow[language]}</span>
-                    </p>
-                  ) : null}
                   <h2
                     id={`${chapter.id}-heading`}
                     className="editorial-section__heading"
@@ -280,20 +313,21 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                   case 'statement':
                     return (
                       <p key={index} className="editorial-statement">
-                        {block.text[language]}
+                        {renderEditorialText(block.text[language])}
                       </p>
                     );
                   case 'paragraph':
                     return (
                       <div key={index} className="editorial-prose-group">
                         <p className="editorial-prose">
-                          {block.text[language]}
+                          {renderEditorialText(block.text[language])}
                         </p>
                       </div>
                     );
                   case 'specimen': {
-                    // Principles 2x2 grid sits directly on the white sheet like Devouring Details.
+                    // Self-framed Swiss plates & bare grids sit directly on the white sheet.
                     const isBareGrid =
+                      block.id === 'schneider-scale-floor' ||
                       block.id === 'schneider-principles' ||
                       block.id === 'schneider-guardrails';
                     return (

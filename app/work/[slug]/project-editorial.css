@@ -333,36 +333,14 @@
   letter-spacing: 0.005em;
 }
 
-/* ── 2. Editorial Sections, Statements & Narrow Deep-Dive Prose ──────── */
+/* ── 2. Editorial Sections, Statements & Full-Measure Prose ──────────── */
 .editorial-section {
   margin-top: clamp(76px, 9.5vw, 128px);
   scroll-margin-top: 96px;
 }
 
 .editorial-section__header {
-  max-width: 660px;
-  margin-bottom: clamp(24px, 3vw, 36px);
-}
-
-.editorial-section__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  color: var(--editorial-muted);
-  font-family: var(--editorial-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
-.editorial-section__eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--editorial-accent);
-  flex-shrink: 0;
+  margin-bottom: 16px;
 }
 
 .editorial-section__heading {
@@ -379,7 +357,6 @@
 
 /* Large Devouring Details statement (short, punchy verdict) */
 .editorial-statement {
-  max-width: 720px;
   color: var(--editorial-ink);
   font-size: clamp(18px, 1.7vw, 21px);
   font-weight: var(--font-weight-medium, 500);
@@ -392,10 +369,13 @@
   line-height: 1.76;
 }
 
-/* Narrow comfortable prose spine for deep Chinese/English explanation */
+/* Full-measure prose spine aligned cleanly with statements and plates */
 .editorial-prose-group {
-  max-width: 640px;
   margin-top: clamp(22px, 2.8vw, 32px);
+}
+
+.editorial-section__header + .editorial-prose-group {
+  margin-top: 0;
 }
 
 .editorial-prose-group + .editorial-prose-group {
@@ -403,15 +383,17 @@
 }
 
 .editorial-prose {
-  color: #363636;
-  font-size: 15.5px;
+  color: var(--editorial-ink);
+  font-size: 16px;
   font-weight: var(--font-weight-normal, 400);
-  line-height: 1.84;
+  line-height: 1.82;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 
 .editorial-page[lang='zh-CN'] .editorial-prose {
-  line-height: 1.92;
+  line-height: 1.9;
+  letter-spacing: 0.005em;
 }
 
 .editorial-prose + .editorial-prose {
@@ -421,6 +403,36 @@
 .editorial-prose strong {
   color: var(--editorial-ink);
   font-weight: var(--font-weight-medium, 500);
+}
+
+/* Hand-drawn Braun orange underline for key phrases & core conclusions */
+.editorial-hand-underline {
+  padding-bottom: 0.25em;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.44em;
+  color: inherit;
+  font-weight: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.editorial-hand-underline[data-stroke='0'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.4C28 4 74 3.4 118.5 5.6' fill='none' stroke='%23ff670d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M18 9.8C48 8.2 84 7.7 114 8.9' fill='none' stroke='%23ff670d' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.editorial-hand-underline[data-stroke='1'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M1.5 7.4C34 4.8 78 3.6 118.5 4.8' fill='none' stroke='%23ff670d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 10.4C38 8.8 76 7.8 106 8.8' fill='none' stroke='%23ff670d' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.editorial-hand-underline[data-stroke='2'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.4C36 7 78 3.2 118.5 5.2' fill='none' stroke='%23ff670d' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M14 9.2C48 10 82 7.4 113 8.8' fill='none' stroke='%23ff670d' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.editorial-prose .editorial-hand-underline {
+  padding-bottom: 0.28em;
+  background-size: 100% 0.5em;
 }
 
 /* ── 3. Rounded Specimen Stage & Centered Quiet Caption ──────────────── */

@@ -745,8 +745,8 @@ export const projects: Project[] = [
       en: 'Multi-Resolution HMI Configuration',
     },
     description: {
-      zh: '同一套设备配置系统跨越 6 种工业屏（1920 × 1080 至 480 × 272，像素面积差近 16 倍）：以 5 档语义密度、日夜色彩角色反转与两道现场硬拦截，守住戴手套操作的物理下限。',
-      en: 'One industrial configuration system spanning six panel sizes (1920 × 1080 down to 480 × 272, nearly 16× in area)—built around five semantic density tiers, day/night color polarity inversion, and two hard field guardrails.',
+      zh: '这是施耐德工业触摸屏（HMI）的底层系统配置界面——供工程师在车间现场完成网络与 IO 驱动配置、硬件自检、系统设置和故障诊断，也是进入产线运行画面前的设备底座。项目核心是用同一套交互秩序覆盖从 4.3 寸机柜门到 21 寸中控台的 6 种工业屏，通过分档密度、日夜主题与现场防错，让跨机台调试始终保持一致的操作直觉。',
+      en: 'This is the underlying system configuration interface for Schneider Electric industrial touch panels (HMI)—used by field engineers to set up networking and IO drivers, run hardware self-tests, manage system settings, and diagnose faults before entering production run mode. Its core challenge is holding one shared interaction order across six panels from 4.3-inch cabinet doors to 21-inch consoles, pairing tiered density, day/night themes, and field guardrails so commissioning feels consistent on every machine.',
     },
     editorial: {
       placard: [
@@ -767,8 +767,8 @@ export const projects: Project[] = [
         },
       ],
       opening: {
-        zh: '同一套设备配置系统，要装进 6 种工业屏：最大是中控台上的 21 寸（1920 × 1080），最小是机柜门上的 4.3 寸（480 × 272），像素面积少了 94%。可屏幕再小，操作它的还是同一双戴着手套的手。',
-        en: 'One equipment configuration system has to fit six industrial panels—from a 21-inch console (1920 × 1080) down to a 4.3-inch cabinet door (480 × 272), losing 94% of its pixel area. Yet however small the screen gets, the same gloved hands still operate it.',
+        zh: '这是施耐德工业触摸屏（HMI）的底层系统配置界面——供工程师在车间现场完成网络与 IO 驱动配置、硬件自检、系统设置和故障诊断，也是进入产线运行画面前的设备底座。项目核心是用同一套交互秩序覆盖从 4.3 寸机柜门到 21 寸中控台的 6 种工业屏，通过分档密度、日夜主题与现场防错，让跨机台调试始终保持一致的操作直觉。',
+        en: 'This is the underlying system configuration interface for Schneider Electric industrial touch panels (HMI)—used by field engineers to set up networking and IO drivers, run hardware self-tests, manage system settings, and diagnose faults before entering production run mode. Its core challenge is holding one shared interaction order across six panels from 4.3-inch cabinet doors to 21-inch consoles, pairing tiered density, day/night themes, and field guardrails so commissioning feels consistent on every machine.',
       },
     },
     prototype: {
@@ -833,33 +833,36 @@ export const projects: Project[] = [
       {
         id: 'two-dead-ends',
         eyebrow: { zh: '01 · 物理边界', en: '01 · PHYSICAL BOUNDARY' },
-        shortTitle: { zh: '01 · 两条死路', en: '01 · Two Dead Ends' },
+        shortTitle: { zh: '01 · 跨屏尺寸', en: '01 · Six Panels' },
         heading: {
-          zh: '两个现成的答案，都走不通',
-          en: 'Two Obvious Answers, Both Dead Ends',
+          zh: '6 种工业屏，为什么不能等比缩放，也不能分屏重做',
+          en: 'Six Panels, and Why Neither Scaling Nor Bespoke Layouts Works',
         },
         blocks: [
           {
-            type: 'statement',
+            type: 'paragraph',
             text: {
-              zh: '等比缩放牺牲手指，分屏设计牺牲记忆。真正要解的题，是把「空间结构」和「视觉密度」拆开。',
-              en: 'Proportional scaling sacrifices the finger; six bespoke UIs sacrifice spatial memory. The real task is decoupling structure from density.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'schneider-scale-floor',
-            caption: {
-              zh: '点击上方任意工业屏分辨率，直接以 1:1 真实像素高度对比「线性等比缩放」与「5 档语义密度」的按钮与字号下限。',
-              en: 'Select any panel above to compare naive linear scaling against semantic density tiers at true 1:1 CSS pixel height.',
+              zh: '施耐德这套配置系统要装进 6 种不同规格的工业触摸屏：最大的是中控台上的 21 寸屏（1920 × 1080），最小的是机柜门上的 4.3 寸屏（480 × 272），两者的像素面积相差近 16 倍。',
+              en: 'This Schneider Electric configuration system runs across six industrial touch panels: from a 21-inch control console (1920 × 1080) down to a 4.3-inch cabinet-door panel (480 × 272)—nearly a 16× drop in pixel area.',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '在 480 × 272 这块最小机柜屏上，线性等比一算就不成立：按钮瘪成 15 px，正文只剩 5.25 px，戴手套根本无法准确落指；而为 6 种屏幕各画一套独立界面，又会让跨机台巡检的工程师面对 6 套陌生坐标。所以 6 块屏最终收敛为 5 档语义密度——字号、控件与留白随屏宽收紧，但碰到 28 px 控件与 11 px 正文的物理下限即停。',
-              en: 'At 480 × 272, linear math fails on sight: buttons collapse to 15 px and body text to 5.25 px—unusable with gloves. Yet six separate UIs force field engineers to relearn navigation on every machine. Converging six panels into five semantic density tiers tightens spacing and type with width, stopping hard at the 28 px control and 11 px type floor.',
+              zh: '面对这种跨度，常规有两种做法，但在车间现场都会失效。第一种是整页等比缩放——到了 480 × 272 的小屏上，原来 60 px 的按钮会被压成 15 px，21 px 的文字缩成 5.25 px，工程师戴着防护手套既点不准，也看不清。第二种是为大、中、小屏各画一套独立布局——但工程师每天要在不同机台之间切换调试，如果换块屏菜单位置和层级就全变了，每次都要重新找入口，反而增加误操作风险。',
+              en: 'The two obvious approaches both break down on the factory floor. Uniformly scaling the canvas shrinks a 60 px button to 15 px and 21 px copy to 5.25 px on the 480 × 272 screen—impossible to read or tap cleanly with work gloves. Designing separate layouts for large, medium, and small panels fails in a different way: field engineers move between machines all shift, and changing menu positions or hierarchy on every screen breaks spatial memory and invites costly mistakes.',
             },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '所以这套系统的核心决策，是把界面位置和控件尺寸分开处理：无论屏幕大小，左侧三大功能域（Offline / System / Diagnostics）与核心入口的相对位置锁死不变，保住跨机台的肌肉记忆；同时把 6 种分辨率收拢为 5 档尺寸密度，字号、按钮和留白随屏宽逐步收紧，但触控控件到 28 px、正文到 11 px 就锁死下限，不再继续缩小。',
+              en: 'The system resolves this by decoupling layout position from control density. Regardless of panel size, the three primary domains (Offline, System, Diagnostics) and core entry points stay locked in the same relative places to preserve muscle memory across machines. Meanwhile, the six resolutions converge into five density tiers that tighten type, controls, and spacing with screen width—stopping hard at a 28 px touch target and 11 px body text floor.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-scale-floor',
           },
         ],
       },
