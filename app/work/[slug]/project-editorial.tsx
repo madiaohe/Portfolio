@@ -48,7 +48,11 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
   const chapters = useMemo(() => project.chapters ?? [], [project.chapters]);
   const facts = project.facts ?? [];
   const editorial = project.editorial;
-  const projectYear = project.publishedAt.slice(0, 4);
+  const openingText =
+    editorial?.opening?.[language] ??
+    editorial?.openingLeft?.[language] ??
+    project.description?.[language] ??
+    null;
 
   useEffect(() => {
     document.title = `${project.title[language]} — Xu Xianyu`;
@@ -193,6 +197,7 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
           <span className="editorial-scanline__right" aria-hidden="true" />
           {project.prototype ? (
             <button
+              ref={triggerRef}
               type="button"
               className="editorial-float-cta"
               onClick={() => setPrototypeOpen(true)}
@@ -207,85 +212,38 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
       {/* Centered crisp white editorial paper sheet */}
       <div className="editorial-sheet-wrap">
         <main id="main-content" ref={sheetRef} className="editorial-sheet">
-          {/* 1. Devouring Details style two-column opening spread */}
-          <header id="overview" className="editorial-spread">
-            <div className="editorial-spread__top">
-              <div className="editorial-spread__mark-col">
-                <div className="editorial-spread__dot-row">
-                  <span className="editorial-spread__dot" aria-hidden="true" />
-                  <span className="editorial-spread__kicker">
-                    {editorial?.kicker?.[language] ??
-                      `${project.title.en} · ${projectYear}`}
-                  </span>
+          {/* 1. Three-row letterhead placard: Row 1 top-right logo, Row 2 left title, Row 3 5-line metadata flush with logo's left edge */}
+          <header id="overview" className="editorial-placard">
+            <div className="editorial-placard__grid">
+              {project.logo ? (
+                <div className="editorial-placard__logo-row">
+                  <Image
+                    src={project.logo.src}
+                    alt={project.logo.alt}
+                    width={200}
+                    height={40}
+                    priority
+                    unoptimized
+                    className="editorial-placard__logo"
+                  />
                 </div>
-                <h1 className="editorial-spread__title">
-                  {project.title[language]}
-                </h1>
-              </div>
+              ) : null}
 
-              <nav
-                className="editorial-spread__index"
-                aria-label={zh ? '目录索引' : 'Contents'}
-              >
-                {chapters.map((chapter) => (
-                  <button
-                    key={chapter.id}
-                    type="button"
-                    className="editorial-spread__index-link"
-                    onClick={() => scrollToChapter(chapter.id)}
-                  >
-                    {chapter.shortTitle?.[language] ??
-                      chapter.heading[language]}
-                  </button>
-                ))}
-                {project.prototype ? (
-                  <button
-                    ref={triggerRef}
-                    type="button"
-                    className="editorial-spread__index-link is-proto"
-                    onClick={() => setPrototypeOpen(true)}
-                  >
-                    <span>{zh ? '运行实时原型' : 'Launch Prototype'}</span>
-                    <ArrowUpRight
-                      size={15}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    />
-                  </button>
-                ) : null}
-              </nav>
+              <h1 className="editorial-placard__title">
+                {project.title[language]}
+              </h1>
+
+              {editorial?.placard && editorial.placard.length > 0 ? (
+                <ul className="editorial-placard__meta">
+                  {editorial.placard.map((item, idx) => (
+                    <li key={idx}>{item.text[language]}</li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
 
-            {editorial?.openingLeft || editorial?.openingRight ? (
-              <div className="editorial-spread__lead-grid">
-                {editorial.openingLeft ? (
-                  <p className="editorial-spread__lead">
-                    {editorial.openingLeft[language]}
-                  </p>
-                ) : null}
-                {editorial.openingRight ? (
-                  <p className="editorial-spread__lead editorial-spread__lead--secondary">
-                    {editorial.openingRight[language]}
-                  </p>
-                ) : null}
-              </div>
-            ) : project.description ? (
-              <div className="editorial-spread__lead-grid">
-                <p className="editorial-spread__lead">
-                  {project.description[language]}
-                </p>
-              </div>
-            ) : null}
-
-            {editorial?.specs && editorial.specs.length > 0 ? (
-              <div className="editorial-spread__specs">
-                {editorial.specs.map((spec, idx) => (
-                  <span key={idx} className="editorial-spread__spec-item">
-                    {spec.label[language]} ·{' '}
-                    <strong>{spec.value[language]}</strong>
-                  </span>
-                ))}
-              </div>
+            {openingText ? (
+              <p className="editorial-placard__opening">{openingText}</p>
             ) : null}
           </header>
 

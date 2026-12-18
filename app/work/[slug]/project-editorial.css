@@ -258,110 +258,68 @@
     0 0 0 1px rgb(0 0 0 / 4%);
 }
 
-/* ── 1. Two-Column Opening Spread (Devouring Details First Screen) ───── */
-.editorial-spread {
+/* ── 1. Three-Row Letterhead Placard & Single-Column Opening ─────────── */
+.editorial-placard {
   scroll-margin-top: 96px;
 }
 
-.editorial-spread__top {
+.editorial-placard__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1fr) max-content;
+  row-gap: clamp(28px, 3.6vw, 44px);
   align-items: start;
 }
 
-.editorial-spread__mark-col {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.editorial-placard__logo-row {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
 }
 
-.editorial-spread__dot-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+.editorial-placard__logo {
+  display: block;
+  width: auto;
+  height: 38px;
+  object-fit: contain;
 }
 
-.editorial-spread__dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--editorial-accent);
-  flex-shrink: 0;
-}
-
-.editorial-spread__kicker {
-  color: var(--editorial-muted);
-  font-family: var(--editorial-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
-.editorial-spread__title {
+.editorial-placard__title {
+  grid-column: 1 / -1;
+  grid-row: 2;
   color: var(--editorial-ink);
-  font-size: clamp(26px, 2.8vw, 34px);
+  font-size: clamp(28px, 3vw, 36px);
   font-weight: var(--font-weight-medium, 500);
   line-height: 1.24;
   letter-spacing: -0.02em;
 }
 
-.editorial-page[lang='zh-CN'] .editorial-spread__title {
-  letter-spacing: -0.01em;
+.editorial-page[lang='zh-CN'] .editorial-placard__title {
+  letter-spacing: -0.005em;
 }
 
-.editorial-spread__index {
+.editorial-placard__meta {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-}
-
-.editorial-spread__index-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--editorial-ink);
-  font-size: clamp(16px, 1.5vw, 19px);
-  font-weight: var(--font-weight-medium, 500);
-  line-height: 1.4;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 150ms ease;
-}
-
-.editorial-spread__index-link:hover {
-  color: var(--editorial-accent-ink);
-}
-
-.editorial-spread__index-link.is-proto {
-  display: inline-flex;
-  align-items: center;
   gap: 5px;
-  margin-top: 6px;
-  color: var(--editorial-accent-ink);
-}
-
-.editorial-spread__index-link.is-proto:hover {
+  padding: 0;
   color: var(--editorial-ink);
+  font-size: clamp(16px, 1.5vw, 18.5px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.44;
+  letter-spacing: -0.01em;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
 }
 
-.editorial-spread__index-link:focus-visible {
-  border-radius: 3px;
-  outline: 2px solid var(--editorial-accent);
-  outline-offset: 3px;
+.editorial-page[lang='zh-CN'] .editorial-placard__meta {
+  letter-spacing: 0.005em;
 }
 
-/* Two-column large calm opening statements */
-.editorial-spread__lead-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 4vw, 48px);
-  margin-top: clamp(48px, 6.5vw, 84px);
-}
-
-.editorial-spread__lead {
+.editorial-placard__opening {
+  margin-top: clamp(52px, 6.5vw, 80px);
   color: var(--editorial-ink);
   font-size: clamp(18px, 1.75vw, 21.5px);
   font-weight: var(--font-weight-medium, 500);
@@ -370,34 +328,9 @@
   text-wrap: pretty;
 }
 
-.editorial-page[lang='zh-CN'] .editorial-spread__lead {
+.editorial-page[lang='zh-CN'] .editorial-placard__opening {
   line-height: 1.74;
   letter-spacing: 0.005em;
-}
-
-.editorial-spread__lead--secondary {
-  color: #4a4a48;
-  font-weight: var(--font-weight-normal, 400);
-}
-
-.editorial-spread__specs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 28px;
-  margin-top: clamp(32px, 4vw, 48px);
-  padding-top: 20px;
-  border-top: 1px solid rgb(0 0 0 / 7%);
-  color: var(--editorial-muted);
-  font-family: var(--editorial-mono);
-  font-size: 11.5px;
-  line-height: 1.5;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.editorial-spread__spec-item strong {
-  color: var(--editorial-ink);
-  font-weight: 500;
 }
 
 /* ── 2. Editorial Sections, Statements & Narrow Deep-Dive Prose ──────── */
@@ -865,8 +798,10 @@
     padding-top: 56px;
   }
 
-  .editorial-spread__top,
-  .editorial-spread__lead-grid,
+  .editorial-placard__logo {
+    height: 30px;
+  }
+
   .editorial-verification {
     grid-template-columns: 1fr;
     gap: 24px;

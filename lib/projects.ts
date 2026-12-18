@@ -741,43 +741,35 @@ export const projects: Project[] = [
       alt: 'Schneider Electric logo',
     },
     title: {
-      zh: '施耐德电气 · 多分辨率 HMI',
-      en: 'Schneider Electric · Multi-Resolution HMI',
+      zh: '多分辨率 HMI 配置系统',
+      en: 'Multi-Resolution HMI Configuration',
     },
     description: {
       zh: '同一套设备配置系统跨越 6 种工业屏（1920 × 1080 至 480 × 272，像素面积差近 16 倍）：以 5 档语义密度、日夜色彩角色反转与两道现场硬拦截，守住戴手套操作的物理下限。',
       en: 'One industrial configuration system spanning six panel sizes (1920 × 1080 down to 480 × 272, nearly 16× in area)—built around five semantic density tiers, day/night color polarity inversion, and two hard field guardrails.',
     },
     editorial: {
-      kicker: {
-        zh: 'SCHNEIDER ELECTRIC · 工业 HMI 系统 · 2025',
-        en: 'SCHNEIDER ELECTRIC · HMI SYSTEM · 2025',
-      },
-      openingLeft: {
-        zh: '同一套设备配置系统，要装进 6 种工业屏：最大是中控台上的 21 寸（1920 × 1080），最小是机柜门上的 4.3 寸（480 × 272），像素面积少了 94%。可屏幕再小，操作它的还是同一双戴着手套的手。',
-        en: 'One equipment configuration system has to fit six industrial panels—from a 21-inch console (1920 × 1080) down to a 4.3-inch cabinet panel (480 × 272), losing 94% of its pixel area. Yet the same gloved hands still operate it.',
-      },
-      openingRight: {
-        zh: '这是一份聚焦真实物理约束的系统拆解：如何把 6 块屏收敛为 5 档密度与三次结构减法、在强光与暗室之间反转色彩权重，并用两道硬拦截挡住现场最昂贵的误操作。',
-        en: 'A constraint-first breakdown: converging six screens into five density tiers and three structural cuts, inverting green polarity between bright floors and dark rooms, and blocking costly field slips at the boundary.',
-      },
-      specs: [
+      placard: [
         {
-          label: { zh: '角色', en: 'ROLE' },
-          value: { zh: '产品与交互设计', en: 'Product & Interaction' },
+          text: { zh: '施耐德电气', en: 'Schneider Electric' },
         },
         {
-          label: { zh: '跨度', en: 'SPAN' },
-          value: {
-            zh: '6 屏 · 5 档密度 · 15.9× 面积',
-            en: '6 panels · 5 tiers · 15.9× area',
-          },
+          text: { zh: '工业 HMI', en: 'Industrial HMI' },
         },
         {
-          label: { zh: '交付', en: 'DELIVERABLE' },
-          value: { zh: '浏览器 6 屏仿真原型', en: 'Live 6-panel prototype' },
+          text: { zh: '设计系统与原型', en: 'Design System & Prototype' },
+        },
+        {
+          text: { zh: '产品与交互设计', en: 'Product & Interaction' },
+        },
+        {
+          text: { zh: '2025', en: '2025' },
         },
       ],
+      opening: {
+        zh: '同一套设备配置系统，要装进 6 种工业屏：最大是中控台上的 21 寸（1920 × 1080），最小是机柜门上的 4.3 寸（480 × 272），像素面积少了 94%。可屏幕再小，操作它的还是同一双戴着手套的手。',
+        en: 'One equipment configuration system has to fit six industrial panels—from a 21-inch console (1920 × 1080) down to a 4.3-inch cabinet door (480 × 272), losing 94% of its pixel area. Yet however small the screen gets, the same gloved hands still operate it.',
+      },
     },
     prototype: {
       src: '/prototypes/schneider-electric/index.html',

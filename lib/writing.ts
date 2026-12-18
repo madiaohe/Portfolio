@@ -24,13 +24,14 @@ export type EditorialSpecimenId =
   | 'schneider-guardrails';
 
 export type ProjectEditorialMeta = {
-  /** Monospace kicker next to the opening Braun signal dot. */
+  /** MAD-style vertical metadata lines rendered beneath the project title without key labels. */
+  placard?: { text: LocalizedText; mono?: boolean }[];
+  /** Single-column full-width opening statement beneath the placard. */
+  opening?: LocalizedText;
+  /** Legacy optional fields kept for compatibility. */
   kicker?: LocalizedText;
-  /** Left column opening statement (problem / tension). */
   openingLeft?: LocalizedText;
-  /** Right column opening statement (approach / scope). */
   openingRight?: LocalizedText;
-  /** Compact spec strip directly beneath the opening two-column spread. */
   specs?: { label: LocalizedText; value: LocalizedText }[];
 };
 
