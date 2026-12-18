@@ -856,8 +856,30 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '所以这套系统的核心决策，是把界面位置和控件尺寸分开处理：无论屏幕大小，左侧三大功能域（Offline / System / Diagnostics）与核心入口的相对位置锁死不变，保住跨机台的肌肉记忆；同时把 6 种分辨率收拢为 5 档尺寸密度，字号、按钮和留白随屏宽逐步收紧，但触控控件到 28 px、正文到 11 px 就锁死下限，不再继续缩小。',
-              en: 'The system resolves this by decoupling layout position from control density. Regardless of panel size, the three primary domains (Offline, System, Diagnostics) and core entry points stay locked in the same relative places to preserve muscle memory across machines. Meanwhile, the six resolutions converge into five density tiers that tighten type, controls, and spacing with screen width—stopping hard at a 28 px touch target and 11 px body text floor.',
+              zh: '以最小那块 4.3 寸工业屏（480 × 272）为例，它的有效显示区约 95 × 54 mm，像素密度约 128 PPI（换算下来 1 px ≈ 0.20 mm）。从触控接触面来看，成年人赤手食指指腹宽约 10–14 mm，戴上工业防护手套后，有效按压接触面与定位误差会扩大到 12–16 mm——等比缩出的 15 px 按钮物理高度只有 3.0 mm，不到戴手套指腹宽度的四分之一，一指压下去会同时盖住相邻几行，物理上根本无法点准；锁死 28 px 下限后，物理高度回到 5.5 mm（再配合行间距留出安全缓冲），才守住极限小屏上单行独立落指的最低门槛。',
+              en: 'Take the smallest 4.3-inch panel (480 × 272): its active display area is roughly 95 × 54 mm at ~128 PPI (about 0.20 mm per pixel). For touch ergonomics, a bare adult index fingertip is 10–14 mm wide, and an industrial protective glove expands the effective contact patch and aiming error to 12–16 mm. A linearly scaled 15 px button measures just 3.0 mm tall—less than a quarter of a gloved fingertip, covering several rows at once and making accurate taps physically impossible. Holding a 28 px floor restores 5.5 mm of physical height (paired with row spacing for clearance), preserving the minimum threshold for clean single-row touch.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-ergo-touch',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '从操作视距与视角来看，工程师站在机柜门前伸手调试 4.3 寸屏，眼睛到屏幕的自然视距约 450–500 mm。按人因工程标准（ISO 9241-303），文字可清晰辨认的最小视角下限约为 16 弧分（16′），在 450–500 mm 视距下换算到屏面物理字高至少约 2.1–2.3 mm。等比缩出的 5.25 px 正文物理字高仅 1.0 mm，视角只有约 7′——不到人眼最低辨识底线的一半，加上车间反光和面板护膜根本看不清；锁死 11 px 下限后，物理字高约 2.2 mm（视角 15–17′），正好踩在近距清晰辨识的物理门槛上。',
+              en: 'For legibility, an engineer reaching out to operate a cabinet-mounted 4.3-inch panel views the screen from roughly 450–500 mm away. Under ISO 9241-303 ergonomics guidance, clear character recognition requires a minimum visual angle of about 16 arcminutes (16′)—roughly 2.1–2.3 mm of physical height at that distance. Linearly scaled 5.25 px copy shrinks to just 1.0 mm (~7′), less than half the legibility floor and unreadable under workshop glare and protective film. Holding an 11 px floor keeps text at ~2.2 mm (15–17′), right on the threshold for close-range legibility.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-ergo-vision',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '因此这套系统的核心决策，是把界面位置和控件尺寸分开处理：无论屏幕大小，左侧三大功能域（Offline / System / Diagnostics）与核心入口的相对位置锁死不变，保住跨机台的肌肉记忆；同时把 6 种分辨率收拢为 5 档尺寸密度，字号、按钮和留白随屏宽逐步收紧，碰到 28 px 控件与 11 px 正文的物理下限即停。',
+              en: 'The system therefore decouples layout position from control density. Regardless of panel size, the three primary domains (Offline, System, Diagnostics) and core entry points stay locked in the same relative places to preserve muscle memory across machines. Meanwhile, the six resolutions converge into five density tiers that tighten type, controls, and spacing with screen width—stopping hard at the 28 px touch target and 11 px body text floor.',
             },
           },
           {

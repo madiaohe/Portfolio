@@ -17,6 +17,8 @@ export type WritingMarkdown =
 export type DetailLayout = 'article' | 'showcase' | 'editorial';
 
 export type EditorialSpecimenId =
+  | 'schneider-ergo-touch'
+  | 'schneider-ergo-vision'
   | 'schneider-scale-floor'
   | 'schneider-principles'
   | 'schneider-radial-scale'

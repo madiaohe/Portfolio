@@ -224,6 +224,725 @@ const SCHNEIDER_PANELS: readonly PanelSpec[] = [
 ];
 
 /* =====================================================================
+   Specimen 00A — Touch Ergonomics 2-Tile Matte Plate (Hand)
+   Two side-by-side 0px-radius #f7f7f7 tiles sharing the exact same
+   millimeter scale (1 mm = 9.0 u), with bottom-left specimen labels
+   and a quiet technical caption strip underneath.
+   ===================================================================== */
+export function SchneiderTouchErgonomicsSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  return (
+    <div className="sp-ergo-wrap">
+      <div className="sp-ergo-pair">
+        {/* Left matte tile: Linear 15 px (3.0 mm) buried under gloved fingertip */}
+        <div className="sp-ergo-tile">
+          <div className="sp-ergo-tile__stage">
+            <svg
+              viewBox="0 0 400 236"
+              width="400"
+              height="236"
+              className="sp-ergo__svg"
+            >
+              <title>
+                {zh
+                  ? '等比缩放触控人因图：3.0 mm（15 px）按钮被 12–16 mm 戴手套指腹同时覆盖三行'
+                  : 'Linear scaling touch ergonomics: 3.0 mm (15 px) row buried under 12–16 mm gloved fingertip'}
+              </title>
+
+              <defs>
+                <marker
+                  id="touch-l-arrow-red"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="5.5"
+                  markerHeight="5.5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#dc2626" />
+                </marker>
+                <marker
+                  id="touch-l-arrow-orange"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="5.5"
+                  markerHeight="5.5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#ff670d" />
+                </marker>
+              </defs>
+
+              {/* Uniform 10 mm reference scale bar (1 mm = 9.0 u -> 90 u) */}
+              <line
+                x1="16"
+                y1="18"
+                x2="106"
+                y2="18"
+                stroke="#969691"
+                strokeWidth="0.9"
+              />
+              <line
+                x1="16"
+                y1="13.5"
+                x2="16"
+                y2="22.5"
+                stroke="#969691"
+                strokeWidth="0.9"
+              />
+              <line
+                x1="61"
+                y1="15.5"
+                x2="61"
+                y2="20.5"
+                stroke="#b8b8b3"
+                strokeWidth="0.8"
+              />
+              <line
+                x1="106"
+                y1="13.5"
+                x2="106"
+                y2="22.5"
+                stroke="#969691"
+                strokeWidth="0.9"
+              />
+              <text x="114" y="21.5" className="sp-ergo__svg-note">
+                {zh ? '标尺 10 mm' : 'Scale 10 mm'}
+              </text>
+
+              {/* 3 stacked rows at exact 3.0 mm (27 u) height */}
+              <rect
+                x="118"
+                y="84.3"
+                width="148"
+                height="27"
+                rx="2"
+                fill="#ffffff"
+                stroke="#d6d6d2"
+                strokeWidth="0.9"
+              />
+              <rect
+                x="118"
+                y="118.5"
+                width="148"
+                height="27"
+                rx="2"
+                fill="#fdecec"
+                stroke="#dc2626"
+                strokeWidth="1"
+              />
+              <text
+                x="192"
+                y="135"
+                textAnchor="middle"
+                className="sp-ergo__svg-btn-fail"
+              >
+                To Run Mode
+              </text>
+              <rect
+                x="118"
+                y="152.7"
+                width="148"
+                height="27"
+                rx="2"
+                fill="#ffffff"
+                stroke="#d6d6d2"
+                strokeWidth="0.9"
+              />
+
+              {/* Gloved fingertip envelope: Ø 14 mm (126 u tall, y = 69..195) */}
+              <ellipse
+                cx="192"
+                cy="132"
+                rx="48"
+                ry="63"
+                fill="rgba(255, 103, 13, 0.05)"
+                stroke="#ff670d"
+                strokeWidth="1.15"
+                strokeDasharray="3.5 3"
+              />
+
+              {/* CAD Dim 1 (Left of Row 2): Control height = 3.0 mm */}
+              <line
+                x1="113"
+                y1="118.5"
+                x2="82"
+                y2="118.5"
+                stroke="#dc2626"
+                strokeOpacity="0.45"
+                strokeWidth="0.75"
+              />
+              <line
+                x1="113"
+                y1="145.5"
+                x2="82"
+                y2="145.5"
+                stroke="#dc2626"
+                strokeOpacity="0.45"
+                strokeWidth="0.75"
+              />
+              <line
+                x1="86"
+                y1="119"
+                x2="86"
+                y2="145"
+                stroke="#dc2626"
+                strokeWidth="0.95"
+                markerStart="url(#touch-l-arrow-red)"
+                markerEnd="url(#touch-l-arrow-red)"
+              />
+              <text
+                x="76"
+                y="129.5"
+                textAnchor="end"
+                className="sp-ergo__svg-fail"
+              >
+                3.0 mm
+              </text>
+              <text
+                x="76"
+                y="143.5"
+                textAnchor="end"
+                className="sp-ergo__svg-note"
+              >
+                15 px
+              </text>
+
+              {/* CAD Dim 2 (Right of Gloved Oval): Gloved fingertip span = 12–16 mm */}
+              <line
+                x1="198"
+                y1="69"
+                x2="298"
+                y2="69"
+                stroke="#ff670d"
+                strokeOpacity="0.45"
+                strokeWidth="0.75"
+              />
+              <line
+                x1="198"
+                y1="195"
+                x2="298"
+                y2="195"
+                stroke="#ff670d"
+                strokeOpacity="0.45"
+                strokeWidth="0.75"
+              />
+              <line
+                x1="294"
+                y1="69.5"
+                x2="294"
+                y2="194.5"
+                stroke="#ff670d"
+                strokeWidth="0.95"
+                markerStart="url(#touch-l-arrow-orange)"
+                markerEnd="url(#touch-l-arrow-orange)"
+              />
+              <text x="304" y="129.5" className="sp-ergo__svg-accent">
+                12–16 mm
+              </text>
+              <text x="304" y="143.5" className="sp-ergo__svg-note">
+                {zh ? '手套指腹' : 'Gloved pad'}
+              </text>
+            </svg>
+          </div>
+
+          <div className="sp-ergo-tile__label">
+            {zh
+              ? '等比缩放 · 一指同时盖住相邻多行'
+              : 'LINEAR · ONE TAP COVERS ADJACENT ROWS'}
+          </div>
+        </div>
+
+        {/* Right matte tile: Physical floor 28 px (5.5 mm) + 3.0 mm clearance */}
+        <div className="sp-ergo-tile">
+          <div className="sp-ergo-tile__stage">
+            <svg
+              viewBox="0 0 400 236"
+              width="400"
+              height="236"
+              className="sp-ergo__svg"
+            >
+              <title>
+                {zh
+                  ? '物理下限触控人因图：5.5 mm（28 px）按钮配合 3.0 mm 行距缓冲守住单行落指'
+                  : 'Physical floor touch ergonomics: 5.5 mm (28 px) control with 3.0 mm row gap'}
+              </title>
+
+              <defs>
+                <marker
+                  id="touch-r-arrow-orange"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="5.5"
+                  markerHeight="5.5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#ff670d" />
+                </marker>
+                <marker
+                  id="touch-r-arrow-gray"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="5.5"
+                  markerHeight="5.5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#8a8a86" />
+                </marker>
+              </defs>
+
+              {/* Control 1 (target 5.5 mm = 49.5 u, y = 69..118.5 — top-aligned with left tile oval) */}
+              <rect
+                x="62"
+                y="69"
+                width="160"
+                height="49.5"
+                rx="3"
+                fill="#008029"
+              />
+              <text
+                x="142"
+                y="97.5"
+                textAnchor="middle"
+                className="sp-ergo__svg-btn-pass"
+              >
+                To Run Mode
+              </text>
+
+              {/* Control 2 (adjacent row, 3.0 mm = 27 u below -> y = 145.5..195 — bottom-aligned with left tile oval) */}
+              <rect
+                x="62"
+                y="145.5"
+                width="160"
+                height="49.5"
+                rx="3"
+                fill="#ffffff"
+                stroke="#d6d6d2"
+                strokeWidth="0.9"
+              />
+
+              {/* ISO Chain Dimensioning (Right of Controls) */}
+              <line
+                x1="227"
+                y1="69"
+                x2="260"
+                y2="69"
+                stroke="#ff670d"
+                strokeOpacity="0.45"
+                strokeWidth="0.75"
+              />
+              <line
+                x1="227"
+                y1="118.5"
+                x2="260"
+                y2="118.5"
+                stroke="#ff670d"
+                strokeOpacity="0.45"
+                strokeWidth="0.75"
+              />
+              <line
+                x1="227"
+                y1="145.5"
+                x2="260"
+                y2="145.5"
+                stroke="#b0b0ac"
+                strokeWidth="0.75"
+              />
+
+              {/* Segment 1: 5.5 mm control height */}
+              <line
+                x1="256"
+                y1="69.5"
+                x2="256"
+                y2="118"
+                stroke="#ff670d"
+                strokeWidth="0.95"
+                markerStart="url(#touch-r-arrow-orange)"
+                markerEnd="url(#touch-r-arrow-orange)"
+              />
+              <text x="268" y="91" className="sp-ergo__svg-accent">
+                5.5 mm
+              </text>
+              <text x="268" y="105" className="sp-ergo__svg-note">
+                {zh ? '28 px 下限' : '28 px floor'}
+              </text>
+
+              {/* Segment 2: 3.0 mm row gap clearance */}
+              <line
+                x1="256"
+                y1="119"
+                x2="256"
+                y2="145"
+                stroke="#8a8a86"
+                strokeWidth="0.95"
+                markerStart="url(#touch-r-arrow-gray)"
+                markerEnd="url(#touch-r-arrow-gray)"
+              />
+              <text x="268" y="130" className="sp-ergo__svg-dist">
+                3.0 mm
+              </text>
+              <text x="268" y="144" className="sp-ergo__svg-note">
+                {zh ? '行距缓冲' : 'Row gap'}
+              </text>
+            </svg>
+          </div>
+
+          <div className="sp-ergo-tile__label">
+            {zh
+              ? '物理下限 · 守住单行独立落指门槛'
+              : 'FLOOR · CLEAN SINGLE-ROW CLEARANCE'}
+          </div>
+        </div>
+      </div>
+
+      {/* Quiet technical annotation strip underneath the 2-tile row */}
+      <div className="sp-ergo-note">
+        <span>
+          {zh
+            ? '触控人因 · 4.3″ 工业屏（480 × 272）'
+            : 'Touch ergonomics · 4.3″ panel (480 × 272)'}
+        </span>
+        <span className="sp-mono">128 PPI · 1 px ≈ 0.20 mm</span>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   Specimen 00B — Visual Ergonomics Matte Plate (Eye)
+   Full-width 0px-radius #f7f7f7 matte slab with ISO 129-1 nested
+   brackets, bottom-left specimen label, and caption strip underneath.
+   ===================================================================== */
+export function SchneiderVisualErgonomicsSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  return (
+    <div className="sp-ergo-wrap">
+      <div className="sp-ergo-tile sp-ergo-tile--wide">
+        <div className="sp-ergo-tile__stage">
+          <svg
+            viewBox="0 0 800 248"
+            width="800"
+            height="248"
+            className="sp-ergo__svg"
+          >
+            <title>
+              {zh
+                ? '450–500 mm 机柜操作视距光学视角工程图：对比 7 弧分（1.0 mm / 5.25 px）与 ISO 16 弧分清晰底线（2.2 mm / 11 px）'
+                : 'Optical visual-angle CAD plate at 450–500 mm viewing distance: 7 arcmin (1.0 mm / 5.25 px) vs 16 arcmin ISO floor (2.2 mm / 11 px)'}
+            </title>
+
+            <defs>
+              <marker
+                id="vision-arrow-red"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="5.5"
+                markerHeight="5.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#dc2626" />
+              </marker>
+              <marker
+                id="vision-arrow-orange"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="5.5"
+                markerHeight="5.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#ff670d" />
+              </marker>
+              <marker
+                id="vision-arrow-gray"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="5.5"
+                markerHeight="5.5"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#8f8f8b" />
+              </marker>
+            </defs>
+
+            {/* 16′ ISO floor cone: apex (92, 108) -> screen plane x = 516, y = 48..168 (span 120 u) */}
+            <polygon
+              points="92,108 516,48 516,168"
+              fill="rgba(255, 103, 13, 0.055)"
+            />
+            <line
+              x1="92"
+              y1="108"
+              x2="516"
+              y2="48"
+              stroke="#ff670d"
+              strokeWidth="1.05"
+            />
+            <line
+              x1="92"
+              y1="108"
+              x2="516"
+              y2="168"
+              stroke="#ff670d"
+              strokeWidth="1.05"
+            />
+
+            {/* 7′ linear-scaled cone: exact 7/16 span -> y = 81.75..134.25 (span 52.5 u) */}
+            <polygon
+              points="92,108 516,81.75 516,134.25"
+              fill="rgba(220, 38, 38, 0.085)"
+            />
+            <line
+              x1="92"
+              y1="108"
+              x2="516"
+              y2="81.75"
+              stroke="#dc2626"
+              strokeWidth="0.95"
+              strokeDasharray="3.5 2.5"
+            />
+            <line
+              x1="92"
+              y1="108"
+              x2="516"
+              y2="134.25"
+              stroke="#dc2626"
+              strokeWidth="0.95"
+              strokeDasharray="3.5 2.5"
+            />
+
+            {/* Center optical datum axis */}
+            <line
+              x1="92"
+              y1="108"
+              x2="516"
+              y2="108"
+              stroke="#ccccc7"
+              strokeWidth="0.85"
+              strokeDasharray="2 3"
+            />
+
+            {/* Concentric angle arcs */}
+            <path
+              d="M 250.4 85.6 A 160 160 0 0 1 250.4 130.4"
+              fill="none"
+              stroke="#ff670d"
+              strokeWidth="1"
+            />
+            <text x="259" y="78" className="sp-ergo__svg-accent">
+              16′
+            </text>
+
+            <path
+              d="M 341.5 92.5 A 250 250 0 0 1 341.5 123.5"
+              fill="none"
+              stroke="#dc2626"
+              strokeWidth="0.95"
+            />
+            <text x="350" y="103" className="sp-ergo__svg-fail">
+              7′
+            </text>
+
+            {/* Minimalist architectural side-view eye */}
+            <path
+              d="M 48 108 C 58 96, 76 96, 88 108 C 76 120, 58 120, 48 108 Z"
+              fill="#ffffff"
+              stroke="#171717"
+              strokeWidth="1.25"
+            />
+            <circle cx="76" cy="108" r="3.6" fill="#171717" />
+
+            {/* 4.3" HMI screen cross-section plane */}
+            <text
+              x="518"
+              y="18"
+              textAnchor="middle"
+              className="sp-ergo__svg-note"
+            >
+              {zh ? '4.3″ 屏面' : '4.3″ panel'}
+            </text>
+            <line
+              x1="516"
+              y1="28"
+              x2="516"
+              y2="188"
+              stroke="#171717"
+              strokeWidth="1.5"
+            />
+            <line
+              x1="520"
+              y1="28"
+              x2="520"
+              y2="188"
+              stroke="#cfcfca"
+              strokeWidth="0.9"
+            />
+
+            {/* Projected glyph height bars on active surface */}
+            <line
+              x1="516"
+              y1="48"
+              x2="516"
+              y2="168"
+              stroke="#ff670d"
+              strokeWidth="3.2"
+            />
+            <line
+              x1="516"
+              y1="81.75"
+              x2="516"
+              y2="134.25"
+              stroke="#dc2626"
+              strokeWidth="3.2"
+            />
+
+            {/* Nested CAD Bracket 1 (Inner): 1.0 mm · 5.25 px · 7′ */}
+            <line
+              x1="524"
+              y1="81.75"
+              x2="560"
+              y2="81.75"
+              stroke="#dc2626"
+              strokeOpacity="0.45"
+              strokeWidth="0.75"
+            />
+            <line
+              x1="524"
+              y1="134.25"
+              x2="560"
+              y2="134.25"
+              stroke="#dc2626"
+              strokeOpacity="0.45"
+              strokeWidth="0.75"
+            />
+            <line
+              x1="556"
+              y1="82.25"
+              x2="556"
+              y2="133.75"
+              stroke="#dc2626"
+              strokeWidth="0.95"
+              markerStart="url(#vision-arrow-red)"
+              markerEnd="url(#vision-arrow-red)"
+            />
+            <text x="566" y="104" className="sp-ergo__svg-fail">
+              1.0 mm
+            </text>
+            <text x="566" y="118" className="sp-ergo__svg-note">
+              5.25 px · 7′
+            </text>
+
+            {/* Nested CAD Bracket 2 (Outer): 2.2 mm · 11 px · 15–17′ */}
+            <line
+              x1="524"
+              y1="48"
+              x2="672"
+              y2="48"
+              stroke="#ff670d"
+              strokeOpacity="0.45"
+              strokeWidth="0.75"
+            />
+            <line
+              x1="524"
+              y1="168"
+              x2="672"
+              y2="168"
+              stroke="#ff670d"
+              strokeOpacity="0.45"
+              strokeWidth="0.75"
+            />
+            <line
+              x1="668"
+              y1="48.5"
+              x2="668"
+              y2="167.5"
+              stroke="#ff670d"
+              strokeWidth="0.95"
+              markerStart="url(#vision-arrow-orange)"
+              markerEnd="url(#vision-arrow-orange)"
+            />
+            <text x="678" y="104" className="sp-ergo__svg-accent">
+              2.2 mm
+            </text>
+            <text x="678" y="118" className="sp-ergo__svg-note">
+              11 px · 15–17′
+            </text>
+
+            {/* Bottom Viewing Distance CAD Dimension */}
+            <line
+              x1="92"
+              y1="120"
+              x2="92"
+              y2="226"
+              stroke="#d4d4cf"
+              strokeWidth="0.75"
+            />
+            <line
+              x1="516"
+              y1="194"
+              x2="516"
+              y2="226"
+              stroke="#d4d4cf"
+              strokeWidth="0.75"
+            />
+            <line
+              x1="92.5"
+              y1="220"
+              x2="515.5"
+              y2="220"
+              stroke="#8f8f8b"
+              strokeWidth="0.95"
+              markerStart="url(#vision-arrow-gray)"
+              markerEnd="url(#vision-arrow-gray)"
+            />
+            <rect x="236" y="210" width="136" height="20" fill="#f7f7f7" />
+            <text
+              x="304"
+              y="223.5"
+              textAnchor="middle"
+              className="sp-ergo__svg-dist"
+            >
+              {zh ? '视距 450–500 mm' : 'D = 450–500 mm'}
+            </text>
+          </svg>
+        </div>
+
+        <div className="sp-ergo-tile__label">
+          {zh
+            ? '视角示意 · 16′ 清晰底线与 7′ 等比缩放对照（严格等比）'
+            : 'VISUAL ANGLE · 16′ ISO FLOOR VS 7′ LINEAR SCALING (EXACT RATIO)'}
+        </div>
+      </div>
+
+      {/* Quiet technical annotation strip underneath */}
+      <div className="sp-ergo-note">
+        <span>
+          {zh
+            ? '视认人因 · 机柜前操作视距 450–500 mm'
+            : 'Visual ergonomics · 450–500 mm cabinet viewing distance'}
+        </span>
+        <span className="sp-mono">ISO 9241-303 · ≥ 16′</span>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
    Specimen 01 — Minimalist Swiss Engineering Plate (Option A)
    Single 0px-radius hairline plate: flush 6-panel scale rail on top,
    full-width proportional 6-screen wireframe in the middle, and a

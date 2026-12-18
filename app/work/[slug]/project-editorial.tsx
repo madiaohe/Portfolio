@@ -22,6 +22,8 @@ import {
   SchneiderPrinciplesSpecimen,
   SchneiderRadialScaleSpecimen,
   SchneiderScaleFloorSpecimen,
+  SchneiderTouchErgonomicsSpecimen,
+  SchneiderVisualErgonomicsSpecimen,
 } from './schneider-specimens';
 import './project-editorial.css';
 
@@ -62,6 +64,10 @@ function renderEditorialText(text: string): ReactNode {
 
 function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
   switch (id) {
+    case 'schneider-ergo-touch':
+      return <SchneiderTouchErgonomicsSpecimen language={language} />;
+    case 'schneider-ergo-vision':
+      return <SchneiderVisualErgonomicsSpecimen language={language} />;
     case 'schneider-scale-floor':
       return <SchneiderScaleFloorSpecimen language={language} />;
     case 'schneider-principles':
@@ -327,6 +333,8 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                   case 'specimen': {
                     // Self-framed Swiss plates & bare grids sit directly on the white sheet.
                     const isBareGrid =
+                      block.id === 'schneider-ergo-touch' ||
+                      block.id === 'schneider-ergo-vision' ||
                       block.id === 'schneider-scale-floor' ||
                       block.id === 'schneider-principles' ||
                       block.id === 'schneider-guardrails';
