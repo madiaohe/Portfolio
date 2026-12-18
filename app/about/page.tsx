@@ -1,12 +1,23 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { ReferenceHome } from '../reference-home';
+import {
+  buildSocialMetadata,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from '@/lib/site-metadata';
+import '../minimal.css';
+import '../gallery-home.css';
 
 export const metadata: Metadata = {
-  title: 'About — Xu Xianyu',
-  robots: { index: false, follow: false },
+  title: `About — ${SITE_NAME}`,
+  description: SITE_DESCRIPTION,
+  ...buildSocialMetadata({
+    title: `About — ${SITE_NAME}`,
+    description: SITE_DESCRIPTION,
+    path: '/about',
+  }),
 };
 
-// Placeholder route closed until real career details replace lib/about-experiences.ts.
 export default function AboutPage() {
-  notFound();
+  return <ReferenceHome view="about" />;
 }

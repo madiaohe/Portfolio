@@ -1,4 +1,4 @@
-/* Reserve classic scrollbar width so vertical transitions never shift centered layout. */
+/* Reserve classic scrollbar width so intro exit never shifts centered layout. */
 html[data-coexist-intro],
 html:has(.minimal-site):not(:has(.project-experience__demo:not([hidden]))) {
   scrollbar-gutter: stable;
@@ -18,55 +18,30 @@ html[data-coexist-intro='pending']::before {
   pointer-events: all;
 }
 
-/* Keep the real bottom dock hidden during pending and morph it from a single
-   language circle (54px) into the full two-action pill (115px) while playing. */
-html[data-coexist-intro='pending']
-  .site-quick-actions:not(
-    .site-quick-actions--project
-  )[data-action-layout='toolbar'][data-state='closed'][data-fan='open']
-  .floating-button__fan {
-  width: 54px;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: none;
-}
-
-html[data-coexist-intro='playing']
-  .site-quick-actions:not(
-    .site-quick-actions--project
-  )[data-action-layout='toolbar'][data-state='closed'][data-fan='open']
-  .floating-button__fan {
-  width: var(--coexist-dock-width, 54px);
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  overflow: hidden;
-  opacity: var(--coexist-dock-opacity, 0);
-  transform: translate(-50%, 0) scale(var(--coexist-dock-scale, 0.94));
-  transform-origin: center center;
-  pointer-events: none;
-  transition: none;
-}
-
-html[data-coexist-intro]
-  .site-quick-actions:not(.site-quick-actions--project)
-  .floating-button__action-group:first-child {
+/* Hide the non-transitioning inner mark & inactive name layer via visibility
+   so the atomic handoff at intro completion never triggers a CSS opacity fade,
+   while keeping the mark's exact resting layout rect measurable. */
+html[data-coexist-intro] .site-header {
   pointer-events: none;
 }
 
-html[data-coexist-intro]
-  .site-quick-actions:not(.site-quick-actions--project)
-  .site-quick-actions__brand-mark {
+html[data-coexist-intro] .site-header__brand-layer--mark {
+  transform: translate3d(0, -50%, 0);
+}
+
+html[data-coexist-intro] .site-header__brand-mark,
+html[data-coexist-intro] .site-header__brand-layer--name {
+  visibility: hidden;
+}
+
+html[data-coexist-intro='pending'] .site-header__nav {
   opacity: 0;
   transition: none;
 }
 
-html[data-coexist-intro]
-  .site-quick-actions:not(.site-quick-actions--project)
-  .floating-button__separator {
-  opacity: var(--coexist-dock-sep-opacity, 0);
+html[data-coexist-intro='playing'] .site-header__nav {
+  opacity: var(--coexist-nav-opacity, 0);
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -74,25 +49,16 @@ html[data-coexist-intro]
     display: none;
   }
 
-  html[data-coexist-intro]
-    .site-quick-actions:not(
-      .site-quick-actions--project
-    )[data-action-layout='toolbar'][data-state='closed'][data-fan='open']
-    .floating-button__fan {
-    width: max-content;
-    justify-content: center;
-    overflow: visible;
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+  html[data-coexist-intro] .site-header {
     pointer-events: auto;
   }
 
-  html[data-coexist-intro]
-    .site-quick-actions:not(.site-quick-actions--project)
-    .site-quick-actions__brand-mark,
-  html[data-coexist-intro]
-    .site-quick-actions:not(.site-quick-actions--project)
-    .floating-button__separator {
+  html[data-coexist-intro] .site-header__brand-mark,
+  html[data-coexist-intro] .site-header__brand-layer--name {
+    visibility: visible;
+  }
+
+  html[data-coexist-intro] .site-header__nav {
     opacity: 1;
   }
 }

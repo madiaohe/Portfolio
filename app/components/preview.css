@@ -17,7 +17,7 @@
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 40px 24px 128px;
+  padding: 96px 24px 128px;
   overflow-x: clip;
 }
 .gallery-directory {
@@ -433,73 +433,46 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 24px 88px;
-  background: #ffffff;
-}
-
-.coexist-intro-demo__mock-body {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 340px;
-  gap: 10px;
-}
-
-.coexist-intro-demo__mock-avatar-wrap {
-  width: 28px;
-  height: 28px;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  background: #0f0f0f;
 }
 
-.coexist-intro-demo__mock-avatar {
+.coexist-intro-demo__mock-photo {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.28);
-  transform-origin: 50% 78%;
+  object-position: 62% 50%;
 }
 
-.coexist-intro-demo__mock-name {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  color: #000000;
+.coexist-intro-demo__mock-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 42%) 0%, rgb(0 0 0 / 0%) 36%),
+    linear-gradient(to top, rgb(0 0 0 / 68%) 0%, rgb(0 0 0 / 0%) 48%);
 }
 
-.coexist-intro-demo__mock-lead {
-  margin: 4px 0 8px;
-  font-size: 12px;
-  line-height: 20px;
-  color: #171717;
-}
-
-.coexist-intro-demo__mock-list {
+.coexist-intro-demo__mock-caption {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  left: 20px;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid #e5e5e5;
+  gap: 4px;
+  color: #ffffff;
 }
 
-.coexist-intro-demo__mock-row {
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  gap: 12px;
-  padding: 8px 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: #000000;
-  border-bottom: 1px solid #ececec;
-  font-variant-numeric: tabular-nums;
-}
-
-.coexist-intro-demo__mock-row span:first-child,
-.coexist-intro-demo__mock-row span:last-child {
+.coexist-intro-demo__mock-sub {
   font-size: 11px;
-  color: #666666;
+  color: rgb(255 255 255 / 74%);
+}
+
+.coexist-intro-demo__mock-title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .coexist-intro-demo__controls {

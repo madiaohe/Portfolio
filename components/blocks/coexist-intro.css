@@ -19,7 +19,7 @@
 }
 
 .coexist-intro--fullscreen-preview {
-  background: var(--background, #ffffff);
+  background: #0f0f0f;
 }
 
 /* Backdrop sits below the real SiteQuickActions pill (z-index: 80) so the
@@ -89,7 +89,7 @@
 }
 
 .coexist-intro--contained .coexist-intro__statement {
-  top: 45%;
+  top: 48%;
   font-size: clamp(18px, 2.1vw, 22px);
 }
 
@@ -117,6 +117,7 @@
   justify-content: center;
   width: 60px;
   height: 60px;
+  color: #000000;
   transform-origin: center center;
   visibility: hidden;
   opacity: 0;
@@ -126,92 +127,78 @@
 .coexist-intro__mark {
   display: block;
   overflow: visible;
-  color: var(--foreground, #000000);
+  color: inherit;
 }
 
-/* Mirror dock rendered strictly in previewDock mode (/components workbench). */
-.coexist-intro__preview-dock {
+/* Mirror overlaid header rendered strictly in previewDock mode (/components). */
+.coexist-intro__preview-header {
   position: absolute;
-  bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
-  left: 50%;
+  inset: 0 0 auto;
   z-index: 3;
-  box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: var(--space-2xs);
-  width: 54px;
-  height: 54px;
-  padding: var(--space-3xs);
-  overflow: hidden;
-  border: 1px solid var(--border, #e5e5e5);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--card, #ffffff) 94%, transparent);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 5%);
-  color: var(--foreground, #000000);
-  transform: translate(-50%, 0) scale(0.94);
-  transform-origin: center center;
-  opacity: 0;
+  justify-content: space-between;
+  height: 68px;
+  padding-inline: clamp(24px, 4vw, 48px);
+  color: #ffffff;
   pointer-events: none;
-  will-change: width, transform, opacity;
 }
 
-.coexist-intro--contained .coexist-intro__preview-dock {
-  bottom: var(--space-sm);
-}
-
-.coexist-intro__preview-slot {
-  display: grid;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  place-items: center;
+.coexist-intro--contained .coexist-intro__preview-header {
+  height: 48px;
+  padding-inline: 20px;
 }
 
 .coexist-intro__preview-brand {
   display: block;
-  width: 18px;
-  height: 18px;
+  visibility: hidden;
+  color: #ffffff;
+}
+
+.coexist-intro__preview-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 13px;
+  line-height: 1;
+  color: rgb(255 255 255 / 90%);
   opacity: 0;
 }
 
-.coexist-intro__preview-lang {
-  display: block;
-  width: 20px;
-  height: 20px;
+.coexist-intro--contained .coexist-intro__preview-nav {
+  gap: 12px;
+  font-size: 11px;
 }
 
 .coexist-intro__preview-sep {
-  flex: 0 0 1px;
   width: 1px;
-  height: var(--space-md);
-  background: var(--border, #e5e5e5);
-  opacity: 0;
+  height: 10px;
+  background: rgb(255 255 255 / 32%);
 }
 
 .coexist-intro__close {
   position: absolute;
-  top: var(--space-md);
   right: var(--space-md);
+  bottom: var(--space-md);
   z-index: 5;
   padding: var(--space-2xs) var(--space-sm);
-  border: 0;
-  background: transparent;
-  color: var(--minimal-subtle, #8a8a8a);
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 42%);
+  color: #ffffff;
   font: inherit;
   font-size: var(--text-caption, 13px);
   line-height: var(--leading-meta, 20px);
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: color 180ms ease;
+  transition: background-color 180ms ease;
 }
 
 .coexist-intro__close:hover,
 .coexist-intro__close:focus-visible {
-  color: var(--foreground, #000000);
+  background: rgb(0 0 0 / 72%);
+  color: #ffffff;
 }
 
 .coexist-intro__close:focus-visible {

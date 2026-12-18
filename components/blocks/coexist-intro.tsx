@@ -28,13 +28,9 @@ export const COEXIST_INTRO_PHASES = [
 ] as const;
 
 const BASE_MARK_PX = 60;
-const TARGET_MARK_PX = 18;
-const DEFAULT_COLLAPSED_W = 54;
-const DEFAULT_EXPANDED_W = 115;
-const DEFAULT_DOCK_HEIGHT = 54;
-const DEFAULT_DOCK_BOTTOM = 24;
+const TARGET_MARK_PX = 20;
 /** Two 120-degree symmetry turns so the mark lands identically oriented. */
-const DROP_ROTATION_DEG = 240;
+const FLY_ROTATION_DEG = 240;
 
 const PETAL_OFFSETS = {
   left: {
@@ -51,7 +47,7 @@ const PETAL_OFFSETS = {
   },
 } as const;
 
-type DockMetrics = {
+type LandingMetrics = {
   stageWidth: number;
   stageHeight: number;
   startX: number;
@@ -60,8 +56,8 @@ type DockMetrics = {
   targetX: number;
   targetY: number;
   targetDiameter: number;
-  collapsedW: number;
-  expandedW: number;
+  /** RGB channel (255 = white on dark hero overlay, 0 = black on solid header). */
+  targetChannel: 0 | 255;
 };
 
 function clamp01(value: number): number {
@@ -100,8 +96,8 @@ function makeCubicBezier(x1: number, y1: number, x2: number, y2: number) {
 }
 
 const easeSerene = makeCubicBezier(0.22, 1, 0.36, 1);
-const easeDropY = makeCubicBezier(0.36, 0, 0.2, 1);
-const easeDropX = makeCubicBezier(0.45, 0, 0.25, 1);
+const easeFlyX = makeCubicBezier(0.38, 0, 0.18, 1);
+const easeFlyY = makeCubicBezier(0.28, 0, 0.22, 1);
 const easeRotate = makeCubicBezier(0.28, 0, 0.22, 1);
 const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
@@ -110,25 +106,6 @@ export function getCoexistIntroPhase(progress: number) {
   return (
     COEXIST_INTRO_PHASES.find((phase) => ms <= phase.end) ??
     COEXIST_INTRO_PHASES[COEXIST_INTRO_PHASES.length - 1]
-  );
-}
-
-function PreviewLanguageIcon() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      className="coexist-intro__preview-lang"
-      aria-hidden="true"
-    >
-      <path
-        d="M6.5 3v1.9M2.75 5h7.5M8.6 5c-.55 2.75-2.2 4.85-5.1 6.35M4.65 7.4c.9 1.5 2.35 2.8 4.1 3.8M11.65 17 14.5 9.35 17.35 17M12.65 14.6h3.7"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
 
@@ -184,11 +161,10 @@ export function CoexistIntro({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const markWrapRef = useRef<HTMLSpanElement>(null);
   const statementRef = useRef<HTMLParagraphElement>(null);
-  const previewDockRef = useRef<HTMLDivElement>(null);
+  const previewHeaderNavRef = useRef<HTMLDivElement>(null);
   const previewBrandRef = useRef<SVGSVGElement>(null);
-  const previewSepRef = useRef<HTMLSpanElement>(null);
   const dismissRef = useRef<HTMLButtonElement>(null);
-  const metricsRef = useRef<DockMetrics | null>(null);
+  const metricsRef = useRef<LandingMetrics | null>(null);
   const fieldRef = useRef<IntroParticleField | null>(null);
   const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
   const petalRefs = useRef<{
@@ -215,7 +191,7 @@ export function CoexistIntro({
     callbacksRef.current = { onProgress, onReveal, onComplete, onDismiss };
   }, [onProgress, onReveal, onComplete, onDismiss]);
 
-  const measureMetrics = useCallback((): DockMetrics => {
+  const measureMetrics = useCallback((): LandingMetrics => {
     const flight = flightRef.current;
     const flightRect = flight?.getBoundingClientRect();
     const width =
@@ -237,26 +213,39 @@ export function CoexistIntro({
       markSize ?? (mode === 'contained' ? 50 : width < 640 ? 48 : BASE_MARK_PX);
 
     if (usePreviewDock) {
-      const bottomOffset = mode === 'contained' ? 16 : DEFAULT_DOCK_BOTTOM;
-      const dockNode = previewDockRef.current;
-      const computedBottom = dockNode
-        ? parseFloat(window.getComputedStyle(dockNode).bottom) || bottomOffset
-        : bottomOffset;
-      const centerX = width * 0.5;
+      const previewMark = previewBrandRef.current;
+      const markRect = previewMark?.getBoundingClientRect();
+      const inset =
+        mode === 'contained'
+          ? 20
+          : width < 640
+            ? 20
+            : Math.min(48, Math.max(24, width * 0.04));
+      const headerH = mode === 'contained' ? 48 : width < 640 ? 56 : 68;
+      const targetDiameter =
+        markRect && markRect.width > 0
+          ? markRect.width
+          : mode === 'contained'
+            ? 16
+            : TARGET_MARK_PX;
       const targetX =
-        centerX - (DEFAULT_EXPANDED_W - DEFAULT_COLLAPSED_W) * 0.5;
-      const targetY = height - computedBottom - DEFAULT_DOCK_HEIGHT * 0.5;
-      const measured: DockMetrics = {
+        markRect && markRect.width > 0
+          ? markRect.left - originLeft + markRect.width * 0.5
+          : inset + targetDiameter * 0.5;
+      const targetY =
+        markRect && markRect.height > 0
+          ? markRect.top - originTop + markRect.height * 0.5
+          : headerH * 0.5;
+      const measured: LandingMetrics = {
         stageWidth: width,
         stageHeight: height,
-        startX: centerX,
-        startY: height * (mode === 'contained' ? 0.45 : 0.46),
+        startX: width * 0.5,
+        startY: height * (mode === 'contained' ? 0.48 : 0.46),
         startDiameter,
         targetX,
         targetY,
-        targetDiameter: TARGET_MARK_PX,
-        collapsedW: DEFAULT_COLLAPSED_W,
-        expandedW: DEFAULT_EXPANDED_W,
+        targetDiameter,
+        targetChannel: 255,
       };
       if (flightRect && flightRect.width > 0) {
         metricsRef.current = measured;
@@ -264,87 +253,50 @@ export function CoexistIntro({
       return measured;
     }
 
-    const layer = document.querySelector<HTMLElement>(
-      '.site-quick-actions:not(.site-quick-actions--project)',
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const headerMark = document.querySelector<SVGSVGElement>(
+      '[data-coexist-header-mark="true"]',
     );
-    const fan = layer?.querySelector<HTMLElement>('.floating-button__fan');
-    if (layer && fan) {
-      const layerRect = layer.getBoundingClientRect();
-      const homeBtn = fan.querySelector<HTMLElement>('[data-action="left"]');
-      const langBtn = fan.querySelector<HTMLElement>(
-        '[data-action="top-right"]',
-      );
-      const sep = fan.querySelector<HTMLElement>('.floating-button__separator');
-      const fanStyle = window.getComputedStyle(fan);
-      const homeW = homeBtn?.offsetWidth || 44;
-      const langW = langBtn?.offsetWidth || 44;
-      const sepW = sep?.offsetWidth || 1;
-      const gap = parseFloat(fanStyle.columnGap || fanStyle.gap) || 8;
-      const padLeft = parseFloat(fanStyle.paddingLeft) || 4;
-      const padRight = parseFloat(fanStyle.paddingRight) || 4;
-      const borderLeft = parseFloat(fanStyle.borderLeftWidth) || 1;
-      const borderRight = parseFloat(fanStyle.borderRightWidth) || 1;
-      const fanBottom = parseFloat(fanStyle.bottom) || DEFAULT_DOCK_BOTTOM;
-      const fanHeight = fan.offsetHeight || DEFAULT_DOCK_HEIGHT;
+    const targetChannel: 0 | 255 =
+      header?.getAttribute('data-tone') === 'solid' ? 0 : 255;
 
-      const collapsedW = Math.round(
-        langW + padLeft + padRight + borderLeft + borderRight,
-      );
-      const expandedW = Math.round(
-        homeW +
-          gap +
-          sepW +
-          gap +
-          langW +
-          padLeft +
-          padRight +
-          borderLeft +
-          borderRight,
-      );
-      const fanCenterX = layerRect.left - originLeft + layerRect.width * 0.5;
-      const targetX =
-        fanCenterX - expandedW * 0.5 + borderLeft + padLeft + homeW * 0.5;
-      const targetY =
-        layerRect.top -
-        originTop +
-        layerRect.height -
-        fanBottom -
-        fanHeight * 0.5;
-
-      const measured: DockMetrics = {
-        stageWidth: width,
-        stageHeight: height,
-        startX: fanCenterX,
-        startY: layerRect.top - originTop + layerRect.height * 0.46,
-        startDiameter,
-        targetX,
-        targetY,
-        targetDiameter: TARGET_MARK_PX,
-        collapsedW,
-        expandedW,
-      };
-      metricsRef.current = measured;
-      return measured;
+    if (headerMark) {
+      const rect = headerMark.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const measured: LandingMetrics = {
+          stageWidth: width,
+          stageHeight: height,
+          startX: width * 0.5,
+          startY: height * 0.46,
+          startDiameter,
+          targetX: rect.left - originLeft + rect.width * 0.5,
+          targetY: rect.top - originTop + rect.height * 0.5,
+          targetDiameter: rect.width,
+          targetChannel,
+        };
+        metricsRef.current = measured;
+        return measured;
+      }
     }
 
-    const fallbackCenterX = width * 0.5;
+    const fallbackInset =
+      width < 640 ? 20 : Math.min(48, Math.max(24, width * 0.04));
+    const fallbackHeaderH = width < 640 ? 56 : 68;
     return {
       stageWidth: width,
       stageHeight: height,
-      startX: fallbackCenterX,
+      startX: width * 0.5,
       startY: height * 0.46,
       startDiameter,
-      targetX:
-        fallbackCenterX - (DEFAULT_EXPANDED_W - DEFAULT_COLLAPSED_W) * 0.5,
-      targetY: height - DEFAULT_DOCK_BOTTOM - DEFAULT_DOCK_HEIGHT * 0.5,
+      targetX: fallbackInset + TARGET_MARK_PX * 0.5,
+      targetY: fallbackHeaderH * 0.5,
       targetDiameter: TARGET_MARK_PX,
-      collapsedW: DEFAULT_COLLAPSED_W,
-      expandedW: DEFAULT_EXPANDED_W,
+      targetChannel,
     };
   }, [markSize, mode, usePreviewDock]);
 
   const ensureParticleField = useCallback(
-    (metrics: DockMetrics, force = false): IntroParticleField | null => {
+    (metrics: LandingMetrics, force = false): IntroParticleField | null => {
       const statementNode = statementRef.current;
       if (!statementNode || typeof window === 'undefined') return null;
 
@@ -423,67 +375,52 @@ export function CoexistIntro({
         }
       }
 
-      // 3. Dock appears as a single language circle, then expands left to receive.
-      const dockFadeU = easeSerene(remap(ms, 3080, 3400));
-      const dockScale = lerp(0.94, 1, dockFadeU);
-      const dockOpenU = easeSerene(remap(ms, 3280, 3780));
-      const dockWidth = lerp(metrics.collapsedW, metrics.expandedW, dockOpenU);
-      const sepOpacity = remap(dockOpenU, 0.45, 0.92);
-
+      // 3. Top header navigation links fade in softly as the mark glides to top-left.
+      const navOpacity = easeSerene(remap(ms, 3300, 3820));
       if (usePreviewDock) {
-        const dockNode = previewDockRef.current;
-        if (dockNode) {
-          dockNode.style.opacity = dockFadeU.toFixed(4);
-          dockNode.style.width = `${dockWidth.toFixed(2)}px`;
-          dockNode.style.transform = `translate(-50%, 0) scale(${dockScale.toFixed(4)})`;
-        }
-        const sepNode = previewSepRef.current;
-        if (sepNode) {
-          sepNode.style.opacity = sepOpacity.toFixed(4);
+        const navNode = previewHeaderNavRef.current;
+        if (navNode) {
+          navNode.style.opacity = navOpacity.toFixed(4);
         }
         const brandNode = previewBrandRef.current;
         if (brandNode) {
-          brandNode.style.opacity = landed ? '1' : '0';
+          brandNode.style.visibility = landed ? 'visible' : 'hidden';
         }
       } else {
-        const rootStyle = document.documentElement.style;
-        rootStyle.setProperty('--coexist-dock-opacity', dockFadeU.toFixed(4));
-        rootStyle.setProperty('--coexist-dock-scale', dockScale.toFixed(4));
-        rootStyle.setProperty(
-          '--coexist-dock-width',
-          `${dockWidth.toFixed(2)}px`,
-        );
-        rootStyle.setProperty(
-          '--coexist-dock-sep-opacity',
-          sepOpacity.toFixed(4),
+        document.documentElement.style.setProperty(
+          '--coexist-nav-opacity',
+          navOpacity.toFixed(4),
         );
       }
 
       // 4. Crisp SVG 3 droplets crystallize directly over the moving particle
       //    droplets (zero dead stop), continuously orbiting & closing into the
-      //    complete mark before rotating down to dock.
+      //    complete mark before gliding up-left into the header brand slot.
       const markWrap = markWrapRef.current;
       if (markWrap) {
         const markFadeIn = usingCanvas
           ? easeInOutSine(remap(ms, 2060, 2300))
           : easeInOutSine(remap(ms, 1360, 1840));
-        const dropU = remap(ms, 2960, COEXIST_INTRO_DURATION_MS);
+        const flyU = remap(ms, 2960, COEXIST_INTRO_DURATION_MS);
 
-        const x = lerp(metrics.startX, metrics.targetX, easeDropX(dropU));
-        const y = lerp(metrics.startY, metrics.targetY, easeDropY(dropU));
+        const x = lerp(metrics.startX, metrics.targetX, easeFlyX(flyU));
+        const y = lerp(metrics.startY, metrics.targetY, easeFlyY(flyU));
         const rotation =
-          pose.rotDeg + lerp(0, DROP_ROTATION_DEG, easeRotate(dropU));
+          pose.rotDeg + lerp(0, FLY_ROTATION_DEG, easeRotate(flyU));
         const diameter = lerp(
           metrics.startDiameter,
           metrics.targetDiameter,
-          easeDropY(dropU),
+          easeFlyX(flyU),
         );
         const scale = diameter / BASE_MARK_PX;
         const half = BASE_MARK_PX * 0.5;
+        const colorU = easeInOutSine(remap(ms, 3020, 3680));
+        const channel = Math.round(lerp(0, metrics.targetChannel, colorU));
 
         const visible = markFadeIn > 0.001 && !(usePreviewDock && landed);
         markWrap.style.visibility = visible ? 'visible' : 'hidden';
         markWrap.style.opacity = markFadeIn.toFixed(4);
+        markWrap.style.color = `rgb(${channel} ${channel} ${channel})`;
         markWrap.style.transform = `translate3d(${(x - half).toFixed(2)}px, ${(y - half).toFixed(2)}px, 0) rotate(${rotation.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
 
         if (visible) {
@@ -809,22 +746,19 @@ export function CoexistIntro({
       lang={langAttr}
     >
       {backdropLayer}
-      <div
-        ref={previewDockRef}
-        className="coexist-intro__preview-dock"
-        aria-hidden="true"
-      >
-        <span className="coexist-intro__preview-slot">
-          <CoexistMark
-            ref={previewBrandRef}
-            size={TARGET_MARK_PX}
-            className="coexist-intro__preview-brand"
-          />
-        </span>
-        <span ref={previewSepRef} className="coexist-intro__preview-sep" />
-        <span className="coexist-intro__preview-slot">
-          <PreviewLanguageIcon />
-        </span>
+      <div className="coexist-intro__preview-header" aria-hidden="true">
+        <CoexistMark
+          ref={previewBrandRef}
+          size={mode === 'contained' ? 16 : TARGET_MARK_PX}
+          className="coexist-intro__preview-brand"
+        />
+        <div ref={previewHeaderNavRef} className="coexist-intro__preview-nav">
+          <span>{language === 'zh' ? '项目' : 'Work'}</span>
+          <span>{language === 'zh' ? '文章' : 'Writing'}</span>
+          <span>{language === 'zh' ? '关于' : 'About'}</span>
+          <span className="coexist-intro__preview-sep" />
+          <span>{language === 'zh' ? 'EN' : '中'}</span>
+        </div>
       </div>
       {flightLayer}
       {mode === 'fullscreen' && onDismiss && !isControlled ? (

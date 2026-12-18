@@ -3,89 +3,207 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CoexistMark } from '@/components/ui/coexist-mark';
+import { useSiteLanguage } from '@/lib/hooks/use-site-language';
+import './site-header.css';
 
-const navigationItems = [
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
-  { href: '/journal', label: 'Journal' },
+const BRAND_SWAP_INTERVAL_MS = 6000;
+const NAV_ITEMS = [
+  { href: '/work', zh: '项目', en: 'Work' },
+  { href: '/writing', zh: '文章', en: 'Writing' },
+  { href: '/about', zh: '关于', en: 'About' },
 ] as const;
+
+type BrandMode = 'mark' | 'name';
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const isReading = pathname.startsWith('/journal/');
-  const isMinimal =
-    pathname === '/' ||
-    pathname === '/components' ||
+  const { language, changeLanguage } = useSiteLanguage();
+  const zh = language === 'zh';
+  const isHome = pathname === '/';
+  const isHidden =
     pathname.startsWith('/work/') ||
-    pathname.startsWith('/writing/');
-  const [isVisible, setIsVisible] = useState(true);
-  const scrollAnchorRef = useRef(0);
+    pathname.startsWith('/journal') ||
+    pathname === '/contact';
 
+  const [brandMode, setBrandMode] = useState<BrandMode>('mark');
+  const [brandPaused, setBrandPaused] = useState(false);
+  const [introLocked, setIntroLocked] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  // Sync tone against the full-bleed Hero on `/` (overlay white -> solid black).
   useEffect(() => {
-    if (isReading || isMinimal) return;
-    const directionThreshold = 6;
-    const topThreshold = 8;
-    let animationFrame = 0;
+    if (!isHome || isHidden) {
+      const frame = window.requestAnimationFrame(() =>
+        setScrolledPastHero(true),
+      );
+      return () => window.cancelAnimationFrame(frame);
+    }
 
-    scrollAnchorRef.current = window.scrollY;
-
-    const updateVisibility = () => {
-      animationFrame = 0;
-      const currentScrollY = Math.max(window.scrollY, 0);
-      const distanceFromAnchor = currentScrollY - scrollAnchorRef.current;
-
-      if (currentScrollY <= topThreshold) {
-        setIsVisible(true);
-        scrollAnchorRef.current = currentScrollY;
+    let rafId = 0;
+    const measure = () => {
+      rafId = 0;
+      const hero = document.getElementById('home-hero');
+      if (hero) {
+        setScrolledPastHero(hero.getBoundingClientRect().bottom <= 68);
         return;
       }
-
-      if (Math.abs(distanceFromAnchor) >= directionThreshold) {
-        setIsVisible(distanceFromAnchor < 0);
-        scrollAnchorRef.current = currentScrollY;
-      }
+      setScrolledPastHero(window.scrollY > window.innerHeight * 0.75);
     };
 
-    const handleScroll = () => {
-      if (!animationFrame) {
-        animationFrame = window.requestAnimationFrame(updateVisibility);
-      }
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(measure);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
+    rafId = window.requestAnimationFrame(measure);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [isReading, isMinimal, pathname]);
+  }, [isHome, isHidden]);
 
-  if (isMinimal) return null;
+  // Keep the brand anchor pinned to CoexistMark while the intro is active,
+  // then start a fresh 6s cycle once CoexistIntro hands off.
+  useEffect(() => {
+    if (isHidden) return;
+    const syncIntroState = () => {
+      const state = document.documentElement.dataset.coexistIntro;
+      const active = state === 'pending' || state === 'playing';
+      setIntroLocked(active);
+      if (active) setBrandMode('mark');
+    };
+    const handleSettled = () => {
+      setIntroLocked(false);
+      setBrandMode('mark');
+    };
+    const frame = window.requestAnimationFrame(syncIntroState);
+    const observer = new MutationObserver(syncIntroState);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-coexist-intro'],
+    });
+    window.addEventListener('coexist-intro-settled', handleSettled);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('coexist-intro-settled', handleSettled);
+    };
+  }, [isHidden, pathname]);
 
-  if (isReading) {
-    return (
-      <header className="reading-header">
-        <Link href="/" aria-label="XIANYU, home">
-          XIANYU
-        </Link>
-        <Link href="/journal">Journal</Link>
-      </header>
-    );
-  }
+  // Gentle 6s cross-fade swap between CoexistMark and "Xu Xianyu".
+  useEffect(() => {
+    if (isHidden || brandPaused || introLocked) {
+      if (timerRef.current !== null) {
+        window.clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    timerRef.current = window.setInterval(() => {
+      setBrandMode((current) => (current === 'mark' ? 'name' : 'mark'));
+    }, BRAND_SWAP_INTERVAL_MS);
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [isHidden, brandPaused, introLocked]);
+
+  if (isHidden) return null;
+
+  const tone = isHome && !scrolledPastHero ? 'overlay' : 'solid';
+
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isHome) return;
+    event.preventDefault();
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
+
+  const handleBrandEngage = () => {
+    setBrandPaused(true);
+    if (!introLocked) {
+      setBrandMode((current) => (current === 'mark' ? 'name' : 'mark'));
+    }
+  };
+
+  const handleBrandRelease = () => {
+    setBrandPaused(false);
+  };
+
+  const isRouteActive = (href: string) => {
+    if (href === '/work') return pathname === '/work';
+    if (href === '/writing')
+      return pathname === '/writing' || pathname.startsWith('/writing/');
+    return pathname === href;
+  };
 
   return (
-    <header className="site-header" data-visible={isVisible ? 'true' : 'false'}>
+    <header className="site-header" data-tone={tone} lang={zh ? 'zh-CN' : 'en'}>
       <div className="site-header__inner">
-        <Link className="site-header__logo" href="/" aria-label="XIANYU, home">
-          XIANYU
+        <Link
+          href="/"
+          className="site-header__brand"
+          aria-label={zh ? 'Xu Xianyu · coexist，返回首页' : 'Xu Xianyu — Home'}
+          onClick={handleBrandClick}
+          onMouseEnter={handleBrandEngage}
+          onMouseLeave={handleBrandRelease}
+          onFocus={handleBrandEngage}
+          onBlur={handleBrandRelease}
+        >
+          <span
+            className="site-header__brand-layer site-header__brand-layer--mark"
+            data-active={brandMode === 'mark' ? 'true' : 'false'}
+            aria-hidden={brandMode !== 'mark'}
+          >
+            <CoexistMark
+              size={20}
+              className="site-header__brand-mark"
+              data-coexist-header-mark="true"
+            />
+          </span>
+          <span
+            className="site-header__brand-layer site-header__brand-layer--name"
+            data-active={brandMode === 'name' ? 'true' : 'false'}
+            aria-hidden={brandMode !== 'name'}
+          >
+            Xu Xianyu
+          </span>
         </Link>
 
-        <nav className="site-header__nav" aria-label="Primary navigation">
-          {navigationItems.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
+        <nav
+          className="site-header__nav"
+          aria-label={zh ? '主导航' : 'Primary navigation'}
+        >
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="site-header__link"
+              aria-current={isRouteActive(item.href) ? 'page' : undefined}
+            >
+              {zh ? item.zh : item.en}
             </Link>
           ))}
+          <span className="site-header__divider" aria-hidden="true" />
+          <button
+            type="button"
+            className="site-header__lang"
+            aria-label={zh ? 'Switch to English' : '切换到中文'}
+            onClick={() => changeLanguage(zh ? 'en' : 'zh')}
+          >
+            {zh ? 'EN' : '中'}
+          </button>
         </nav>
       </div>
     </header>

@@ -16,6 +16,9 @@ html:has(.detail-markdown) {
   padding: var(--space-xl) var(--space-md) var(--space-4xl);
   overflow-x: clip;
 }
+.detail-site:not(.project-experience *) .detail-shell {
+  padding-top: calc(var(--space-3xl) + var(--space-md));
+}
 .detail-aside {
   margin-bottom: var(--space-lg);
 }
@@ -36,6 +39,9 @@ html:has(.detail-markdown) {
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-heading);
   scroll-margin-top: var(--space-lg);
+}
+.detail-site:not(.project-experience *) .detail-prose :is(h1, h2, h3) {
+  scroll-margin-top: calc(var(--space-3xl) + var(--space-md));
 }
 .detail-article-header {
   display: flex;

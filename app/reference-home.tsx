@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { referenceSections, type ReferenceItem } from '@/lib/reference-home';
 import { homeCopy } from '@/lib/home-copy';
 import { MinimalHeader } from '@/components/blocks/minimal-header';
+import { SiteFooter } from '@/components/blocks/site-footer';
 import { NotionMentionLink } from '@/components/ui/notion-mention-link';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
@@ -23,7 +24,11 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function ReferenceHome() {
+export function ReferenceHome({
+  view = 'about',
+}: {
+  view?: 'about' | 'projects' | 'writing';
+} = {}) {
   const { language } = useSiteLanguage();
   const copy = homeCopy[language];
   const [copiedContact, setCopiedContact] = useState<{
@@ -71,10 +76,6 @@ export function ReferenceHome() {
       : `${copy.copyFailed} · ${value}`;
   };
 
-  const copyright = copy.copyright.replace(
-    '{year}',
-    String(new Date().getFullYear()),
-  );
   const locale = language === 'zh' ? 'zh-CN' : 'en-US';
   const monthFormatter = new Intl.DateTimeFormat(locale, {
     month: 'short',
@@ -236,161 +237,193 @@ export function ReferenceHome() {
     );
   };
 
+  const showProfile = view === 'about';
+  const showProjects = view === 'projects';
+  const showWriting = view === 'writing';
+  const directoryHeading =
+    view === 'projects'
+      ? language === 'zh'
+        ? '项目'
+        : 'Work'
+      : language === 'zh'
+        ? '文章'
+        : 'Writing';
+
   return (
-    <div
-      className="minimal-site minimal-home"
-      lang={language === 'zh' ? 'zh-CN' : 'en'}
-    >
-      <div className="minimal-shell">
-        <MinimalHeader avatarSrc="/media/xu-xianyu-avatar.jpg" asHeading />
+    <div className="subpage-wrap">
+      <div className="subpage-sheet">
+        <div
+          className={
+            showProfile
+              ? 'minimal-site minimal-home'
+              : 'minimal-site minimal-home subpage-directory-only'
+          }
+          lang={language === 'zh' ? 'zh-CN' : 'en'}
+        >
+          <div className="minimal-shell">
+            {showProfile ? (
+              <MinimalHeader
+                avatarSrc="/media/xu-xianyu-avatar.jpg"
+                asHeading
+              />
+            ) : null}
 
-        <main id="main-content">
-          <div>
-            <p className="minimal-intro">{copy.lead}</p>
-            <p className="minimal-intro">
-              {copy.workPrefix}
-              <NotionMentionLink
-                url="https://www.savehmi.com"
-                className="minimal-pending-link"
-                previewLogo="/media/save-hmi-logo.png"
-                metadata={{
-                  url: 'https://www.savehmi.com',
-                  title: 'SAVE HMI',
-                  description:
-                    '英特费斯是一家面向中国装备制造业的设计与数字创新公司：人机交互业务、装备企业数字化营销、软件开发（RISEMAP 装备制造业数字化平台）。让中国装备制造业，更美好。',
-                  siteName: 'SAVE HMI',
-                  domain: 'savehmi.com',
-                  image: '/media/save-hmi-link-preview.jpg',
-                  favicon: 'https://www.savehmi.com/assets/favicon.svg',
-                }}
-                unavailableLabel={
-                  language === 'zh'
-                    ? '暂时无法加载预览，你仍然可以直接打开链接。'
-                    : 'Preview unavailable. You can still open the link directly.'
-                }
-              >
-                SAVE HMI
-              </NotionMentionLink>
-              {copy.workMiddle}
-              <NotionMentionLink
-                url="https://www.camerich.com"
-                className="minimal-pending-link"
-                metadata={{
-                  url: 'https://www.camerich.com',
-                  title: 'CAMERICH',
-                  description:
-                    'CAMERICH锐驰具有前瞻的国际化视野，与国内外设计师跨界合作，例如张轲、阿尔瓦罗·西扎、郭锡恩、胡如珊等优秀建筑师。在国际展会上推出超前概念展。以品牌力量将中国原创推向国际，探索未来人居环境的可持续性。',
-                  siteName: 'CAMERICH',
-                  domain: 'camerich.com',
-                  image: '/media/camerich-link-preview.jpg',
-                  favicon: 'https://www.camerich.com/favicon.ico',
-                }}
-                unavailableLabel={
-                  language === 'zh'
-                    ? '暂时无法加载预览，你仍然可以直接打开链接。'
-                    : 'Preview unavailable. You can still open the link directly.'
-                }
-              >
-                CAMERICH
-              </NotionMentionLink>
-              {copy.workSuffix}
-            </p>
-            <p className="minimal-intro">
-              {copy.profileSocialPrefix}
-              <Tooltip
-                content={renderContactTooltip('github', 'MaDiaohe')}
-                open={copiedContact?.key === 'github' ? true : undefined}
-                side="top"
-              >
-                <button
-                  type="button"
-                  className="minimal-pending-link"
-                  aria-label={
-                    language === 'zh'
-                      ? '复制 GitHub 账号 MaDiaohe'
-                      : 'Copy GitHub handle MaDiaohe'
-                  }
-                  onClick={() => void handleCopyContact('github', 'MaDiaohe')}
-                >
-                  GitHub
-                </button>
-              </Tooltip>
-              {copy.profileSocialJoin}
-              <Tooltip
-                content={renderContactTooltip('rednote', '9493694295')}
-                open={copiedContact?.key === 'rednote' ? true : undefined}
-                side="top"
-              >
-                <button
-                  type="button"
-                  className="minimal-pending-link"
-                  aria-label={
-                    language === 'zh'
-                      ? '复制小红书号 9493694295'
-                      : 'Copy RedNote ID 9493694295'
-                  }
-                  onClick={() =>
-                    void handleCopyContact('rednote', '9493694295')
-                  }
-                >
-                  RedNote
-                </button>
-              </Tooltip>
-              {copy.profileEmailPrefix}
-              <Tooltip
-                content={renderContactTooltip('email', '572987849@qq.com')}
-                open={copiedContact?.key === 'email' ? true : undefined}
-                side="top"
-              >
-                <button
-                  type="button"
-                  className="minimal-pending-link"
-                  aria-label={
-                    language === 'zh'
-                      ? '复制邮箱 572987849@qq.com'
-                      : 'Copy email 572987849@qq.com'
-                  }
-                  onClick={() =>
-                    void handleCopyContact('email', '572987849@qq.com')
-                  }
-                >
-                  {copy.profileEmailLabel}
-                </button>
-              </Tooltip>
-              {copy.profileSocialSuffix}
-              <output className="visually-hidden" aria-live="polite">
-                {copiedContact
-                  ? copiedContact.ok
-                    ? `${copy.copied} ${copiedContact.value}`
-                    : `${copy.copyFailed} ${copiedContact.value}`
-                  : ''}
-              </output>
-            </p>
+            <main id="main-content">
+              {showProfile ? (
+                <div>
+                  <p className="minimal-intro">{copy.lead}</p>
+                  <p className="minimal-intro">
+                    {copy.workPrefix}
+                    <NotionMentionLink
+                      url="https://www.savehmi.com"
+                      className="minimal-pending-link"
+                      previewLogo="/media/save-hmi-logo.png"
+                      metadata={{
+                        url: 'https://www.savehmi.com',
+                        title: 'SAVE HMI',
+                        description:
+                          '英特费斯是一家面向中国装备制造业的设计与数字创新公司：人机交互业务、装备企业数字化营销、软件开发（RISEMAP 装备制造业数字化平台）。让中国装备制造业，更美好。',
+                        siteName: 'SAVE HMI',
+                        domain: 'savehmi.com',
+                        image: '/media/save-hmi-link-preview.jpg',
+                        favicon: 'https://www.savehmi.com/assets/favicon.svg',
+                      }}
+                      unavailableLabel={
+                        language === 'zh'
+                          ? '暂时无法加载预览，你仍然可以直接打开链接。'
+                          : 'Preview unavailable. You can still open the link directly.'
+                      }
+                    >
+                      SAVE HMI
+                    </NotionMentionLink>
+                    {copy.workMiddle}
+                    <NotionMentionLink
+                      url="https://www.camerich.com"
+                      className="minimal-pending-link"
+                      metadata={{
+                        url: 'https://www.camerich.com',
+                        title: 'CAMERICH',
+                        description:
+                          'CAMERICH锐驰具有前瞻的国际化视野，与国内外设计师跨界合作，例如张轲、阿尔瓦罗·西扎、郭锡恩、胡如珊等优秀建筑师。在国际展会上推出超前概念展。以品牌力量将中国原创推向国际，探索未来人居环境的可持续性。',
+                        siteName: 'CAMERICH',
+                        domain: 'camerich.com',
+                        image: '/media/camerich-link-preview.jpg',
+                        favicon: 'https://www.camerich.com/favicon.ico',
+                      }}
+                      unavailableLabel={
+                        language === 'zh'
+                          ? '暂时无法加载预览，你仍然可以直接打开链接。'
+                          : 'Preview unavailable. You can still open the link directly.'
+                      }
+                    >
+                      CAMERICH
+                    </NotionMentionLink>
+                    {copy.workSuffix}
+                  </p>
+                  <p className="minimal-intro">
+                    {copy.profileSocialPrefix}
+                    <Tooltip
+                      content={renderContactTooltip('github', 'MaDiaohe')}
+                      open={copiedContact?.key === 'github' ? true : undefined}
+                      side="top"
+                    >
+                      <button
+                        type="button"
+                        className="minimal-pending-link"
+                        aria-label={
+                          language === 'zh'
+                            ? '复制 GitHub 账号 MaDiaohe'
+                            : 'Copy GitHub handle MaDiaohe'
+                        }
+                        onClick={() =>
+                          void handleCopyContact('github', 'MaDiaohe')
+                        }
+                      >
+                        GitHub
+                      </button>
+                    </Tooltip>
+                    {copy.profileSocialJoin}
+                    <Tooltip
+                      content={renderContactTooltip('rednote', '9493694295')}
+                      open={copiedContact?.key === 'rednote' ? true : undefined}
+                      side="top"
+                    >
+                      <button
+                        type="button"
+                        className="minimal-pending-link"
+                        aria-label={
+                          language === 'zh'
+                            ? '复制小红书号 9493694295'
+                            : 'Copy RedNote ID 9493694295'
+                        }
+                        onClick={() =>
+                          void handleCopyContact('rednote', '9493694295')
+                        }
+                      >
+                        RedNote
+                      </button>
+                    </Tooltip>
+                    {copy.profileEmailPrefix}
+                    <Tooltip
+                      content={renderContactTooltip(
+                        'email',
+                        '572987849@qq.com',
+                      )}
+                      open={copiedContact?.key === 'email' ? true : undefined}
+                      side="top"
+                    >
+                      <button
+                        type="button"
+                        className="minimal-pending-link"
+                        aria-label={
+                          language === 'zh'
+                            ? '复制邮箱 572987849@qq.com'
+                            : 'Copy email 572987849@qq.com'
+                        }
+                        onClick={() =>
+                          void handleCopyContact('email', '572987849@qq.com')
+                        }
+                      >
+                        {copy.profileEmailLabel}
+                      </button>
+                    </Tooltip>
+                    {copy.profileSocialSuffix}
+                    <output className="visually-hidden" aria-live="polite">
+                      {copiedContact
+                        ? copiedContact.ok
+                          ? `${copy.copied} ${copiedContact.value}`
+                          : `${copy.copyFailed} ${copiedContact.value}`
+                        : ''}
+                    </output>
+                  </p>
+                </div>
+              ) : (
+                <h1 className="subpage-heading">{directoryHeading}</h1>
+              )}
+
+              {showProjects && projects && projects.items.length > 0
+                ? renderDirectory(
+                    'projects',
+                    projects.title[language],
+                    projects.items,
+                    copy.moreProjectsInProgress,
+                  )
+                : null}
+
+              {showWriting && writing
+                ? renderDirectory(
+                    'writing',
+                    writing.title[language],
+                    writing.items,
+                    copy.moreWritingInProgress,
+                  )
+                : null}
+            </main>
           </div>
-
-          {projects && projects.items.length > 0
-            ? renderDirectory(
-                'projects',
-                projects.title[language],
-                projects.items,
-                copy.moreProjectsInProgress,
-              )
-            : null}
-
-          {writing
-            ? renderDirectory(
-                'writing',
-                writing.title[language],
-                writing.items,
-                copy.moreWritingInProgress,
-              )
-            : null}
-
-          <footer className="minimal-section minimal-more">
-            <p className="minimal-muted">{copyright}</p>
-          </footer>
-        </main>
+        </div>
       </div>
+
+      <SiteFooter reveal />
     </div>
   );
 }

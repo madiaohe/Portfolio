@@ -6,17 +6,12 @@ import { CoexistIntro } from '@/components/blocks/coexist-intro';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import './coexist-brand-chrome.css';
 
-const DOCK_VARS = [
-  '--coexist-dock-opacity',
-  '--coexist-dock-scale',
-  '--coexist-dock-width',
-  '--coexist-dock-sep-opacity',
-] as const;
+const INTRO_VARS = ['--coexist-nav-opacity'] as const;
 
 function clearIntroState() {
   const root = document.documentElement;
   delete root.dataset.coexistIntro;
-  for (const name of DOCK_VARS) {
+  for (const name of INTRO_VARS) {
     root.style.removeProperty(name);
   }
 }
@@ -73,6 +68,7 @@ export function CoexistBrandChrome() {
   const handleComplete = useCallback(() => {
     clearIntroState();
     setShowIntro(false);
+    window.dispatchEvent(new CustomEvent('coexist-intro-settled'));
   }, []);
 
   if (!showIntro) return null;

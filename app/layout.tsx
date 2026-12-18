@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { CoexistBrandChrome } from '@/components/blocks/coexist-brand-chrome';
 import { SiteHeader } from '@/components/blocks/site-header';
-import { SiteQuickActions } from '@/components/blocks/site-quick-actions';
 import { SiteLanguageProvider } from '@/components/blocks/site-language-provider';
 import {
   DEFAULT_OG_IMAGE,
@@ -63,7 +62,6 @@ export default function RootLayout({
           <CoexistBrandChrome />
           <SiteHeader />
           {children}
-          <SiteQuickActions />
         </SiteLanguageProvider>
       </body>
     </html>

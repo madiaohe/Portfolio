@@ -1022,8 +1022,8 @@ const SECTIONS: GallerySection[] = [
     en: 'Coexist Intro',
     zh: 'Coexist 开场动效',
     description: {
-      en: 'A centered statement opens on pure white, diffuses softly in place into fine ink particles, draws inward to its three nearest orbiting droplets that crystallize into crisp vectors and interlock into the mark, then rotates down into the expanding bottom toolbar.',
-      zh: '纯白正中先浮现宣言主句，随后原地轻柔化散为细密墨点，就近顺势旋聚成 3 滴持续公转的独立水滴并在运动中融为锐利矢量、向心合形为 Logo，最后自转缩小落入由单钮居中舒展的底部工具栏左侧。',
+      en: 'A centered statement opens on pure white, diffuses softly in place into fine ink particles, draws inward to its three nearest orbiting droplets that crystallize into crisp vectors and interlock into the mark, then glides up-left into the overlaid header while inverting smoothly from black to white.',
+      zh: '纯白正中先浮现宣言主句，随后原地轻柔化散为细密墨点，就近顺势旋聚成 3 滴持续公转的独立水滴并在运动中融为锐利矢量、向心合形为 Logo，最后自转缩小并由黑平滑反色为白，精准落入左上角叠图顶栏。',
     },
     render: (zh) => (
       <section
@@ -1539,36 +1539,24 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
         aria-label={zh ? '开场动效预览舞台' : 'Intro animation stage'}
       >
         <div className="coexist-intro-demo__mock" aria-hidden="true">
-          <div className="coexist-intro-demo__mock-body">
-            <div className="coexist-intro-demo__mock-avatar-wrap">
-              <Image
-                src="/media/xu-xianyu-avatar.jpg"
-                alt=""
-                width={64}
-                height={64}
-                className="coexist-intro-demo__mock-avatar"
-              />
-            </div>
-            <div className="coexist-intro-demo__mock-name">
-              {zh ? '徐现雨' : 'Xu Xianyu'}
-            </div>
-            <p className="coexist-intro-demo__mock-lead">
+          <Image
+            src="/media/home/hero-filtra.jpg"
+            alt=""
+            width={1344}
+            height={756}
+            sizes="640px"
+            className="coexist-intro-demo__mock-photo"
+          />
+          <div className="coexist-intro-demo__mock-scrim" />
+          <div className="coexist-intro-demo__mock-caption">
+            <span className="coexist-intro-demo__mock-sub">
+              {zh ? '滤盾 · 滤盒全生命周期系统' : 'Filtra'}
+            </span>
+            <span className="coexist-intro-demo__mock-title">
               {zh
-                ? '我是一名设计师，把复杂的事理顺，让东西既好用，也耐看。'
-                : 'I’m a designer focused on untangling complexity—making things clear to use and quiet to look at.'}
-            </p>
-            <div className="coexist-intro-demo__mock-list">
-              <div className="coexist-intro-demo__mock-row">
-                <span>2026</span>
-                <span>{zh ? '滤盾 · 滤盒全生命周期系统' : 'Filtra'}</span>
-                <span>{zh ? '12月' : 'Dec'}</span>
-              </div>
-              <div className="coexist-intro-demo__mock-row">
-                <span>2025</span>
-                <span>{zh ? '施耐德' : 'Schneider Electric'}</span>
-                <span>{zh ? '3月' : 'Mar'}</span>
-              </div>
-            </div>
+                ? '守护每一次呼吸，回到光里。'
+                : 'Guarding every breath, back into the light.'}
+            </span>
           </div>
         </div>
         <CoexistIntro
