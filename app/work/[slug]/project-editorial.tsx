@@ -27,7 +27,7 @@ import {
 } from './schneider-specimens';
 import './project-editorial.css';
 
-const RULER_TICKS = 49;
+const RULER_TICKS = 51;
 
 /**
  * Parses lightweight `==keyword==` annotations in editorial copy into
@@ -85,14 +85,13 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
   const { language } = useSiteLanguage();
   const zh = language === 'zh';
   const [prototypeOpen, setPrototypeOpen] = useState(false);
-  const [activeSectionId, setActiveSectionId] = useState<string>('');
+  const [activeSectionId, setActiveSectionId] = useState<string>('overview');
   const triggerRef = useRef<HTMLButtonElement>(null);
   const scanlineRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
 
   const nextSlide = getNextHeroSlide(project.slug);
   const chapters = useMemo(() => project.chapters ?? [], [project.chapters]);
-  const facts = project.facts ?? [];
   const editorial = project.editorial;
   const openingText =
     editorial?.opening?.[language] ??
@@ -137,15 +136,18 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
         }
       }
 
-      // Track active chapter against upper reading line.
+      // Track active section against upper reading line (starting at overview).
       const threshold = window.innerHeight * 0.36;
-      let currentId = chapters[0]?.id ?? '';
+      let currentId = 'overview';
       for (const ch of chapters) {
         const el = document.getElementById(ch.id);
         if (!el) continue;
         if (el.getBoundingClientRect().top <= threshold) {
           currentId = ch.id;
         }
+      }
+      if (progress >= 0.985 && chapters.length > 0) {
+        currentId = chapters[chapters.length - 1].id;
       }
       setActiveSectionId((prev) => (prev === currentId ? prev : currentId));
     };
@@ -180,25 +182,87 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
     target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   };
 
-  // Distribute chapters evenly across the 49-tick vertical vernier ruler.
-  const majorTickMap = useMemo(() => {
-    const map = new Map<number, { id: string; label: string }>();
-    if (chapters.length === 0) return map;
-    if (chapters.length === 1) {
-      map.set(0, { id: chapters[0].id, label: chapters[0].heading[language] });
-      return map;
-    }
-    chapters.forEach((chapter, index) => {
-      const tickIndex = Math.round(
-        (index / (chapters.length - 1)) * (RULER_TICKS - 1),
-      );
-      map.set(tickIndex, {
+  // Unified ruler stations: overview + chapters distributed evenly across 51 ticks (10-tick intervals).
+  const rulerStations = useMemo(
+    () => [
+      { id: 'overview', label: zh ? '00 · 概览' : '00 · Overview' },
+      ...chapters.map((chapter) => ({
         id: chapter.id,
         label: chapter.shortTitle?.[language] ?? chapter.heading[language],
-      });
+      })),
+    ],
+    [chapters, language, zh],
+  );
+
+  const majorTickMap = useMemo(() => {
+    const map = new Map<number, { id: string; label: string }>();
+    if (rulerStations.length === 0) return map;
+    if (rulerStations.length === 1) {
+      map.set(0, rulerStations[0]);
+      return map;
+    }
+    rulerStations.forEach((station, index) => {
+      const tickIndex = Math.round(
+        (index / (rulerStations.length - 1)) * (RULER_TICKS - 1),
+      );
+      map.set(tickIndex, station);
     });
     return map;
-  }, [chapters, language]);
+  }, [rulerStations]);
+
+  const activeSectionLabel =
+    rulerStations.find((station) => station.id === activeSectionId)?.label ??
+    rulerStations[0]?.label ??
+    '';
+
+  const renderPrototypePlate = (attachFocusRef = false) =>
+    project.prototype ? (
+      <figure className="editorial-specimen">
+        <div className="editorial-proto-wrap">
+          <div className="editorial-proto-plate">
+            <button
+              ref={attachFocusRef ? triggerRef : undefined}
+              type="button"
+              className="editorial-proto-plate__trigger"
+              onClick={() => setPrototypeOpen(true)}
+            >
+              {project.prototype.previewImage ? (
+                <Image
+                  src={project.prototype.previewImage}
+                  alt={`${project.title[language]} — ${zh ? '交互原型预览' : 'Interactive prototype preview'}`}
+                  width={1920}
+                  height={1080}
+                  sizes="(max-width: 960px) 100vw, 820px"
+                  className="editorial-proto-plate__img"
+                  unoptimized
+                />
+              ) : null}
+              <span
+                className="editorial-proto-plate__veil"
+                aria-hidden="true"
+              />
+              <span className="editorial-proto-plate__cta">
+                <span>
+                  {zh ? '运行 6 屏仿真原型' : 'Launch 6-Panel Prototype'}
+                </span>
+                <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+            </button>
+          </div>
+
+          <div className="editorial-proto-note">
+            <span>
+              {zh
+                ? '全屏底部「控制器」可切换 6 档分辨率 · 左下角切换日夜主题'
+                : 'Switch all 6 panels via bottom Controls · toggle Day/Night at bottom left'}
+            </span>
+            <span className="editorial-proto-note__mono">
+              1920 × 1080 → 480 × 272
+            </span>
+          </div>
+        </div>
+      </figure>
+    ) : null;
 
   return (
     <div
@@ -241,16 +305,10 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
           <span className="editorial-scanline__notch-l" aria-hidden="true" />
           <span className="editorial-scanline__notch-r" aria-hidden="true" />
           <span className="editorial-scanline__right" aria-hidden="true" />
-          {project.prototype ? (
-            <button
-              ref={triggerRef}
-              type="button"
-              className="editorial-float-cta"
-              onClick={() => setPrototypeOpen(true)}
-            >
-              <span>{zh ? '体验原型' : 'Run Prototype'}</span>
-              <ArrowUpRight size={12} strokeWidth={2} aria-hidden="true" />
-            </button>
+          {activeSectionLabel ? (
+            <span className="editorial-scanline__label" aria-live="polite">
+              {activeSectionLabel}
+            </span>
           ) : null}
         </div>
       </div>
@@ -293,6 +351,8 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                 {renderEditorialText(openingText)}
               </p>
             ) : null}
+
+            {renderPrototypePlate(true)}
           </header>
 
           {/* 2. Chapters with interactive specimens & tight prose */}
@@ -358,82 +418,34 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                     );
                   }
                   case 'prototype-launch':
-                    return project.prototype ? (
-                      <figure key={index} className="editorial-specimen">
-                        <div className="editorial-specimen__frame">
-                          <div className="editorial-proto-plate">
-                            <button
-                              type="button"
-                              className="editorial-proto-plate__trigger"
-                              onClick={() => setPrototypeOpen(true)}
-                            >
-                              {project.prototype.previewImage ? (
-                                <Image
-                                  src={project.prototype.previewImage}
-                                  alt={`${project.title[language]} — ${zh ? '交互原型预览' : 'Interactive prototype preview'}`}
-                                  width={1920}
-                                  height={1080}
-                                  sizes="(max-width: 960px) 100vw, 820px"
-                                  className="editorial-proto-plate__img"
-                                  unoptimized
-                                />
-                              ) : null}
-                              <span
-                                className="editorial-proto-plate__veil"
-                                aria-hidden="true"
-                              />
-                              <span className="editorial-proto-plate__cta">
-                                <span>
-                                  {zh
-                                    ? '全屏运行 6 屏仿真原型'
-                                    : 'Launch Full 6-Panel Prototype'}
-                                </span>
-                                <ArrowUpRight
-                                  size={15}
-                                  strokeWidth={1.8}
-                                  aria-hidden="true"
-                                />
-                              </span>
-                            </button>
-
-                            {block.checks && block.checks.length > 0 ? (
-                              <div className="editorial-proto-plate__checks">
-                                {block.checks.map((item, checkIdx) => (
-                                  <div
-                                    key={checkIdx}
-                                    className="editorial-proto-plate__check"
-                                  >
-                                    <span className="editorial-proto-plate__check-num">
-                                      {`TRY · 0${checkIdx + 1}`}
-                                    </span>
-                                    <p className="editorial-proto-plate__check-text">
-                                      {item[language]}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                        {block.caption ? (
-                          <figcaption className="editorial-specimen__caption">
-                            {block.caption[language]}
-                          </figcaption>
-                        ) : null}
-                      </figure>
-                    ) : null;
+                    return <div key={index}>{renderPrototypePlate(false)}</div>;
                   case 'verification':
                     return (
                       <div key={index} className="editorial-verification">
                         <div className="editorial-verification__card">
                           <div className="editorial-verification__head">
-                            <span
-                              className="editorial-verification__dot"
-                              aria-hidden="true"
-                            />
                             <h3 className="editorial-verification__title">
                               {block.verified.title[language]}
                             </h3>
+                            <span
+                              className="editorial-verification__mark is-verified"
+                              aria-hidden="true"
+                            >
+                              <svg
+                                viewBox="0 0 14 14"
+                                width="13"
+                                height="13"
+                                fill="none"
+                              >
+                                <path
+                                  d="M2.5 7.4 L5.7 10.6 L11.5 3.6"
+                                  stroke="currentColor"
+                                  strokeWidth="1.65"
+                                  strokeLinecap="square"
+                                  strokeLinejoin="miter"
+                                />
+                              </svg>
+                            </span>
                           </div>
                           <ul className="editorial-verification__list">
                             {block.verified.items.map((entry, idx) => (
@@ -443,13 +455,27 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                         </div>
                         <div className="editorial-verification__card">
                           <div className="editorial-verification__head">
-                            <span
-                              className="editorial-verification__dot is-open"
-                              aria-hidden="true"
-                            />
                             <h3 className="editorial-verification__title">
                               {block.open.title[language]}
                             </h3>
+                            <span
+                              className="editorial-verification__mark is-open"
+                              aria-hidden="true"
+                            >
+                              <svg
+                                viewBox="0 0 14 14"
+                                width="13"
+                                height="13"
+                                fill="none"
+                              >
+                                <path
+                                  d="M2.5 7 H11.5"
+                                  stroke="currentColor"
+                                  strokeWidth="1.65"
+                                  strokeLinecap="square"
+                                />
+                              </svg>
+                            </span>
                           </div>
                           <ul className="editorial-verification__list">
                             {block.open.items.map((entry, idx) => (
@@ -466,30 +492,7 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
             </section>
           ))}
 
-          {/* 3. Colophon & Breadcrumb */}
-          {facts.length > 0 ? (
-            <section
-              id="project-credit"
-              className="editorial-colophon"
-              aria-label={zh ? '项目信息' : 'Project credit'}
-            >
-              <dl className="editorial-colophon__grid">
-                {facts.map((fact, index) => (
-                  <div key={index} className="editorial-colophon__item">
-                    <dt>{fact.label[language]}</dt>
-                    {Array.isArray(fact.value) ? (
-                      fact.value.map((entry) => (
-                        <dd key={entry[language]}>{entry[language]}</dd>
-                      ))
-                    ) : (
-                      <dd>{fact.value[language]}</dd>
-                    )}
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ) : null}
-
+          {/* 3. Breadcrumb */}
           <nav
             className="editorial-breadcrumb"
             aria-label={zh ? '位置导航' : 'Breadcrumb'}

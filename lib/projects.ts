@@ -833,7 +833,7 @@ export const projects: Project[] = [
       {
         id: 'two-dead-ends',
         eyebrow: { zh: '01 · 物理边界', en: '01 · PHYSICAL BOUNDARY' },
-        shortTitle: { zh: '01 · 物理底线', en: '01 · Physical Floor' },
+        shortTitle: { zh: '01 · 物理底线', en: '01 · Scale Floor' },
         heading: {
           zh: '6 种工业屏，为什么不能等比缩放，也不能分屏重做',
           en: 'Six Panels, and Why Neither Scaling Nor Bespoke Layouts Works',
@@ -996,28 +996,11 @@ export const projects: Project[] = [
         },
         blocks: [
           {
-            type: 'statement',
+            type: 'paragraph',
             text: {
-              zh: '前面讲到的每一条规则都已经跑在完整仿真原型里；但浏览器终究不是车间，有几件事必须上了真机才知道。',
-              en: 'Every rule above runs live in the full prototype below—yet a browser is not a factory floor, and several questions stay open until real hardware testing.',
+              zh: '前面四节讨论的每一条规则——五档密度下限、三次结构减法、日夜极性对调，以及未保存拦截与 0–255 专用键盘——都不是停留在画稿里的设想，已全部跑在开篇的可交互仿真原型中。与此同时，浏览器仿真终究不是车间现场，有几类涉及物理触感、真实强光与总线延迟的问题，必须上了真机硬件才能给出最终答案。',
+              en: 'Every rule laid out in the previous four chapters—the five density tiers, three structural cuts, day/night polarity inversion, unsaved-edit gate, and 0–255 keypad—runs live in the interactive prototype at the top rather than sitting as static mockups. At the same time, a browser is not a factory floor, and several questions around physical touch, direct glare, and fieldbus latency stay open until real hardware testing.',
             },
-          },
-          {
-            type: 'prototype-launch',
-            checks: [
-              {
-                zh: '打开底部「控制器」，从 1920 × 1080 一路切到 480 × 272，亲手验证三次减法与滚动零抖动。',
-                en: 'Open Controls at the bottom and step from 1920 × 1080 down to 480 × 272 to verify all three cuts.',
-              },
-              {
-                zh: '点击界面左下角日夜开关，观察品牌绿角色对调后红色告警卡的视觉优先级。',
-                en: 'Flip the bottom-left Day/Night switch and watch brand green invert while the red fault card stays dominant.',
-              },
-              {
-                zh: '进入 Offline → Network 修改 IP 并直接点击左侧 System，触发未保存拦截与 0–255 键盘。',
-                en: 'Open Offline → Network, edit an IP octet, and tap System to trigger both the keypad and unsaved guard.',
-              },
-            ],
           },
           {
             type: 'verification',
@@ -1028,36 +1011,36 @@ export const projects: Project[] = [
               },
               items: [
                 {
-                  zh: '6 种分辨率下，5 档密度全部守住 28 px / 11 px 下限，滚动时界面不跳动。',
+                  zh: '6 种分辨率下，5 档密度全部守住 28 px / 11 px 物理下限，结构减法切换不跳动。',
                   en: 'All five density tiers hold the 28 px / 11 px floors across six resolutions with zero layout shift.',
                 },
                 {
-                  zh: '两套主题对调绿色之后，红色故障告警始终维持最高视觉权重。',
-                  en: 'With green roles swapped across themes, red fault alerts stay the first element you notice.',
+                  zh: '日夜两套主题对调亮绿与深绿角色后，对比度达标，红色故障告警始终保持第一权重。',
+                  en: 'With bright and deep green swapped across themes, contrast holds and red fault alerts stay dominant.',
                 },
                 {
-                  zh: '三大主域导航、未保存离页拦截、0–255 范围键盘，以及串口与诊断模拟流程。',
-                  en: 'Three-domain navigation, unsaved-edit gate, 0–255 bounded keypad, and simulated serial & diagnostic flows.',
+                  zh: '三大主域导航、未保存离页三选一拦截、0–255 专用数字键盘，以及串口与诊断模拟流程。',
+                  en: 'Three-domain navigation, unsaved-edit three-way gate, 0–255 numeric keypad, and simulated serial & diagnostic flows.',
                 },
               ],
             },
             open: {
               title: {
-                zh: '要上真机才知道',
+                zh: '必须上真机验证',
                 en: 'Needs Real Hardware',
               },
               items: [
                 {
-                  zh: '4.3 寸电阻屏上 28 px 的控件，戴厚工业手套时的实际误触率。',
-                  en: 'Actual mis-tap rate of 28 px targets on a 4.3-inch resistive touch screen with heavy gloves.',
+                  zh: '4.3 寸电阻屏上 28 px 的控件，戴厚工业手套时的实际误触率与按压反馈。',
+                  en: 'Actual mis-tap rate and tactile response of 28 px targets on a 4.3-inch resistive panel with heavy gloves.',
                 },
                 {
-                  zh: '强光直射下，浅色界面搭配不同防眩膜面板时的真实对比可读性。',
-                  en: 'Sunlight readability of the light theme across different industrial anti-glare panel coatings.',
+                  zh: '车间高棚灯直射下，浅色界面搭配不同防眩膜面板时的真实反光与可读性。',
+                  en: 'Direct high-bay glare readability of the light theme across different industrial anti-glare panel coatings.',
                 },
                 {
-                  zh: '接入真实 PLC 与 Modbus 总线后，高频轮询延迟与断线重连耗时。',
-                  en: 'Real polling latency and reconnection behavior over a live PLC and Modbus fieldbus.',
+                  zh: '接入真实 PLC 与 Modbus 总线后，高频轮询延迟、报警刷新节拍与断线重连耗时。',
+                  en: 'Live polling latency, alarm refresh cadence, and reconnection time over a real PLC and Modbus fieldbus.',
                 },
               ],
             },
