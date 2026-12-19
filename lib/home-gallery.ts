@@ -34,10 +34,10 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     year: resolveProjectYear('filtra', '2026'),
     href: '/work/filtra',
     image: '/media/home/hero-filtra.jpg',
-    objectPosition: '62% 50%',
+    objectPosition: '50% 52%',
     alt: {
-      zh: '幽暗清水混凝土廊道中，一名身着深色工装的工人推开晨光微雾中的高门',
-      en: 'A worker in plain dark workwear stepping from a dim raw concrete threshold toward a doorway of pale morning daylight',
+      zh: '纯净亮灰无影棚中静置的一对精工颗粒物防尘滤盒，珠光白外壳配太空灰金属卡口底座、博朗式同心微孔进气格栅、内部折叠滤纸与一条极细橙色密封腰线',
+      en: 'A pair of precision-engineered particulate respirator filter cartridges resting in a seamless cool-pearl light-gray cyclorama studio, with matte white shells, anodized gray bayonet mounts, concentric micro-perforated intake grilles, pleated HEPA cores, and a hairline signal-orange gasket',
     },
     category: {
       zh: '软硬协同系统',
@@ -62,10 +62,10 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     year: resolveProjectYear('renbo-oil-mist', '2026'),
     href: '/work/renbo-oil-mist',
     image: '/media/home/hero-renbo.jpg',
-    objectPosition: '60% 50%',
+    objectPosition: '50% 50%',
     alt: {
-      zh: '安静洁净的混凝土精密车间内，清晨日光穿过高窗照亮空气中将散未散的薄雾',
-      en: 'Morning daylight pouring through horizontal clerestory windows across a serene concrete workshop filled with clearing mist',
+      zh: '黑曜底高密度生成艺术流体丝线：左侧深蓝回旋涡流间点缀闪烁琥珀金砂微粒，向右舒展为澄亮流动的钴蓝与冰青波纹',
+      en: 'A dense algorithmic curl-noise flow field on velvety obsidian black, with metallic amber-gold micro-particles swirling in left-hand eddies and clearing into luminous cobalt and cyan wave streamlines to the right',
     },
     category: {
       zh: '工业触控 HMI',
@@ -90,10 +90,10 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     year: resolveProjectYear('schneider-electric', '2025'),
     href: '/work/schneider-electric',
     image: '/media/home/hero-schneider.jpg',
-    objectPosition: '64% 50%',
+    objectPosition: '50% 50%',
     alt: {
-      zh: '柔和斜光照耀在哑光深灰金属与磨砂玻璃模数面板上，一只手轻触玻璃边缘',
-      en: 'Angled daylight across a modular grid of matte dark anodized metal and frosted glass slabs touched gently by a human hand',
+      zh: '数字艺术风格派平面光屏构成：利落纯黑正交线切分高饱和翠绿、亮绿、炽烈朱红、太阳黄、纯白与正中深黑矩形',
+      en: 'A luminous digital De Stijl orthogonal light-panel composition dividing electric emerald green, bright green, blazing vermilion red, solar yellow, crisp white, and a central obsidian-black rectangle',
     },
     category: {
       zh: '多分辨率系统',
