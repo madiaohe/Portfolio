@@ -17,10 +17,10 @@ import type { PublishedProject } from '@/lib/projects';
 import type { EditorialSpecimenId } from '@/lib/writing';
 import { ProjectPrototypeOverlay } from './project-prototype-overlay';
 import {
+  SchneiderContrastSpecimen,
   SchneiderGuardrailsSpecimen,
   SchneiderLightPolaritySpecimen,
-  SchneiderPrinciplesSpecimen,
-  SchneiderRadialScaleSpecimen,
+  SchneiderScaleCutsSpecimen,
   SchneiderScaleFloorSpecimen,
   SchneiderTouchErgonomicsSpecimen,
   SchneiderVisualErgonomicsSpecimen,
@@ -70,10 +70,10 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <SchneiderVisualErgonomicsSpecimen language={language} />;
     case 'schneider-scale-floor':
       return <SchneiderScaleFloorSpecimen language={language} />;
-    case 'schneider-principles':
-      return <SchneiderPrinciplesSpecimen language={language} />;
-    case 'schneider-radial-scale':
-      return <SchneiderRadialScaleSpecimen language={language} />;
+    case 'schneider-scale-cuts':
+      return <SchneiderScaleCutsSpecimen language={language} />;
+    case 'schneider-contrast':
+      return <SchneiderContrastSpecimen language={language} />;
     case 'schneider-light-polarity':
       return <SchneiderLightPolaritySpecimen language={language} />;
     case 'schneider-guardrails':
@@ -336,16 +336,16 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                       block.id === 'schneider-ergo-touch' ||
                       block.id === 'schneider-ergo-vision' ||
                       block.id === 'schneider-scale-floor' ||
-                      block.id === 'schneider-principles' ||
+                      block.id === 'schneider-scale-cuts' ||
+                      block.id === 'schneider-contrast' ||
+                      block.id === 'schneider-light-polarity' ||
                       block.id === 'schneider-guardrails';
                     return (
                       <figure key={index} className="editorial-specimen">
                         {isBareGrid ? (
                           renderSpecimen(block.id, language)
                         ) : (
-                          <div
-                            className={`editorial-specimen__frame ${block.id === 'schneider-radial-scale' ? 'editorial-specimen__frame--flush-top' : ''}`}
-                          >
+                          <div className="editorial-specimen__frame">
                             {renderSpecimen(block.id, language)}
                           </div>
                         )}

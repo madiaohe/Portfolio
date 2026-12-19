@@ -1,9 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
-import { Moon, RotateCcw, Sun } from 'lucide-react';
-import { RadialDial, type RadialDialItem } from '@/components/ui/radial-dial';
+import { useState } from 'react';
 import type { HomeLanguage } from '@/lib/home-copy';
 import './schneider-specimens.css';
 
@@ -138,7 +136,7 @@ const SCHNEIDER_PANELS: readonly PanelSpec[] = [
     actualFontPx: 15.5,
     relWidthPct: 64,
     image: '/media/schneider-electric/plate-1024x600-light.png',
-    dialSub: { zh: '29.6% · 第 1 次舍弃', en: '29.6% · Cut 01' },
+    dialSub: { zh: '29.6% · 第 1 次减法', en: '29.6% · Cut 01' },
     headline: {
       zh: '第 1 次舍弃：三列收成两列，绝不截断卡片文字',
       en: 'Cut 01: three columns fold into two—zero truncated labels',
@@ -170,7 +168,7 @@ const SCHNEIDER_PANELS: readonly PanelSpec[] = [
     actualFontPx: 14,
     relWidthPct: 54,
     image: '/media/schneider-electric/plate-800x480-light.png',
-    dialSub: { zh: '18.5% · 第 2 次舍弃', en: '18.5% · Cut 02' },
+    dialSub: { zh: '18.5% · 第 2 次减法', en: '18.5% · Cut 02' },
     headline: {
       zh: '第 2 次舍弃：顶栏先去掉文字，保住侧栏和主区',
       en: 'Cut 02: top status drops words first to keep header calm',
@@ -202,7 +200,7 @@ const SCHNEIDER_PANELS: readonly PanelSpec[] = [
     actualFontPx: 11,
     relWidthPct: 44,
     image: '/media/schneider-electric/plate-480x272-light.png',
-    dialSub: { zh: '6.3% · 第 3 次舍弃', en: '6.3% · Cut 03' },
+    dialSub: { zh: '6.3% · 第 3 次减法', en: '6.3% · Cut 03' },
     headline: {
       zh: '第 3 次舍弃：侧栏收成 48 px 纯图标轨，90% 留给工作区',
       en: 'Cut 03: 48 px icon rail frees 90% of the screen for work',
@@ -921,12 +919,6 @@ export function SchneiderVisualErgonomicsSpecimen({
             </text>
           </svg>
         </div>
-
-        <div className="sp-ergo-tile__label">
-          {zh
-            ? '视角示意 · 16′ 清晰底线与 7′ 等比缩放对照（严格等比）'
-            : 'VISUAL ANGLE · 16′ ISO FLOOR VS 7′ LINEAR SCALING (EXACT RATIO)'}
-        </div>
       </div>
 
       {/* Quiet technical annotation strip underneath */}
@@ -999,9 +991,6 @@ export function SchneiderScaleFloorSpecimen({
       {/* Band 2: Full-width proportional 6-screen nested wireframe */}
       <div className="sp-floor__blueprint">
         <div className="sp-floor__blueprint-meta">
-          <span className="sp-mono">
-            {zh ? '物理分辨率等比嵌套' : 'PROPORTIONAL RESOLUTION OVERLAY'}
-          </span>
           <span className="sp-mono sp-floor__blueprint-area">
             {zh ? `面积 ${current.areaPct}` : `${current.areaPct} area`}
           </span>
@@ -1155,74 +1144,176 @@ export function SchneiderScaleFloorSpecimen({
         </svg>
       </div>
 
-      {/* Band 3: Shared-baseline 1:1 button height comparator crossed by an exact 28 px datum line */}
+      {/* Band 3: Spacious 2-column 1:1 button comparator with live CAD height calipers */}
       <div className="sp-floor__compare">
-        {/* Left cell: Naive proportional scaling */}
+        {/* Left column: Linear proportional scaling */}
         <div className={`sp-floor__cell ${naiveFails ? 'is-fail' : ''}`}>
-          <div className="sp-floor__cell-head">
-            <span className="sp-floor__cell-label">
-              {zh ? '等比缩放' : 'Linear Scaling'}
-            </span>
-            <span className="sp-floor__cell-num">{current.naiveBtnPx} px</span>
-          </div>
+          <span className="sp-floor__cell-title">
+            {zh ? '等比缩放' : 'Linear scaling'}
+          </span>
 
           <div className="sp-floor__stage">
-            <div
-              className="sp-floor__mock-btn is-naive"
-              style={{
-                height: `${current.naiveBtnPx}px`,
-                paddingInline: `${Math.max(6, Math.round(current.naiveBtnPx * 0.34))}px`,
-                fontSize: `${Math.max(5.25, current.naiveFontPx)}px`,
-              }}
-            >
-              To Run Mode
-            </div>
-          </div>
+            <div className="sp-floor__specimen-row">
+              <div
+                className="sp-floor__mock-btn is-naive"
+                style={{
+                  height: `${current.naiveBtnPx}px`,
+                  paddingInline: `${Math.max(6, Math.round(current.naiveBtnPx * 0.34))}px`,
+                  fontSize: `${Math.max(5.25, current.naiveFontPx)}px`,
+                }}
+              >
+                To Run Mode
+              </div>
 
-          <div className="sp-floor__cell-foot">
-            <span
-              className={`sp-mono sp-floor__cell-body ${naiveTextFails ? 'is-fail' : ''}`}
-            >
-              {zh
-                ? `正文 ${current.naiveFontPx} px`
-                : `Body ${current.naiveFontPx} px`}
-            </span>
+              {/* Exact 1:1 CAD caliper locked to top & bottom of the naive button */}
+              <svg
+                width="24"
+                height={current.naiveBtnPx}
+                className="sp-floor__caliper-svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <marker
+                    id="floor-cal-naive"
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="5"
+                    markerHeight="5"
+                    orient="auto-start-reverse"
+                  >
+                    <path
+                      d="M 1 1.6 L 7 4 L 1 6.4 Z"
+                      fill={naiveFails ? '#dc2626' : '#767672'}
+                    />
+                  </marker>
+                </defs>
+                <line
+                  x1="5"
+                  y1="0.5"
+                  x2="23"
+                  y2="0.5"
+                  stroke={naiveFails ? '#dc2626' : '#8a8a86'}
+                  strokeOpacity="0.45"
+                  strokeWidth="0.75"
+                />
+                <line
+                  x1="5"
+                  y1={current.naiveBtnPx - 0.5}
+                  x2="23"
+                  y2={current.naiveBtnPx - 0.5}
+                  stroke={naiveFails ? '#dc2626' : '#8a8a86'}
+                  strokeOpacity="0.45"
+                  strokeWidth="0.75"
+                />
+                <line
+                  x1="19"
+                  y1="1"
+                  x2="19"
+                  y2={current.naiveBtnPx - 1}
+                  stroke={naiveFails ? '#dc2626' : '#767672'}
+                  strokeWidth="0.95"
+                  markerStart="url(#floor-cal-naive)"
+                  markerEnd="url(#floor-cal-naive)"
+                />
+              </svg>
+
+              <div className="sp-floor__readout">
+                <span className="sp-floor__readout-main">
+                  {current.naiveBtnPx} px
+                </span>
+                <span
+                  className={`sp-floor__readout-sub ${naiveTextFails ? 'is-fail' : ''}`}
+                >
+                  {zh
+                    ? `正文 ${current.naiveFontPx} px`
+                    : `Body ${current.naiveFontPx} px`}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Right cell: Semantic density tier */}
+        {/* Right column: Semantic density tier */}
         <div className="sp-floor__cell is-pass">
-          <div className="sp-floor__cell-head">
-            <span className="sp-floor__cell-label">
-              {zh ? `分档密度 · ${current.tier}` : `Density · ${current.tier}`}
-            </span>
-            <span className="sp-floor__cell-num is-accent">
-              {current.actualBtnPx} px
-            </span>
-          </div>
+          <span className="sp-floor__cell-title">
+            {zh ? `分档密度 · ${current.tier}` : `Density · ${current.tier}`}
+          </span>
 
           <div className="sp-floor__stage">
-            <div
-              className="sp-floor__mock-btn is-actual"
-              style={{
-                height: `${current.actualBtnPx}px`,
-                paddingInline: `${Math.max(12, Math.round(current.actualBtnPx * 0.36))}px`,
-                fontSize: `${current.actualFontPx}px`,
-              }}
-            >
-              To Run Mode
-            </div>
-            <span className="sp-floor__datum-label" aria-hidden="true">
-              {zh ? '28 px 下限' : '28 px floor'}
-            </span>
-          </div>
+            <div className="sp-floor__specimen-row">
+              <div
+                className="sp-floor__mock-btn is-actual"
+                style={{
+                  height: `${current.actualBtnPx}px`,
+                  paddingInline: `${Math.max(12, Math.round(current.actualBtnPx * 0.36))}px`,
+                  fontSize: `${current.actualFontPx}px`,
+                }}
+              >
+                To Run Mode
+              </div>
 
-          <div className="sp-floor__cell-foot">
-            <span className="sp-mono sp-floor__cell-body">
-              {zh
-                ? `正文 ${current.actualFontPx} px`
-                : `Body ${current.actualFontPx} px`}
-            </span>
+              {/* Exact 1:1 CAD caliper locked to top & bottom of the density-floor button */}
+              <svg
+                width="24"
+                height={current.actualBtnPx}
+                className="sp-floor__caliper-svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <marker
+                    id="floor-cal-actual"
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="5"
+                    markerHeight="5"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 1 1.6 L 7 4 L 1 6.4 Z" fill="#ff670d" />
+                  </marker>
+                </defs>
+                <line
+                  x1="5"
+                  y1="0.5"
+                  x2="23"
+                  y2="0.5"
+                  stroke="#ff670d"
+                  strokeOpacity="0.45"
+                  strokeWidth="0.75"
+                />
+                <line
+                  x1="5"
+                  y1={current.actualBtnPx - 0.5}
+                  x2="23"
+                  y2={current.actualBtnPx - 0.5}
+                  stroke="#ff670d"
+                  strokeOpacity="0.45"
+                  strokeWidth="0.75"
+                />
+                <line
+                  x1="19"
+                  y1="1"
+                  x2="19"
+                  y2={current.actualBtnPx - 1}
+                  stroke="#ff670d"
+                  strokeWidth="0.95"
+                  markerStart="url(#floor-cal-actual)"
+                  markerEnd="url(#floor-cal-actual)"
+                />
+              </svg>
+
+              <div className="sp-floor__readout">
+                <span className="sp-floor__readout-main is-accent">
+                  {current.actualBtnPx} px
+                </span>
+                <span className="sp-floor__readout-sub">
+                  {zh
+                    ? `正文 ${current.actualFontPx} px`
+                    : `Body ${current.actualFontPx} px`}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1231,387 +1322,238 @@ export function SchneiderScaleFloorSpecimen({
 }
 
 /* =====================================================================
-   Principles 2×2 Grid — Devouring Details Monochrome + Braun Orange Cards
+   Specimen 02 — Minimalist 6-Panel Structural Subtraction Plate (Tabs)
+   Single 0px-radius #f7f7f7 matte gray slab holding only the flush
+   6-panel Tabs and the real prototype screen in relative scale.
    ===================================================================== */
-export function SchneiderPrinciplesSpecimen({
-  language,
-}: {
-  language: HomeLanguage;
-}) {
-  const zh = language === 'zh';
-
-  const cards = [
-    {
-      code: '01 · PHYSICAL FLOOR',
-      title: zh
-        ? '控件停在 28 px，手指不会变细'
-        : 'Controls stop at 28 px—fingers do not shrink',
-      svg: (
-        <svg viewBox="0 0 240 130" width="240" height="130" aria-hidden="true">
-          {/* Touch fingertip envelope */}
-          <circle
-            cx="120"
-            cy="65"
-            r="34"
-            fill="none"
-            stroke="#171717"
-            strokeWidth="1.2"
-            strokeDasharray="3 3"
-          />
-          {/* Caliper floor rails */}
-          <line
-            x1="44"
-            y1="49"
-            x2="196"
-            y2="49"
-            stroke="#171717"
-            strokeWidth="1"
-          />
-          <line
-            x1="44"
-            y1="81"
-            x2="196"
-            y2="81"
-            stroke="#171717"
-            strokeWidth="1"
-          />
-          {/* Locked minimum hit target in Braun orange */}
-          <rect x="86" y="49" width="68" height="32" rx="4" fill="#ff670d" />
-          <line
-            x1="56"
-            y1="49"
-            x2="56"
-            y2="81"
-            stroke="#171717"
-            strokeWidth="1.2"
-          />
-          <circle cx="56" cy="49" r="2.2" fill="#171717" />
-          <circle cx="56" cy="81" r="2.2" fill="#171717" />
-        </svg>
-      ),
-    },
-    {
-      code: '02 · SPATIAL INVARIANT',
-      title: zh
-        ? '6 块屏缩放，三大主域坐标永不挪位'
-        : 'Across 6 screens, the 3 domain coordinates never move',
-      svg: (
-        <svg viewBox="0 0 240 130" width="240" height="130" aria-hidden="true">
-          {/* Outer nested frames */}
-          <rect
-            x="52"
-            y="24"
-            width="136"
-            height="82"
-            fill="none"
-            stroke="#171717"
-            strokeWidth="1.2"
-          />
-          <rect
-            x="52"
-            y="24"
-            width="96"
-            height="58"
-            fill="none"
-            stroke="#171717"
-            strokeWidth="1"
-            strokeDasharray="2 3"
-          />
-          <rect
-            x="52"
-            y="24"
-            width="60"
-            height="38"
-            fill="none"
-            stroke="#171717"
-            strokeWidth="1.1"
-          />
-          {/* Locked left rail & top bar coordinate */}
-          <rect
-            x="52"
-            y="24"
-            width="14"
-            height="82"
-            fill="#ff670d"
-            fillOpacity="0.18"
-            stroke="#ff670d"
-            strokeWidth="1.4"
-          />
-          <line
-            x1="66"
-            y1="36"
-            x2="188"
-            y2="36"
-            stroke="#ff670d"
-            strokeWidth="1.4"
-          />
-          <circle cx="59" cy="46" r="2.5" fill="#ff670d" />
-          <circle cx="59" cy="58" r="2.5" fill="#171717" />
-          <circle cx="59" cy="70" r="2.5" fill="#171717" />
-        </svg>
-      ),
-    },
-    {
-      code: '03 · POLARITY SWAP',
-      title: zh
-        ? '日夜对调品牌绿，只为把第一焦点留给红警'
-        : 'Swap green day/night so red fault alerts always win',
-      svg: (
-        <svg viewBox="0 0 240 130" width="240" height="130" aria-hidden="true">
-          {/* Left light panel vs Right dark panel */}
-          <rect
-            x="46"
-            y="30"
-            width="66"
-            height="70"
-            rx="4"
-            fill="#ffffff"
-            stroke="#171717"
-            strokeWidth="1.2"
-          />
-          <rect
-            x="128"
-            y="30"
-            width="66"
-            height="70"
-            rx="4"
-            fill="#171717"
-            stroke="#171717"
-            strokeWidth="1.2"
-          />
-          {/* Inverted horizontal bars */}
-          <rect
-            x="56"
-            y="42"
-            width="46"
-            height="8"
-            rx="1.5"
-            fill="#171717"
-            fillOpacity="0.16"
-          />
-          <rect
-            x="138"
-            y="42"
-            width="46"
-            height="8"
-            rx="1.5"
-            fill="#ffffff"
-            fillOpacity="0.22"
-          />
-          {/* Swap arrows */}
-          <path
-            d="M115 58 L125 58 M125 72 L115 72"
-            stroke="#171717"
-            strokeWidth="1.2"
-          />
-          {/* Alert dot stays highest priority on both sides */}
-          <circle cx="94" cy="80" r="7" fill="#ff670d" />
-          <circle cx="176" cy="80" r="7" fill="#ff670d" />
-        </svg>
-      ),
-    },
-    {
-      code: '04 · HARD GUARDRAILS',
-      title: zh
-        ? '不靠工程师小心，用物理闸门挡住最贵的错'
-        : 'Block costly mistakes at the boundary, not by memory',
-      svg: (
-        <svg viewBox="0 0 240 130" width="240" height="130" aria-hidden="true">
-          {/* Input stream approaching guardrail */}
-          <line
-            x1="46"
-            y1="65"
-            x2="132"
-            y2="65"
-            stroke="#171717"
-            strokeWidth="1.4"
-          />
-          <circle cx="64" cy="65" r="3" fill="#171717" />
-          <circle cx="92" cy="65" r="3" fill="#171717" />
-          <circle cx="120" cy="65" r="4" fill="#ff670d" />
-          {/* Hard vertical stop gate */}
-          <line
-            x1="136"
-            y1="30"
-            x2="136"
-            y2="100"
-            stroke="#ff670d"
-            strokeWidth="2.4"
-          />
-          {/* Blocked / deflected trajectory */}
-          <path
-            d="M136 65 L164 40"
-            stroke="#171717"
-            strokeWidth="1.1"
-            strokeDasharray="3 3"
-          />
-          <path
-            d="M136 65 L188 65"
-            stroke="#171717"
-            strokeWidth="1"
-            strokeOpacity="0.2"
-            strokeDasharray="2 4"
-          />
-          <rect
-            x="156"
-            y="74"
-            width="38"
-            height="20"
-            rx="3"
-            fill="none"
-            stroke="#171717"
-            strokeWidth="1.1"
-          />
-          <text
-            x="175"
-            y="88"
-            textAnchor="middle"
-            fill="#171717"
-            fontSize="9"
-            fontFamily="ui-monospace, monospace"
-          >
-            0–255
-          </text>
-        </svg>
-      ),
-    },
-  ];
-
-  return (
-    <div className="sp-principles">
-      {cards.map((card) => (
-        <article key={card.code} className="sp-principles__card">
-          <div className="sp-principles__graphic">{card.svg}</div>
-          <div className="sp-principles__meta">
-            <span className="sp-principles__code">{card.code}</span>
-            <p className="sp-principles__title">{card.title}</p>
-          </div>
-        </article>
-      ))}
-    </div>
-  );
-}
-
-/* =====================================================================
-   Specimen 02 — Radial Scale Timeline (6-Panel Structural Subtraction)
-   ===================================================================== */
-export function SchneiderRadialScaleSpecimen({
+export function SchneiderScaleCutsSpecimen({
   language,
 }: {
   language: HomeLanguage;
 }) {
   const zh = language === 'zh';
   const [activeIdx, setActiveIdx] = useState(0);
-  const [inspectFull, setInspectFull] = useState(false);
-
-  const dialItems: RadialDialItem[] = SCHNEIDER_PANELS.map((panel) => ({
-    id: panel.id,
-    title: panel.label,
-    subtitle: panel.dialSub[language],
-  }));
 
   const current = SCHNEIDER_PANELS[activeIdx];
 
   return (
-    <RadialDial
-      items={dialItems}
-      activeIndex={activeIdx}
-      onChange={setActiveIdx}
-      specimenLabel="SCALE TIMELINE"
-      ariaLabel={zh ? '六档分辨率弧形刻度盘' : 'Six-resolution radial dial'}
-      prevLabel={zh ? '上一档更大屏幕' : 'Previous larger panel'}
-      nextLabel={zh ? '下一档更小屏幕' : 'Next smaller panel'}
-    >
-      <div className="sp-radial-body">
-        {/* Relative scale frame vs 100% inspect toggle */}
-        <div className="sp-radial__toolbar">
-          <span className="sp-radial__drag-hint">
-            {zh
-              ? '拖动弧形刻度或点选分辨率，观察结构如何收敛'
-              : 'Drag the arc or click any panel to inspect convergence'}
-          </span>
-          <fieldset
-            className="sp-segmented"
-            aria-label={zh ? '视图比例切换' : 'Scale mode'}
-          >
+    <div className="sp-cuts">
+      {/* Integrated 6-panel tabs directly inside the matte gray slab */}
+      <div
+        className="sp-cuts__rail"
+        role="tablist"
+        aria-label={
+          zh
+            ? '按分辨率切换查看结构减法'
+            : 'Switch panel resolution to inspect cuts'
+        }
+      >
+        {SCHNEIDER_PANELS.map((panel, index) => {
+          const active = index === activeIdx;
+          return (
             <button
+              key={panel.id}
               type="button"
-              className={`sp-segmented__btn ${!inspectFull ? 'is-active' : ''}`}
-              aria-pressed={!inspectFull}
-              onClick={() => setInspectFull(false)}
+              role="tab"
+              aria-selected={active}
+              className={`sp-cuts__tab ${active ? 'is-active' : ''}`}
+              onClick={() => setActiveIdx(index)}
             >
-              {zh ? '相对尺度' : 'Relative scale'}
+              <span>{panel.label}</span>
+              {panel.isCut ? (
+                <span className="sp-cuts__tab-dot" aria-hidden="true" />
+              ) : null}
             </button>
-            <button
-              type="button"
-              className={`sp-segmented__btn ${inspectFull ? 'is-active' : ''}`}
-              aria-pressed={inspectFull}
-              onClick={() => setInspectFull(true)}
-            >
-              {zh ? '放大检视' : 'Inspect 100%'}
-            </button>
-          </fieldset>
-        </div>
+          );
+        })}
+      </div>
 
-        {/* Visual screen stage with dashed 1920×1080 ghost envelope behind */}
-        <div className="sp-radial__viewport">
-          {!inspectFull && current.id !== '1920x1080' ? (
-            <div className="sp-radial__ghost" aria-hidden="true">
-              <span>1920 × 1080 · 100%</span>
-            </div>
-          ) : null}
-
-          <div
-            className="sp-radial__bezel"
-            style={{
-              width: inspectFull ? '100%' : `${current.relWidthPct}%`,
-            }}
-          >
-            <Image
-              key={current.image}
-              src={current.image}
-              alt={`Schneider Electric HMI at ${current.label}`}
-              width={current.width}
-              height={current.height}
-              sizes="(max-width: 960px) 100vw, 820px"
-              className="sp-radial__img"
-              unoptimized
-            />
+      {/* Real prototype screen inside the same matte gray surface */}
+      <div className="sp-cuts__viewport">
+        {current.id !== '1920x1080' ? (
+          <div className="sp-cuts__ghost" aria-hidden="true">
+            <span>1920 × 1080 · 100%</span>
           </div>
-        </div>
+        ) : null}
 
-        {/* Editorial notes directly beneath the screen (Devouring Details style) */}
-        <div className="sp-radial__notes">
-          <h3 className="sp-radial__headline">{current.headline[language]}</h3>
-
-          <div className="sp-radial__ledger">
-            <div className="sp-radial__ledger-item">
-              <span className="sp-radial__ledger-key">
-                {zh ? '锁死不动' : 'LOCKED'}
-              </span>
-              <span className="sp-radial__ledger-val">
-                {current.locked[language]}
-              </span>
-            </div>
-            <div className="sp-radial__ledger-item">
-              <span className="sp-radial__ledger-key is-accent">
-                {zh ? '本档舍弃' : 'LET GO'}
-              </span>
-              <span className="sp-radial__ledger-val">
-                {current.dropped[language]}
-              </span>
-            </div>
-          </div>
-
-          <p className="sp-radial__detail">{current.detail[language]}</p>
+        <div
+          className="sp-cuts__frame"
+          style={{
+            width: `${current.relWidthPct}%`,
+          }}
+        >
+          <Image
+            key={current.image}
+            src={current.image}
+            alt={`Schneider Electric HMI at ${current.label}`}
+            width={current.width}
+            height={current.height}
+            sizes="(max-width: 960px) 100vw, 820px"
+            className="sp-cuts__img"
+            unoptimized
+          />
         </div>
       </div>
-    </RadialDial>
+    </div>
   );
 }
 
 /* =====================================================================
-   Specimen 03 — Day / Night Green Polarity Inversion Interactive Plate
+   Specimen 03A — Day / Night Green Polarity Contrast Plate
+   Two-tile 0px-radius #f7f7f7 matte gray plate contrasting naive vs
+   swapped Schneider green tokens on real prototype card surfaces
+   (#FFFFFF day vs #181E21 night), marked with crisp ✕ / ✓ symbols.
+   ===================================================================== */
+function ContrastStatusMark({ pass }: { pass: boolean }) {
+  return (
+    <span
+      className={`sp-contrast__mark ${pass ? 'is-pass' : 'is-fail'}`}
+      aria-hidden="true"
+    >
+      {pass ? (
+        <svg viewBox="0 0 14 14" width="13" height="13" fill="none">
+          <path
+            d="M2.5 7.4 L5.7 10.6 L11.5 3.6"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 14 14" width="13" height="13" fill="none">
+          <path
+            d="M3.2 3.2 L10.8 10.8 M10.8 3.2 L3.2 10.8"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="square"
+          />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+export function SchneiderContrastSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  return (
+    <div className="sp-ergo-wrap">
+      <div className="sp-ergo-pair">
+        {/* Left tile: Daylight #FFFFFF surface */}
+        <div className="sp-ergo-tile sp-contrast-tile">
+          <div className="sp-contrast__body">
+            {/* Row 1: Naive bright green on white -> fails */}
+            <div className="sp-contrast__row">
+              <div className="sp-contrast__row-head">
+                <span className="sp-contrast__tag">
+                  {zh ? '直接套用亮绿' : 'Naive bright green'}
+                </span>
+                <ContrastStatusMark pass={false} />
+              </div>
+
+              <div className="sp-contrast__sample is-light">
+                <span
+                  className="sp-contrast__sample-text"
+                  style={{ color: '#3DCD58' }}
+                >
+                  ● 192.168.1.100 · Active
+                </span>
+              </div>
+            </div>
+
+            {/* Row 2: Swapped deep green on white -> passes */}
+            <div className="sp-contrast__row">
+              <div className="sp-contrast__row-head">
+                <span className="sp-contrast__tag is-pass">
+                  {zh ? '白班压为深绿' : 'Daylight deep green'}
+                </span>
+                <ContrastStatusMark pass />
+              </div>
+
+              <div className="sp-contrast__sample is-light">
+                <span
+                  className="sp-contrast__sample-text"
+                  style={{ color: '#008029' }}
+                >
+                  ● 192.168.1.100 · Active
+                </span>
+                <span className="sp-contrast__chip is-day-btn">
+                  To Run Mode
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right tile: Night #181E21 surface */}
+        <div className="sp-ergo-tile sp-contrast-tile">
+          <div className="sp-contrast__body">
+            {/* Row 1: Naive deep green on dark -> fails */}
+            <div className="sp-contrast__row">
+              <div className="sp-contrast__row-head">
+                <span className="sp-contrast__tag">
+                  {zh ? '直接沿用深绿' : 'Naive deep green'}
+                </span>
+                <ContrastStatusMark pass={false} />
+              </div>
+
+              <div className="sp-contrast__sample is-dark">
+                <span
+                  className="sp-contrast__sample-text"
+                  style={{ color: '#008029' }}
+                >
+                  ● 192.168.1.100 · Active
+                </span>
+              </div>
+            </div>
+
+            {/* Row 2: Swapped bright green on dark + deep ink button label -> passes */}
+            <div className="sp-contrast__row">
+              <div className="sp-contrast__row-head">
+                <span className="sp-contrast__tag is-pass">
+                  {zh ? '夜班提亮为亮绿' : 'Night bright green'}
+                </span>
+                <ContrastStatusMark pass />
+              </div>
+
+              <div className="sp-contrast__sample is-dark">
+                <span
+                  className="sp-contrast__sample-text"
+                  style={{ color: '#3DCD58' }}
+                >
+                  ● 192.168.1.100 · Active
+                </span>
+                <span className="sp-contrast__chip is-night-btn">
+                  To Run Mode
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Quiet single-line technical benchmark annotation strip underneath */}
+      <div className="sp-ergo-note">
+        <span>
+          {zh
+            ? '色彩对比度实测 · WCAG 2.1 & APCA'
+            : 'Contrast benchmark · WCAG 2.1 & APCA'}
+        </span>
+        <span className="sp-mono">WCAG AA ≥ 4.5 : 1 · APCA |Lc| ≥ 60</span>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   Specimen 03B — Minimalist Day / Night Real Prototype Tabs Slab (Opt A)
+   Single 0px-radius #f7f7f7 matte gray slab matching Chapter 02's Tabs:
+   integrated 2-tab hairline rail + clean full-width live HMI cross-fade.
    ===================================================================== */
 export function SchneiderLightPolaritySpecimen({
   language,
@@ -1624,42 +1566,33 @@ export function SchneiderLightPolaritySpecimen({
 
   return (
     <div className="sp-light">
-      <div className="sp-light__bar">
-        <div className="sp-light__context">
-          <span className="sp-mono">
-            {isDark
-              ? zh
-                ? '夜班暗室 · 低眩光深色主题'
-                : 'NIGHT SHIFT · LOW-GLARE DARK'
-              : zh
-                ? '白班强光 · 高对比浅色主题'
-                : 'DAY SHIFT · HIGH-CONTRAST LIGHT'}
-          </span>
-        </div>
-
+      <div
+        className="sp-light__rail"
+        role="tablist"
+        aria-label={zh ? '切换白班与夜班主题' : 'Switch day and night theme'}
+      >
         <button
           type="button"
-          role="switch"
-          aria-checked={isDark}
-          className={`sp-theme-toggle ${isDark ? 'is-dark' : ''}`}
-          onClick={() =>
-            setMode((prev) => (prev === 'light' ? 'dark' : 'light'))
-          }
+          role="tab"
+          aria-selected={!isDark}
+          className={`sp-light__tab ${!isDark ? 'is-active' : ''}`}
+          onClick={() => setMode('light')}
         >
-          <span className="sp-theme-toggle__opt">
-            <Sun size={13} strokeWidth={1.7} aria-hidden="true" />
-            <span>{zh ? '白班' : 'Day'}</span>
-          </span>
-          <span className="sp-theme-toggle__opt">
-            <Moon size={13} strokeWidth={1.7} aria-hidden="true" />
-            <span>{zh ? '夜班' : 'Night'}</span>
-          </span>
-          <span className="sp-theme-toggle__thumb" aria-hidden="true" />
+          {zh ? '白班 · 浅色主题' : 'Day · Light Theme'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isDark}
+          className={`sp-light__tab ${isDark ? 'is-active' : ''}`}
+          onClick={() => setMode('dark')}
+        >
+          {zh ? '夜班 · 深色主题' : 'Night · Dark Theme'}
         </button>
       </div>
 
-      {/* Live interactive cross-fade bezel */}
-      <div className={`sp-light__bezel ${isDark ? 'is-dark' : ''}`}>
+      {/* Live cross-fade real 1920×1080 HMI screens inside the same gray slab */}
+      <div className="sp-light__viewport">
         <Image
           src="/media/schneider-electric/plate-1920x1080-light.png"
           alt="Schneider Electric HMI in high-contrast light mode"
@@ -1679,81 +1612,15 @@ export function SchneiderLightPolaritySpecimen({
           unoptimized
         />
       </div>
-
-      {/* Color polarity inversion strip proving how red alert always wins */}
-      <div className="sp-light__tokens">
-        <div className="sp-light__token">
-          <span
-            className="sp-light__swatch"
-            style={{ background: isDark ? '#008029' : '#3DCD58' }}
-          />
-          <div>
-            <span className="sp-light__token-role">
-              {zh ? '大面积标识条' : 'LARGE BRAND CHROME'}
-            </span>
-            <span className="sp-light__token-val">
-              {isDark
-                ? zh
-                  ? '#008029 压暗防眩光'
-                  : '#008029 dimmed against glare'
-                : zh
-                  ? '#3DCD58 强光保持辨识'
-                  : '#3DCD58 visible in overhead light'}
-            </span>
-          </div>
-        </div>
-
-        <div className="sp-light__token">
-          <span
-            className="sp-light__swatch"
-            style={{ background: isDark ? '#3DCD58' : '#008029' }}
-          />
-          <div>
-            <span className="sp-light__token-role">
-              {zh ? '小字与指示灯' : 'TEXT & INDICATORS'}
-            </span>
-            <span className="sp-light__token-val">
-              {isDark
-                ? zh
-                  ? '#3DCD58 提亮确保易读'
-                  : '#3DCD58 lifted for legibility'
-                : zh
-                  ? '#008029 加深确保对比'
-                  : '#008029 deepened for contrast'}
-            </span>
-          </div>
-        </div>
-
-        <div className="sp-light__token is-priority">
-          <span
-            className="sp-light__swatch"
-            style={{ background: isDark ? '#F05252' : '#C81E1E' }}
-          />
-          <div>
-            <span className="sp-light__token-role">
-              {zh ? '故障告警卡 · 第一权重' : 'FAULT ALERT · TOP PRIORITY'}
-            </span>
-            <span className="sp-light__token-val">
-              {zh
-                ? '日夜锁定最高视觉优先级'
-                : 'Always the first element you see'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="sp-floor__footer">
-        <span className="sp-signature">POLARITY SPECIMEN</span>
-        <span className="sp-mono">
-          {isDark ? 'NIGHT · #090B0C' : 'DAY · #EEF0F2'}
-        </span>
-      </div>
     </div>
   );
 }
 
 /* =====================================================================
-   Specimen 04 — Hands-On Field Guardrails (2-Up Live Micro-Specimens)
+   Specimen 04 — Minimalist Field Guardrails Tabs Slab (Option A)
+   Single 0px-radius #f7f7f7 matte gray slab matching Specimens 02 & 03B:
+   integrated 2-tab hairline rail + pixel-registered real Offline/Network
+   prototype screens for Unsaved Changes Gate & 0–255 Numeric Keypad.
    ===================================================================== */
 export function SchneiderGuardrailsSpecimen({
   language,
@@ -1761,346 +1628,55 @@ export function SchneiderGuardrailsSpecimen({
   language: HomeLanguage;
 }) {
   const zh = language === 'zh';
-
-  // Guard 1: Unsaved Navigation Interception live simulation
-  const [guardDirty, setGuardDirty] = useState(true);
-  const [activeNav, setActiveNav] = useState<
-    'Offline' | 'System' | 'Diagnostics'
-  >('Offline');
-  const [pendingNav, setPendingNav] = useState<'System' | 'Diagnostics' | null>(
-    null,
-  );
-  const [guardNote, setGuardNote] = useState<
-    'idle' | 'blocked' | 'saved' | 'discarded'
-  >('idle');
-
-  const handleNavClick = (target: 'Offline' | 'System' | 'Diagnostics') => {
-    if (target === activeNav) return;
-    if (guardDirty) {
-      setPendingNav(target === 'Offline' ? null : target);
-      setGuardNote('blocked');
-      return;
-    }
-    setActiveNav(target);
-  };
-
-  const resetGuard1 = () => {
-    setGuardDirty(true);
-    setActiveNav('Offline');
-    setPendingNav(null);
-    setGuardNote('idle');
-  };
-
-  // Guard 2: 0–255 Bounded Numeric Keypad live simulation
-  const [octet, setOctet] = useState('192');
-  const [rejectedVal, setRejectedVal] = useState<string | null>(null);
-  const [committed, setCommitted] = useState(false);
-  const rejectTimerRef = useRef<number | null>(null);
-
-  useEffect(
-    () => () => {
-      if (rejectTimerRef.current !== null) {
-        window.clearTimeout(rejectTimerRef.current);
-      }
-    },
-    [],
-  );
-
-  const flashReject = (attempted: string) => {
-    setRejectedVal(attempted);
-    if (rejectTimerRef.current !== null) {
-      window.clearTimeout(rejectTimerRef.current);
-    }
-    rejectTimerRef.current = window.setTimeout(() => {
-      setRejectedVal(null);
-      rejectTimerRef.current = null;
-    }, 1500);
-  };
-
-  const handleKeyPress = (digit: string) => {
-    setCommitted(false);
-    const candidate = octet === '0' ? digit : `${octet}${digit}`;
-    const num = Number(candidate);
-    if (candidate.length > 3 || !Number.isFinite(num) || num > 255) {
-      flashReject(candidate);
-      return;
-    }
-    setRejectedVal(null);
-    setOctet(candidate);
-  };
-
-  const handleBackspace = () => {
-    setCommitted(false);
-    setRejectedVal(null);
-    setOctet((prev) => (prev.length <= 1 ? '0' : prev.slice(0, -1)));
-  };
-
-  const handleClear = () => {
-    setCommitted(false);
-    setRejectedVal(null);
-    setOctet('0');
-  };
+  const [tab, setTab] = useState<'unsaved' | 'keypad'>('unsaved');
+  const isKeypad = tab === 'keypad';
 
   return (
-    <div className="sp-guards">
-      {/* Left micro-specimen: Unsaved Changes Guard */}
-      <div className="sp-guard-card">
-        <div className="sp-guard-card__head">
-          <span className="sp-guard-card__code">
-            GUARD 01 · UNSAVED INTERCEPT
-          </span>
-          <button
-            type="button"
-            className="sp-guard-card__reset"
-            onClick={resetGuard1}
-            aria-label={zh ? '重置未保存拦截演示' : 'Reset unsaved guard demo'}
-          >
-            <RotateCcw size={12} strokeWidth={1.7} aria-hidden="true" />
-            <span>{zh ? '重置' : 'Reset'}</span>
-          </button>
-        </div>
-
-        <p className="sp-guard-card__prompt">
-          {guardNote === 'blocked'
-            ? zh
-              ? '误触已被拦截：必须明确选择放弃、取消或保存。'
-              : 'Slip intercepted—must explicitly discard, cancel, or save.'
-            : guardNote === 'saved'
-              ? zh
-                ? '已保存并安全切换。点右上角「重置」可再试。'
-                : 'Saved and switched safely. Hit Reset to try again.'
-              : guardNote === 'discarded'
-                ? zh
-                  ? '已放弃修改并切换。点右上角「重置」可再试。'
-                  : 'Changes discarded. Hit Reset to try again.'
-                : zh
-                  ? '试着点击左侧 System，模拟改完 IP 后手滑误触侧栏。'
-                  : 'Click System on the left to simulate a gloved slip after editing IP.'}
-        </p>
-
-        {/* Mini live HMI screen */}
-        <div className="sp-mini-hmi">
-          <aside className="sp-mini-hmi__rail">
-            <div className="sp-mini-hmi__brand">Config</div>
-            {(['Offline', 'System', 'Diagnostics'] as const).map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={`sp-mini-hmi__nav ${activeNav === item ? 'is-active' : ''} ${item === 'System' && guardDirty && !pendingNav ? 'is-cue' : ''}`}
-                onClick={() => handleNavClick(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </aside>
-
-          <div className="sp-mini-hmi__canvas">
-            <div className="sp-mini-hmi__topbar">
-              <span className="sp-mini-hmi__crumb">
-                {activeNav} / {activeNav === 'Offline' ? 'Network' : 'Overview'}
-              </span>
-              <span
-                className={`sp-mini-hmi__pill ${guardDirty ? 'is-dirty' : 'is-clean'}`}
-              >
-                {guardDirty ? '• Unsaved' : '✓ Saved'}
-              </span>
-            </div>
-
-            <div className="sp-mini-hmi__field-row">
-              <span className="sp-mini-hmi__field-label">IP Address</span>
-              <div className="sp-mini-hmi__ip-boxes">
-                <span>192</span>
-                <span>168</span>
-                <span>1</span>
-                <span className={guardDirty ? 'is-edited' : ''}>108</span>
-              </div>
-            </div>
-
-            {pendingNav ? (
-              <dialog
-                open
-                className="sp-mini-modal__backdrop"
-                aria-label="Unsaved Changes"
-              >
-                <div className="sp-mini-modal">
-                  <p className="sp-mini-modal__title">⚠ Unsaved Changes</p>
-                  <p className="sp-mini-modal__desc">
-                    {zh
-                      ? `离开前是否保存对 Network 的修改？`
-                      : `Save changes to Network before switching to ${pendingNav}?`}
-                  </p>
-                  <div className="sp-mini-modal__actions">
-                    <button
-                      type="button"
-                      className="sp-mini-btn is-danger"
-                      onClick={() => {
-                        setGuardDirty(false);
-                        setActiveNav(pendingNav);
-                        setPendingNav(null);
-                        setGuardNote('discarded');
-                      }}
-                    >
-                      Discard
-                    </button>
-                    <button
-                      type="button"
-                      className="sp-mini-btn"
-                      onClick={() => {
-                        setPendingNav(null);
-                        setGuardNote('idle');
-                      }}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      className="sp-mini-btn is-primary"
-                      onClick={() => {
-                        setGuardDirty(false);
-                        setActiveNav(pendingNav);
-                        setPendingNav(null);
-                        setGuardNote('saved');
-                      }}
-                    >
-                      Save &amp; Leave
-                    </button>
-                  </div>
-                </div>
-              </dialog>
-            ) : null}
-          </div>
-        </div>
+    <div className="sp-light">
+      <div
+        className="sp-light__rail"
+        role="tablist"
+        aria-label={zh ? '切换查看现场防错机制' : 'Switch field guardrail view'}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!isKeypad}
+          className={`sp-light__tab ${!isKeypad ? 'is-active' : ''}`}
+          onClick={() => setTab('unsaved')}
+        >
+          {zh ? '未保存离页拦截' : 'Unsaved Changes Gate'}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={isKeypad}
+          className={`sp-light__tab ${isKeypad ? 'is-active' : ''}`}
+          onClick={() => setTab('keypad')}
+        >
+          {zh ? '0–255 专用数字键盘' : '0–255 Numeric Keypad'}
+        </button>
       </div>
 
-      {/* Right micro-specimen: 0–255 Bounded Numeric Keypad */}
-      <div className="sp-guard-card">
-        <div className="sp-guard-card__head">
-          <span className="sp-guard-card__code">GUARD 02 · 0–255 KEYPAD</span>
-          <button
-            type="button"
-            className="sp-guard-card__reset"
-            onClick={() => {
-              setOctet('192');
-              setRejectedVal(null);
-              setCommitted(false);
-            }}
-            aria-label={zh ? '重置数字键盘演示' : 'Reset keypad demo'}
-          >
-            <RotateCcw size={12} strokeWidth={1.7} aria-hidden="true" />
-            <span>{zh ? '重置' : 'Reset'}</span>
-          </button>
-        </div>
-
-        <p className="sp-guard-card__prompt">
-          {rejectedVal
-            ? zh
-              ? `已拦截「${rejectedVal}」：IP 段硬锁定 0–255，超限数字根本输不进去。`
-              : `Blocked “${rejectedVal}”: octets lock to 0–255 so invalid IPs cannot be entered.`
-            : committed
-              ? zh
-                ? `已确认写入有效值 ${octet}。点 Clr 再试试输入 300。`
-                : `Committed valid octet ${octet}. Press Clr and try entering 300.`
-              : zh
-                ? '直接在下方按键：试着点 Clr 后输入 3 0 0，感受物理范围硬限制。'
-                : 'Press Clr and try typing 3 0 0 below—invalid numbers are blocked at input.'}
-        </p>
-
-        <div className={`sp-keypad ${rejectedVal ? 'is-rejected' : ''}`}>
-          <div className="sp-keypad__head">
-            <span>IP Address — Octet 1</span>
-            <span
-              className={`sp-keypad__range ${rejectedVal ? 'is-alert' : ''}`}
-            >
-              Min: 0 | Max: 255
-            </span>
-          </div>
-
-          <div className="sp-keypad__display" aria-live="polite">
-            <span className="sp-keypad__val">{octet}</span>
-            {rejectedVal ? (
-              <span className="sp-keypad__reject-tag">
-                {zh ? `✕ ${rejectedVal} > 255` : `✕ ${rejectedVal} > 255`}
-              </span>
-            ) : committed ? (
-              <span className="sp-keypad__ok-tag">✓ OK</span>
-            ) : null}
-          </div>
-
-          <div className="sp-keypad__grid">
-            {['7', '8', '9'].map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="sp-keypad__key"
-                onClick={() => handleKeyPress(d)}
-              >
-                {d}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="sp-keypad__key is-fn"
-              onClick={handleBackspace}
-            >
-              BS
-            </button>
-
-            {['4', '5', '6'].map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="sp-keypad__key"
-                onClick={() => handleKeyPress(d)}
-              >
-                {d}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="sp-keypad__key is-fn"
-              onClick={handleClear}
-            >
-              Clr
-            </button>
-
-            {['1', '2', '3'].map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="sp-keypad__key"
-                onClick={() => handleKeyPress(d)}
-              >
-                {d}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="sp-keypad__key is-enter"
-              onClick={() => {
-                setRejectedVal(null);
-                setCommitted(true);
-              }}
-            >
-              Enter
-            </button>
-
-            <button
-              type="button"
-              className="sp-keypad__key is-zero"
-              onClick={() => handleKeyPress('0')}
-            >
-              0
-            </button>
-            <button
-              type="button"
-              className="sp-keypad__key is-disabled"
-              disabled
-              aria-hidden="true"
-            >
-              .
-            </button>
-          </div>
-        </div>
+      <div className="sp-light__viewport">
+        <Image
+          src="/media/schneider-electric/plate-unsaved-guard.png"
+          alt="Schneider Electric HMI Unsaved Changes three-way confirmation modal"
+          width={1600}
+          height={900}
+          sizes="(max-width: 960px) 100vw, 820px"
+          className={`sp-light__img ${!isKeypad ? 'is-visible' : ''}`}
+          unoptimized
+        />
+        <Image
+          src="/media/schneider-electric/plate-numeric-keypad.png"
+          alt="Schneider Electric HMI 0 to 255 bounded numeric keypad for IPv4 octet input"
+          width={1600}
+          height={900}
+          sizes="(max-width: 960px) 100vw, 820px"
+          className={`sp-light__img sp-light__img--overlay ${isKeypad ? 'is-visible' : ''}`}
+          unoptimized
+        />
       </div>
     </div>
   );

@@ -20,8 +20,8 @@ export type EditorialSpecimenId =
   | 'schneider-ergo-touch'
   | 'schneider-ergo-vision'
   | 'schneider-scale-floor'
-  | 'schneider-principles'
-  | 'schneider-radial-scale'
+  | 'schneider-scale-cuts'
+  | 'schneider-contrast'
   | 'schneider-light-polarity'
   | 'schneider-guardrails';
 

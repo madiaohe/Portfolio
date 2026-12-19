@@ -833,7 +833,7 @@ export const projects: Project[] = [
       {
         id: 'two-dead-ends',
         eyebrow: { zh: '01 · 物理边界', en: '01 · PHYSICAL BOUNDARY' },
-        shortTitle: { zh: '01 · 跨屏尺寸', en: '01 · Six Panels' },
+        shortTitle: { zh: '01 · 物理底线', en: '01 · Physical Floor' },
         heading: {
           zh: '6 种工业屏，为什么不能等比缩放，也不能分屏重做',
           en: 'Six Panels, and Why Neither Scaling Nor Bespoke Layouts Works',
@@ -889,98 +889,100 @@ export const projects: Project[] = [
         ],
       },
       {
-        id: 'four-rules',
-        eyebrow: { zh: '02 · 核心法则', en: '02 · FOUR RULES' },
-        shortTitle: { zh: '02 · 四条铁律', en: '02 · Four Rules' },
-        heading: {
-          zh: '锁死什么，放开什么',
-          en: 'What Stays Locked, What Gives Way',
-        },
-        blocks: [
-          {
-            type: 'statement',
-            text: {
-              zh: '像素少了 94%，控件又不肯再缩，整套系统只靠四条不可逾越的工业规则保持秩序。',
-              en: 'When 94% of pixels disappear while controls hold their floor, four non-negotiable rules hold the entire system together.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'schneider-principles',
-          },
-        ],
-      },
-      {
         id: 'scale-timeline',
-        eyebrow: { zh: '03 · 三次舍弃', en: '03 · THREE CUTS' },
-        shortTitle: { zh: '03 · 六屏刻度', en: '03 · Scale Dial' },
+        eyebrow: { zh: '02 · 三次减法', en: '02 · THREE CUTS' },
+        shortTitle: { zh: '02 · 三次减法', en: '02 · Three Cuts' },
         heading: {
-          zh: '屏幕越小，越要舍得',
-          en: 'The Smaller the Screen, the More You Let Go',
+          zh: '面积缩到只剩 6.3%，装不下的信息按什么顺序退场',
+          en: 'When Only 6.3% of the Area Remains, What Steps Back First',
         },
         blocks: [
           {
-            type: 'statement',
+            type: 'paragraph',
             text: {
-              zh: '规则只有一条：说明性文字可以分批退场，但入口一个不能少，坐标也一个不能挪。',
-              en: 'One rule governs every step down: descriptive text can leave in stages, but no entry point is ever removed or moved.',
+              zh: '守住 28 px 控件和 11 px 正文下限之后，马上会撞上第二个现实问题：屏幕面积从 1920 × 1080 一路缩到 480 × 272 只剩 6.3%，控件又不肯再缩，装不下的内容去哪？如果随意删减功能，或者把小屏入口塞进二级抽屉，跨机台调试的工程师就会找不到菜单。因此这套系统定下一条明确的取舍次序：三大功能域的相对位置与 8 张核心入口一个不动，辅助文字和并行列数按优先级分三次有序退场。',
+              en: 'Holding the 28 px control and 11 px text floors immediately triggers a second constraint: when screen area drops from 1920 × 1080 down to 6.3% on 480 × 272 while controls refuse to shrink further, something has to give. Cutting features or burying entries inside secondary drawers would break muscle memory across machines. The system therefore follows one clear priority order: keep all three primary domains and all eight entry cards locked in place, and retire parallel columns and secondary labels in three deliberate steps.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '从 1920 × 1080 降到 1366 × 768 与 1280 × 800 时，像素面积虽已减半，但横向宽度依然撑得住 3 列卡片，此时只收紧尺寸密度，不做结构调整。真正的三次结构减法发生在 1024 px 宽度以下：在 1024 × 600 上，主工作区由 3 列收成 2 列，宁可多排一行也绝不截断卡片里的 IP 地址与设备状态摘要；在 800 × 480 上，顶栏的 ETH、Wi-Fi、4G、VPN 率先剥离文字只留图标，防止挤压右侧时钟，同时完整保住左侧主导航文字；到了最小的 480 × 272，左侧栏收成 48 px 纯图标轨（仅占 10% 屏宽），左下角日夜双滑块合并为单键，把 90% 的横向空间完整留给 2 列共 8 张配置卡片。',
+              en: 'Stepping down from 1920 × 1080 to 1366 × 768 and 1280 × 800 halves the pixel area, yet width still fits three columns cleanly—so only density tightens while structure stays intact. The three structural cuts begin at 1024 px and below. At 1024 × 600, the grid folds from three columns to two so IP addresses and hardware status summaries never truncate. At 800 × 480, top-bar ETH, Wi-Fi, 4G, and VPN chips drop text labels for icons first to keep the clock uncrowded while preserving the labeled sidebar. Finally, at 480 × 272, the sidebar collapses into a 48 px icon rail (10% of screen width) and the dual day/night slider merges into a single toggle—handing 90% of horizontal width back to the same two-column grid of eight cards.',
             },
           },
           {
             type: 'specimen',
-            id: 'schneider-radial-scale',
-            caption: {
-              zh: '左右拨动弧形游标或点击任意刻度，按真实相对比例观察 6 种分辨率的连续收敛；右上角可随时切换 100% 放大检视文字细节。',
-              en: 'Scrub or click along the radial dial to watch all six resolutions converge in relative scale, or toggle 100% inspection to read fine typography.',
-            },
+            id: 'schneider-scale-cuts',
           },
         ],
       },
       {
-        id: 'on-the-floor',
-        eyebrow: { zh: '04 · 光线与手套', en: '04 · ON THE FLOOR' },
-        shortTitle: { zh: '04 · 光线与防错', en: '04 · Light & Guards' },
+        id: 'day-night-light',
+        eyebrow: { zh: '03 · 日夜光线', en: '03 · DAY & NIGHT' },
+        shortTitle: { zh: '03 · 日夜光线', en: '03 · Day & Night' },
         heading: {
-          zh: '离开实验室以后',
-          en: 'Off the Bench, Onto the Floor',
+          zh: '白班强光与夜班暗室：为什么深色主题不能直接反色',
+          en: 'Daylight Glare vs. Night Control Rooms: Why Dark Mode Cannot Simply Invert',
         },
         blocks: [
           {
-            type: 'statement',
+            type: 'paragraph',
             text: {
-              zh: '屏幕尺寸只是一半，另一半是白班车间的强反光、夜班暗室的眩光，以及戴着手套误触的真实代价。',
-              en: 'Panel size is half the challenge; the rest is overhead workshop glare, dark night-shift control rooms, and the cost of a gloved slip.',
+              zh: '车间现场的光照跨度不亚于屏幕尺寸：白班头顶是刺眼的高棚灯，需要高明度浅色底压住屏幕反光；到了夜班中控室或暗光机柜间，整块白屏反而会变成刺眼光源，让工程师视线移开后产生明显残影。但如果只是把浅色界面机械反色成黑底，施耐德标志性的亮绿（#3DCD58，相对亮度 Y = 0.45）继续铺在左上角大块标识条上，在暗室里会变成整屏最亮的光斑，直接抢走红色故障告警的第一视线。',
+              en: 'Factory lighting swings as widely as panel size. Under harsh daytime high-bay lamps, a bright surface fights screen glare; on the night shift in dim control rooms, a white screen becomes a glaring lamp that causes visual fatigue. Yet naively inverting a light UI creates a real hazard: keeping Schneider Electric’s bright green (#3DCD58, relative luminance Y = 0.45) across large header chrome turns it into the brightest patch in a dark room, pulling eyes away from red fault alerts.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '同时，从色彩光学对比度来看，浅底与深底也不能沿用同一组绿色。传统 WCAG 2.1 只算相对亮度比值，不区分浅底黑字与深底白字的极性差异；结合考虑人眼极性适应的新一代感知对比模型 APCA（以 Lc 衡量，正文与状态小字建议 |Lc| ≥ 60），问题就非常清晰：白班 #FFFFFF 卡片上，亮绿 #3DCD58 对比度仅 WCAG 2.1 : 1（APCA Lc 40），小字完全看不清，必须压成深绿 #008029（WCAG 5.1 : 1 · Lc 75）；切到夜班 #181E21 深底后，若沿用深绿，WCAG 看似仍有 3.3 : 1，但 APCA 感知对比会暴跌至 Lc −26，几乎糊进背景。',
+              en: 'Color-contrast physics also rules out using the same green in both themes. Classic WCAG 2.1 computes a polarity-blind luminance ratio, whereas the perceptual APCA model (measured in Lc, targeting |Lc| ≥ 60 for small status copy) accounts for how the human eye adapts to dark vs. light surfaces. On a daytime #FFFFFF card, bright green #3DCD58 reaches only WCAG 2.1 : 1 (APCA Lc 40)—unreadable for small labels—so text and controls step down to deep green #008029 (WCAG 5.1 : 1 · Lc 75). On a night #181E21 card, keeping deep green looks passable at WCAG 3.3 : 1, yet collapses perceptually to APCA Lc −26.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-contrast',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '因此日夜两套主题刻意让亮绿（#3DCD58）与深绿（#008029）对调角色：夜班把左上角大块标识条压暗成深绿，表面亮度直降近三分之二（Y 从 0.45 降至 0.16），同时白字对比度反升至 WCAG 5.1 : 1（Lc −80）；而小面积的 IP 状态文字与激活指示条提亮为亮绿（WCAG 8.1 : 1 · Lc −60），主操作按钮 To Run Mode 同步将字色由白字反转为深墨 #090B0C（WCAG 9.5 : 1 · Lc 63）。经过这次极性对调，无论在什么光线下，红色断连告警卡始终保持整张画面的第一视觉焦点。',
+              en: 'The two themes therefore intentionally swap bright green (#3DCD58) and deep green (#008029). At night, large header chrome dims to deep green—cutting surface luminance by nearly two-thirds (Y 0.45 → 0.16) while lifting white header legibility to WCAG 5.1 : 1 (Lc −80). Small IP statuses and active indicators lift to bright green (WCAG 8.1 : 1 · Lc −60), and the primary To Run Mode button flips its label from white to deep ink #090B0C (WCAG 9.5 : 1 · Lc 63). Across both lighting extremes, the red fault card remains the undisputed visual anchor.',
             },
           },
           {
             type: 'specimen',
             id: 'schneider-light-polarity',
-            caption: {
-              zh: '拨动右上角白班 / 夜班开关：亮绿与深绿刻意反转角色，确保红色断连告警卡在任何光线下都是画面第一焦点。',
-              en: 'Toggle Day / Night above: bright and deep green swap roles intentionally so the red fault card stays the first visual anchor in any light.',
+          },
+        ],
+      },
+      {
+        id: 'field-guardrails',
+        eyebrow: { zh: '04 · 现场防错', en: '04 · GUARDRAILS' },
+        shortTitle: { zh: '04 · 现场防错', en: '04 · Guardrails' },
+        heading: {
+          zh: '现场防错：把最贵的误操作拦在提交之前',
+          en: 'Field Guardrails: Stopping Costly Mistakes Before Commit',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '产线调试现场，工程师往往戴着防护手套站在机柜前，连续配置静态 IP、子网掩码与网关，中途还常需要核对串口或诊断状态。这种高频切换下最容易踩中两类误操作：一是改完一组网络参数后，手滑误触左侧导航或返回键——如果系统直接放行，十几项现场配置瞬间丢失；如果做成改完自动实时生效，半成品 IP 又会让正在通讯的设备当场断网。因此系统引入显式脏状态与导航拦截闸门：只要页面存在未提交修改，顶栏立即亮出 Unsaved 标记；此时任何离页或切模块操作都会先挂起目标路径并弹出三选一确认。弹窗特意将危险的 Discard Changes 隔离在最左侧，与右侧的 Cancel、Save & Leave 物理拉开距离，防止手套落指误触；选择保存后，系统再自动续完原本的跳转意图。',
+              en: 'On the factory floor, engineers often stand at a cabinet wearing protective gloves while configuring static IPs, subnet masks, and gateways—frequently switching over to check serial ports or diagnostics mid-task. Two costly mistakes happen constantly here. The first is accidentally brushing the sidebar or Back button after editing network settings: navigating silently throws away minutes of field work, while auto-saving half-edited IP values can drop a live machine offline. The system therefore enforces an explicit dirty state and navigation gate: any uncommitted edit lights up an Unsaved badge beside Save, and attempting to leave suspends the target route behind a three-way dialog. Destructive Discard Changes is isolated on the far left—physically separated from Cancel and Save & Leave on the right to prevent gloved mis-taps—and choosing Save & Leave commits the values before completing the original jump automatically.',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '如果把浅色界面机械反色成深色，大面积的品牌亮绿会在暗室里变成一块刺眼光斑，把真正的故障告警淹没。因此浅色下大块标识条用亮绿（#3DCD58）、小字用深绿（#008029）保对比；深色下正好对调——大块压暗成深绿，文字与指示灯提亮成亮绿。',
-              en: 'Mechanically inverting a light UI turns large green chrome into a blinding patch in a dark room, drowning out real alarms. Instead, the two greens trade roles: bright green fills large chrome in daylight while deep green carries crisp text; at night, large chrome dims to deep green while text and status indicators lift to bright green.',
+              zh: '第二类高频错误来自小屏参数录入。在 4.3 寸到 15 寸工业屏上直接弹 40 键全尺寸软键盘输入 IP 或端口，单键窄到根本按不准，还极易多敲小数点或输进大于 255 的非法数值。系统在交互结构层就把 IPv4 地址拆成 4 个独立数字槽位，点击任一段直接唤起大键位专用数字键盘：按键高度沿用第 01 节的触控底线，数字 0 占双倍宽，整数模式下小数点键直接物理置灰禁用，右侧独立归置 ESC、BS、Clr、Enter 四枚功能键。弹窗右上角常驻 Min: 0 | Max: 255 范围约束，一旦输入越界或为空，按下 Enter 时输入框边框立即翻红并拒绝写入，把非法配置彻底挡在底层状态之外。',
+              en: 'The second failure mode is parameter entry on compact panels. Typing an IPv4 address or port on a cramped 40-key QWERTY keyboard invites typos, stray decimal points, and out-of-range numbers. Structurally, every IPv4 field splits into four dedicated octet slots so tapping any segment opens a wide-key numeric keypad: key height inherits the touch floor from Chapter 01, zero spans two columns, the decimal key is physically disabled in integer mode, and ESC, BS, Clr, and Enter sit cleanly along the right edge. A permanent Min: 0 | Max: 255 badge stays visible at top right; pressing Enter on an empty or out-of-range value flashes a red error border and blocks the write—keeping malformed network configs out of system state altogether.',
             },
           },
           {
             type: 'specimen',
             id: 'schneider-guardrails',
-            caption: {
-              zh: '直接在上方两块微标本中动手操作：左卡模拟修改网络参数后误触侧栏；右卡可真实按键测试 0–255 物理限幅。',
-              en: 'Try both guardrails inline: tap System on the left after an unsaved IP edit, or enter a value above 255 on the right keypad.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '按现场失效模式逐条排查，最容易发生、后果也最贵的两类错误，不是靠工程师“更小心”来避免的：未保存切页由状态闸门硬拦截，给出「放弃 / 取消 / 保存并离开」三选一；IP 分段跳过拥挤的系统键盘，改用大键位专用小键盘并物理锁死在 0–255 之间，错的数字根本输不进去。',
-              en: 'Walking through field failure modes, the two costliest errors should never rely on human caution alone: leaving with unsaved edits hits a hard state gate offering Discard / Cancel / Save & Leave, while IP octets replace cramped OS keyboards with wide touch keys locked to 0–255 so invalid numbers simply cannot be typed.',
-            },
           },
         ],
       },
