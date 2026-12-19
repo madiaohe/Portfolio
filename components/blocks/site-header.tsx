@@ -8,6 +8,12 @@ import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import './site-header.css';
 
 const BRAND_SWAP_INTERVAL_MS = 6000;
+const AUTO_HIDE_TOP_LOCK_Y = 72;
+const AUTO_HIDE_DOWN_DELTA = 12;
+const AUTO_HIDE_UP_DELTA = 18;
+const AUTO_HIDE_IDLE_MS = 3000;
+const AUTO_HIDE_BOTTOM_GUARD = 24;
+const AUTO_HIDE_EDGE_PEEK_Y = 12;
 const NAV_ITEMS = [
   { href: '/writing', zh: '文章', en: 'Writing' },
   { href: '/about', zh: '关于', en: 'About' },
@@ -32,7 +38,137 @@ export function SiteHeader() {
   const [brandPaused, setBrandPaused] = useState(false);
   const [introLocked, setIntroLocked] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const idleTimerRef = useRef<number | null>(null);
+  const pointerOverRef = useRef(false);
+  const focusWithinRef = useRef(false);
+
+  const autoHideEnabled = !isHome && !isHidden;
+
+  // Auto-hide header while scrolling down or during prolonged quiet reading,
+  // and reveal smoothly on deliberate upward scroll, near top, hover, or focus.
+  useEffect(() => {
+    const clearIdleTimer = () => {
+      if (idleTimerRef.current !== null) {
+        window.clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = null;
+      }
+    };
+
+    if (!autoHideEnabled) {
+      clearIdleTimer();
+      const frame = window.requestAnimationFrame(() => setNavHidden(false));
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    let rafId = 0;
+    let lastY = Math.max(0, window.scrollY);
+    let accumDelta = 0;
+
+    const scheduleIdleHide = () => {
+      clearIdleTimer();
+      if (
+        pointerOverRef.current ||
+        focusWithinRef.current ||
+        window.scrollY <= AUTO_HIDE_TOP_LOCK_Y
+      ) {
+        return;
+      }
+      idleTimerRef.current = window.setTimeout(() => {
+        idleTimerRef.current = null;
+        if (
+          !pointerOverRef.current &&
+          !focusWithinRef.current &&
+          window.scrollY > AUTO_HIDE_TOP_LOCK_Y
+        ) {
+          setNavHidden(true);
+        }
+      }, AUTO_HIDE_IDLE_MS);
+    };
+
+    const showHeader = () => {
+      setNavHidden(false);
+      scheduleIdleHide();
+    };
+
+    const hideHeader = () => {
+      clearIdleTimer();
+      if (pointerOverRef.current || focusWithinRef.current) return;
+      setNavHidden(true);
+    };
+
+    const evaluateScroll = () => {
+      rafId = 0;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      lastY = y;
+
+      if (y <= AUTO_HIDE_TOP_LOCK_Y) {
+        accumDelta = 0;
+        clearIdleTimer();
+        setNavHidden(false);
+        return;
+      }
+
+      if (delta === 0) return;
+
+      // Ignore elastic rubber-band bounce at the very bottom of the document.
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      if (delta < 0 && y >= maxScroll - AUTO_HIDE_BOTTOM_GUARD) {
+        return;
+      }
+
+      // Reset directional accumulator on direction reversal.
+      if ((delta > 0 && accumDelta < 0) || (delta < 0 && accumDelta > 0)) {
+        accumDelta = 0;
+      }
+      accumDelta += delta;
+
+      if (accumDelta >= AUTO_HIDE_DOWN_DELTA) {
+        accumDelta = 0;
+        hideHeader();
+      } else if (accumDelta <= -AUTO_HIDE_UP_DELTA) {
+        accumDelta = 0;
+        showHeader();
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(evaluateScroll);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      if (
+        event.clientY <= AUTO_HIDE_EDGE_PEEK_Y &&
+        window.scrollY > AUTO_HIDE_TOP_LOCK_Y
+      ) {
+        showHeader();
+      }
+    };
+
+    const resetFrame = window.requestAnimationFrame(() => {
+      setNavHidden(false);
+      if (window.scrollY > AUTO_HIDE_TOP_LOCK_Y) {
+        scheduleIdleHide();
+      }
+    });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(resetFrame);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      clearIdleTimer();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onPointerMove);
+    };
+  }, [autoHideEnabled, pathname]);
 
   // Sync overlay -> solid header tone against `#project-hero` on `/work/[slug]`.
   useEffect(() => {
@@ -149,8 +285,73 @@ export function SiteHeader() {
     return pathname === href;
   };
 
+  const restartIdleHideIfScrolled = () => {
+    if (!autoHideEnabled) return;
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+    if (
+      pointerOverRef.current ||
+      focusWithinRef.current ||
+      window.scrollY <= AUTO_HIDE_TOP_LOCK_Y
+    ) {
+      return;
+    }
+    idleTimerRef.current = window.setTimeout(() => {
+      idleTimerRef.current = null;
+      if (
+        !pointerOverRef.current &&
+        !focusWithinRef.current &&
+        window.scrollY > AUTO_HIDE_TOP_LOCK_Y
+      ) {
+        setNavHidden(true);
+      }
+    }, AUTO_HIDE_IDLE_MS);
+  };
+
+  const handleHeaderMouseEnter = () => {
+    pointerOverRef.current = true;
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+    if (autoHideEnabled) setNavHidden(false);
+  };
+
+  const handleHeaderMouseLeave = () => {
+    pointerOverRef.current = false;
+    restartIdleHideIfScrolled();
+  };
+
+  const handleHeaderFocus = () => {
+    focusWithinRef.current = true;
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+    if (autoHideEnabled) setNavHidden(false);
+  };
+
+  const handleHeaderBlur = (event: React.FocusEvent<HTMLElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      return;
+    }
+    focusWithinRef.current = false;
+    restartIdleHideIfScrolled();
+  };
+
   return (
-    <header className="site-header" data-tone={tone} lang={zh ? 'zh-CN' : 'en'}>
+    <header
+      className="site-header"
+      data-tone={tone}
+      data-hidden={autoHideEnabled && navHidden ? 'true' : 'false'}
+      lang={zh ? 'zh-CN' : 'en'}
+      onMouseEnter={handleHeaderMouseEnter}
+      onMouseLeave={handleHeaderMouseLeave}
+      onFocus={handleHeaderFocus}
+      onBlur={handleHeaderBlur}
+    >
       <div className="site-header__inner">
         <Link
           href="/"

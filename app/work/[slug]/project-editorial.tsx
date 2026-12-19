@@ -218,48 +218,32 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
   const renderPrototypePlate = (attachFocusRef = false) =>
     project.prototype ? (
       <figure className="editorial-specimen">
-        <div className="editorial-proto-wrap">
-          <div className="editorial-proto-plate">
-            <button
-              ref={attachFocusRef ? triggerRef : undefined}
-              type="button"
-              className="editorial-proto-plate__trigger"
-              onClick={() => setPrototypeOpen(true)}
-            >
-              {project.prototype.previewImage ? (
-                <Image
-                  src={project.prototype.previewImage}
-                  alt={`${project.title[language]} — ${zh ? '交互原型预览' : 'Interactive prototype preview'}`}
-                  width={1920}
-                  height={1080}
-                  sizes="(max-width: 960px) 100vw, 820px"
-                  className="editorial-proto-plate__img"
-                  unoptimized
-                />
-              ) : null}
-              <span
-                className="editorial-proto-plate__veil"
-                aria-hidden="true"
+        <div className="editorial-proto-plate">
+          <button
+            ref={attachFocusRef ? triggerRef : undefined}
+            type="button"
+            className="editorial-proto-plate__trigger"
+            onClick={() => setPrototypeOpen(true)}
+          >
+            {project.prototype.previewImage ? (
+              <Image
+                src={project.prototype.previewImage}
+                alt={`${project.title[language]} — ${zh ? '交互原型预览' : 'Interactive prototype preview'}`}
+                width={1920}
+                height={1080}
+                sizes="(max-width: 960px) 100vw, 820px"
+                className="editorial-proto-plate__img"
+                unoptimized
               />
-              <span className="editorial-proto-plate__cta">
-                <span>
-                  {zh ? '运行 6 屏仿真原型' : 'Launch 6-Panel Prototype'}
-                </span>
-                <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
+            ) : null}
+            <span className="editorial-proto-plate__veil" aria-hidden="true" />
+            <span className="editorial-proto-plate__cta">
+              <span>
+                {zh ? '运行 6 屏仿真原型' : 'Launch 6-Panel Prototype'}
               </span>
-            </button>
-          </div>
-
-          <div className="editorial-proto-note">
-            <span>
-              {zh
-                ? '全屏底部「控制器」可切换 6 档分辨率 · 左下角切换日夜主题'
-                : 'Switch all 6 panels via bottom Controls · toggle Day/Night at bottom left'}
+              <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
             </span>
-            <span className="editorial-proto-note__mono">
-              1920 × 1080 → 480 × 272
-            </span>
-          </div>
+          </button>
         </div>
       </figure>
     ) : null;

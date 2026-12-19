@@ -16,8 +16,8 @@
   --editorial-accent: #ff670d;
   --editorial-accent-ink: #d44d00;
   --editorial-accent-soft: rgb(255 103 13 / 8%);
-  --editorial-sheet-w: clamp(760px, 76vw, 1080px);
-  --editorial-sheet-pad-x: clamp(24px, 7.2vw, 104px);
+  --editorial-sheet-w: 856px;
+  --editorial-sheet-pad-x: clamp(24px, 7.5vw, 88px);
   --editorial-mono:
     ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
   --editorial-serif: Georgia, 'Times New Roman', 'Songti SC', serif;
@@ -333,14 +333,16 @@
 
 .editorial-section__heading {
   color: var(--editorial-ink);
-  font-size: clamp(23px, 2.3vw, 30px);
+  font-size: clamp(21px, 2vw, 26px);
   font-weight: var(--font-weight-medium, 500);
-  line-height: 1.28;
+  line-height: 1.32;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .editorial-page[lang='zh-CN'] .editorial-section__heading {
   letter-spacing: -0.005em;
+  text-wrap: auto;
 }
 
 /* Large Devouring Details statement (short, punchy verdict) */
@@ -357,7 +359,7 @@
   line-height: 1.76;
 }
 
-/* Full-measure prose spine aligned cleanly with statements and plates */
+/* Unified single-axis reading measure flush with headings and plates */
 .editorial-prose-group {
   margin-top: clamp(22px, 2.8vw, 32px);
 }
@@ -520,11 +522,6 @@
 }
 
 /* ── 5. Prototype Launch Plate (0px Matte Gray Slab) ─────────────────── */
-.editorial-proto-wrap {
-  display: flex;
-  flex-direction: column;
-}
-
 .editorial-proto-plate {
   padding: clamp(18px, 2.8vw, 28px);
   border-radius: 0;
@@ -602,25 +599,6 @@
 .editorial-proto-plate__trigger:hover .editorial-proto-plate__cta {
   background: var(--editorial-accent);
   transform: translate3d(-50%, calc(-50% - 1px), 0);
-}
-
-.editorial-proto-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 16px;
-  margin-top: 10px;
-  color: #848480;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.editorial-proto-note__mono {
-  font-family: var(--editorial-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ── 6. Sheet Breadcrumb ─────────────────────────────────────────────── */
