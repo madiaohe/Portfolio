@@ -6,9 +6,7 @@
   overflow: hidden;
   background: transparent;
   color: var(--foreground, #000000);
-  font-family:
-    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -30,9 +28,7 @@
   z-index: 70;
   overflow: hidden;
   color: var(--foreground, #000000);
-  font-family:
-    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
   pointer-events: auto;
   user-select: none;
   -webkit-user-select: none;

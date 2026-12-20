@@ -124,17 +124,16 @@
 }
 
 .radial-dial__label-title {
-  font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+  font-family: var(--font-sans);
   font-size: 13.5px;
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   line-height: 1.25;
   letter-spacing: 0.01em;
 }
 
 .radial-dial__label-sub {
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10.5px;
   line-height: 1.2;
   letter-spacing: 0.04em;
@@ -210,8 +209,7 @@
 
 .radial-dial__signature {
   color: #7a7a78;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -219,8 +217,7 @@
 
 .radial-dial__counter {
   color: #8c8c89;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;

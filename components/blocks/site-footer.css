@@ -2,9 +2,7 @@
   width: 100%;
   background: #f4f4f4;
   color: var(--foreground, #000000);
-  font-family:
-    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

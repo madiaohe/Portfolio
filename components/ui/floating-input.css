@@ -3,7 +3,7 @@
 .floating-button {
   --floating-input-width: 224px;
   --floating-input-height: 48px;
-  font-family: 'Reference Sans', 'Reference Sans Fallback', sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
   color: var(--foreground);

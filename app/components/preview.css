@@ -467,8 +467,7 @@
 }
 
 .coexist-intro-demo__mock-edge {
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10px;
   letter-spacing: 0.08em;
   opacity: 0.72;

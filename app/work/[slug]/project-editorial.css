@@ -18,17 +18,14 @@
   --editorial-accent-soft: rgb(255 103 13 / 8%);
   --editorial-sheet-w: 856px;
   --editorial-sheet-pad-x: clamp(24px, 7.5vw, 88px);
-  --editorial-mono:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
-  --editorial-serif: Georgia, 'Times New Roman', 'Songti SC', serif;
+  --editorial-mono: var(--font-sans);
+  --editorial-serif: var(--font-sans);
 
   position: relative;
   min-height: 100svh;
   background: #101010;
   color: var(--editorial-ink);
-  font-family:
-    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

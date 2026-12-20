@@ -19,9 +19,7 @@
   user-select: none;
   background: var(--background, #ffffff);
   color: #ffffff;
-  font-family:
-    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -131,15 +129,14 @@
   transform: translate3d(0, -50%, 0);
   color: color-mix(
     in srgb,
-    rgb(255 255 255 / 78%) calc(var(--ws-img, 1) * 100%),
+    rgb(255 255 255 / 82%) calc(var(--ws-img, 1) * 100%),
     rgb(0 0 0 / 56%)
   );
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 12px;
-  font-weight: 400;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 500);
   line-height: 1.4;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -314,8 +311,7 @@
 }
 
 .ws-cursor__label {
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: inherit;
   font-size: 11px;
   font-weight: 500;
   line-height: 1;

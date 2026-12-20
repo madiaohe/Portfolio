@@ -6,8 +6,7 @@
    ===================================================================== */
 
 .sp-mono {
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -15,8 +14,7 @@
 
 .sp-signature {
   color: #7a7a78;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -84,16 +82,14 @@
 
 .sp-ergo__svg-note {
   fill: #7a7a76;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .sp-ergo__svg-dist {
   fill: #454542;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -101,8 +97,7 @@
 
 .sp-ergo__svg-accent {
   fill: var(--editorial-accent-ink, #d44d00);
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -110,8 +105,7 @@
 
 .sp-ergo__svg-fail {
   fill: #b91c1c;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -151,8 +145,7 @@
   border-radius: 0;
   background: transparent;
   color: #7a7a76;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.2;
@@ -204,8 +197,7 @@
 
 .sp-floor__tick {
   fill: #848480;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -245,8 +237,7 @@
 
 .sp-floor__cell-title {
   color: #5c5c59;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -307,8 +298,7 @@
   flex-direction: column;
   gap: 3px;
   margin-left: 10px;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -364,8 +354,7 @@
   border-radius: 0;
   background: transparent;
   color: #7a7a76;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.2;
@@ -428,8 +417,7 @@
   top: 9px;
   right: 11px;
   color: #8a8a86;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10.5px;
   letter-spacing: 0.03em;
 }

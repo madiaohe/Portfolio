@@ -10,9 +10,7 @@
   min-height: 100svh;
   background: var(--background, #ffffff);
   color: var(--foreground, #000000);
-  font-family:
-    'Reference Sans', 'Reference Sans Fallback', 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -153,8 +151,7 @@
 .narrative-section__eyebrow {
   margin-bottom: 10px;
   color: var(--muted-foreground, #666666);
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 12px;
   line-height: 1.4;
   letter-spacing: 0.06em;
@@ -404,8 +401,7 @@
 
 .narrative-pair__code {
   color: var(--foreground, #000000);
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11.5px;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -442,8 +438,7 @@
 
 .narrative-scale__code {
   color: var(--foreground, #000000);
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11.5px;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
@@ -474,8 +469,7 @@
 
 .narrative-diagram__unit {
   color: var(--muted-foreground, #666666);
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 11px;
   letter-spacing: 0.05em;
 }
@@ -492,24 +486,21 @@
 
 .narrative-diagram__tick {
   fill: #6e6e6b;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
 
 .narrative-diagram__inframe {
   fill: #666664;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
 
 .narrative-diagram__inframe-strong {
   fill: #111111;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -517,8 +508,7 @@
 
 .narrative-diagram__inframe-sub {
   fill: #595959;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 9.5px;
 }
 
@@ -531,8 +521,7 @@
 
 .narrative-diagram__note-code {
   fill: #666664;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 10px;
   letter-spacing: 0.05em;
 }
@@ -593,8 +582,7 @@
 }
 
 .narrative-diagram__matrix td.is-mono {
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -723,8 +711,7 @@
   padding: 2px 5px;
   background: #f4f4f4;
   border-radius: 2px;
-  font-family:
-    ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
   font-size: 0.88em;
 }
 
