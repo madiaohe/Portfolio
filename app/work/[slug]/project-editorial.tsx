@@ -615,6 +615,29 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
       </figure>
     ) : null;
 
+  const renderCoverPlate = () =>
+    !project.prototype && project.cover ? (
+      <figure className="editorial-specimen editorial-photo-plate editorial-photo-plate--opening">
+        <div className="editorial-photo-plate__frame">
+          <Image
+            src={project.cover.src}
+            alt={project.cover.alt}
+            width={project.cover.width ?? 1500}
+            height={project.cover.height ?? 1000}
+            sizes="(max-width: 960px) 100vw, 680px"
+            priority
+            unoptimized
+            className="editorial-photo-plate__img"
+          />
+        </div>
+        {project.cover.caption ? (
+          <figcaption className="editorial-specimen__caption">
+            {project.cover.caption[language]}
+          </figcaption>
+        ) : null}
+      </figure>
+    ) : null;
+
   return (
     <div
       className="editorial-page"
@@ -720,6 +743,7 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
               ) : null}
 
               {renderPrototypePlate(true)}
+              {renderCoverPlate()}
             </header>
 
             {/* 2. Chapters with interactive specimens & tight prose */}
@@ -784,6 +808,116 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                         </figure>
                       );
                     }
+                    case 'heading':
+                      return (
+                        <h3
+                          key={index}
+                          id={block.id}
+                          className="editorial-subheading"
+                        >
+                          {block.text[language]}
+                        </h3>
+                      );
+                    case 'image':
+                      return (
+                        <figure
+                          key={index}
+                          className={`editorial-photo-plate${block.caption ? ' has-caption' : ''}`}
+                        >
+                          <div
+                            className={
+                              block.frame === 'mat'
+                                ? 'editorial-photo-plate__mat'
+                                : 'editorial-photo-plate__frame'
+                            }
+                          >
+                            <Image
+                              src={block.src}
+                              alt={block.alt}
+                              width={block.width ?? 1500}
+                              height={block.height ?? 1000}
+                              sizes="(max-width: 960px) 100vw, 680px"
+                              unoptimized
+                              className="editorial-photo-plate__img"
+                            />
+                          </div>
+                          {block.caption ? (
+                            <figcaption className="editorial-specimen__caption">
+                              {block.caption[language]}
+                            </figcaption>
+                          ) : null}
+                        </figure>
+                      );
+                    case 'plate-pair':
+                      return (
+                        <figure
+                          key={index}
+                          className={`editorial-photo-pair${block.caption ? ' has-caption' : ''}`}
+                        >
+                          <div className="editorial-photo-pair__grid">
+                            {block.items.map((item) => (
+                              <div
+                                key={item.src}
+                                className="editorial-photo-pair__cell"
+                              >
+                                <div className="editorial-photo-pair__frame">
+                                  <Image
+                                    src={item.src}
+                                    alt={item.alt}
+                                    width={item.width ?? 1000}
+                                    height={item.height ?? 1500}
+                                    sizes="(max-width: 560px) 100vw, 334px"
+                                    unoptimized
+                                    className="editorial-photo-pair__img"
+                                  />
+                                </div>
+                                {item.meta || item.label ? (
+                                  <div className="editorial-photo-pair__meta">
+                                    {item.meta ? (
+                                      <span className="editorial-photo-pair__code">
+                                        {item.meta}
+                                      </span>
+                                    ) : null}
+                                    {item.label ? (
+                                      <span className="editorial-photo-pair__label">
+                                        {item.label[language]}
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                ) : null}
+                              </div>
+                            ))}
+                          </div>
+                          {block.caption ? (
+                            <figcaption className="editorial-specimen__caption">
+                              {block.caption[language]}
+                            </figcaption>
+                          ) : null}
+                        </figure>
+                      );
+                    case 'gallery':
+                      return project.gallery && project.gallery.length > 0 ? (
+                        <div key={index} className="editorial-photo-stack">
+                          {project.gallery.map((photo) => (
+                            <figure
+                              key={photo.src}
+                              className="editorial-photo-plate"
+                            >
+                              <div className="editorial-photo-plate__frame">
+                                <Image
+                                  src={photo.src}
+                                  alt={photo.alt}
+                                  width={1500}
+                                  height={1000}
+                                  sizes="(max-width: 960px) 100vw, 680px"
+                                  unoptimized
+                                  className="editorial-photo-plate__img"
+                                />
+                              </div>
+                            </figure>
+                          ))}
+                        </div>
+                      ) : null;
                     case 'prototype-launch':
                       return (
                         <div key={index}>{renderPrototypePlate(false)}</div>
@@ -860,6 +994,29 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                 })}
               </section>
             ))}
+
+            {/* 2b. Optional Swiss Colophon / Specs Ledger */}
+            {editorial?.specs && editorial.specs.length > 0 ? (
+              <section
+                className="editorial-colophon"
+                aria-label={
+                  zh ? '项目规格与合作信息' : 'Project specifications'
+                }
+              >
+                <dl className="editorial-colophon__list">
+                  {editorial.specs.map((spec, idx) => (
+                    <div key={idx} className="editorial-colophon__row">
+                      <dt className="editorial-colophon__label">
+                        {spec.label[language]}
+                      </dt>
+                      <dd className="editorial-colophon__value">
+                        {spec.value[language]}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
 
             {/* 3. Breadcrumb */}
             <nav

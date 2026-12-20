@@ -100,6 +100,8 @@ export type ShowcaseBlock =
 export type ShowcaseCover = {
   src: string;
   alt: string;
+  width?: number;
+  height?: number;
   caption?: LocalizedText;
 };
 

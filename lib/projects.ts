@@ -1052,24 +1052,67 @@ export const projects: Project[] = [
   createShowcaseProject({
     slug: 'camerich-interaction',
     publishedAt: '2023-03-19',
-    layout: 'showcase',
+    layout: 'editorial',
+    logo: {
+      src: '/media/camerich-logo.svg',
+      alt: 'CAMERICH logo',
+    },
     title: {
       zh: '“合”之内外 · 锐驰白盒子展厅',
       en: 'Interaction · CAMERICH Pavilion',
     },
     description: {
-      zh: '第 51 届中国（广州）国际家具博览会 CAMERICH 锐驰 436 ㎡「白盒子」现代合院展厅，以长窗、青砖与树影打破空间内外边界，在家具与建筑之间建立自然共生的居住情境。',
-      en: 'A 436 m² “White Box” modern courtyard pavilion for CAMERICH at the 51st CIFF Guangzhou, blurring interior and exterior boundaries through horizontal framing windows, blue-gray brick, and dappled tree shadows.',
+      zh: '第 51 届中国（广州）国际家具博览会上，锐驰以一方 436 ㎡ 的「白盒子」回应传统园林与合院空间。素白墙体切出修长水平窗洞，以青砖、曲径与树影柔化室内外边界，将 4 大功能与 10 个生活分区织入自然共生的居住序列。',
+      en: 'At the 51st CIFF Guangzhou, CAMERICH presented a 436 m² “White Box” pavilion rooted in Chinese garden and courtyard traditions. Long horizontal apertures cut through matte-white planes, pairing blue-gray brick, meandering paths, and dappled tree shadows to dissolve boundaries across four functions and ten living zones.',
+    },
+    editorial: {
+      placard: [
+        { text: { zh: 'CAMERICH 锐驰', en: 'CAMERICH' } },
+        { text: { zh: '展陈空间', en: 'Exhibition Space' } },
+        { text: { zh: '第 51 届广州家博会', en: '51st CIFF Guangzhou' } },
+        { text: { zh: '436 ㎡ · 白盒子合院', en: '436 m² · White Box' } },
+        { text: { zh: '2023', en: '2023' } },
+      ],
+      opening: {
+        zh: '第 51 届中国（广州）国际家具博览会上，锐驰以一方 436 ㎡ 的「白盒子」回应传统园林与合院空间。素白墙体切出修长水平窗洞，以青砖、曲径与树影柔化室内外边界，将 4 大功能与 10 个生活分区织入自然共生的居住序列。',
+        en: 'At the 51st CIFF Guangzhou, CAMERICH presented a 436 m² “White Box” pavilion rooted in Chinese garden and courtyard traditions. Long horizontal apertures cut through matte-white planes, pairing blue-gray brick, meandering paths, and dappled tree shadows to dissolve boundaries across four functions and ten living zones.',
+      },
+      specs: [
+        {
+          label: { zh: '展出地点', en: 'Venue' },
+          value: {
+            zh: '广州 · 第 51 届中国国际家具博览会（CIFF）',
+            en: 'Guangzhou · 51st China International Furniture Fair (CIFF)',
+          },
+        },
+        {
+          label: { zh: '展厅规模', en: 'Scale' },
+          value: {
+            zh: '436 ㎡ · 4 大功能 · 10 个生活分区',
+            en: '436 m² · 4 functions · 10 living zones',
+          },
+        },
+        {
+          label: { zh: '品牌方', en: 'Brand' },
+          value: { zh: 'CAMERICH 锐驰', en: 'CAMERICH' },
+        },
+      ],
     },
     cover: {
       src: '/media/camerich-interaction/01-lounge-window.jpg',
-      alt: 'Minimalist white lounge and horizontal framing window opening to a courtyard inside the CAMERICH pavilion',
+      alt: 'Minimalist white sofa beneath a long horizontal framing window opening to a cool-lit courtyard inside the CAMERICH pavilion',
+      width: 1000,
+      height: 667,
     },
     galleryAspect: '3 / 2',
     gallery: [
       {
         src: '/media/camerich-interaction/01-lounge-window.jpg',
         alt: 'Minimalist sofa and horizontal framing window in the CAMERICH White Box pavilion',
+      },
+      {
+        src: '/media/camerich-interaction/12-courtyard-tree.jpg',
+        alt: 'Central courtyard tree rising above white architectural walls with projected shadows and RUBIX sofa',
       },
       {
         src: '/media/camerich-interaction/03-tea-axis.jpg',
@@ -1116,34 +1159,220 @@ export const projects: Project[] = [
     blocks: [],
     chapters: [
       {
-        id: 'overview',
-        heading: { zh: '项目概览', en: 'Overview' },
+        id: 'white-box-windows',
+        shortTitle: { zh: '白盒与长窗', en: 'Apertures' },
+        heading: { zh: '白盒与长窗', en: 'White Box & Apertures' },
         blocks: [
           {
-            type: 'paragraph',
-            text: {
-              zh: '「“合”之内外」以中国传统园林与合院文化为线索，在 436 ㎡ 的白色建筑体量内组织出 4 大功能与 10 个生活分区。大面积素白墙面切出修长水平长窗，在保障私密尺度的同时联通内外视线与光线；地面由室内木面过渡至室外青砖，配合曲径动线、无障碍入口坡道与投射在白墙上的树影，弱化展厅与庭院的边界。',
-              en: 'Drawing from traditional Chinese gardens and courtyard (he-yuan) architecture, Interaction organizes four functions and ten living zones inside a 436 m² matte-white volume. Long horizontal windows cut through solid planes to link sightlines and daylight without sacrificing calm enclosure, while pale interior timber transitions onto blue-gray brick paving, meandering paths, an accessible entrance ramp, and dappled botanical shadows.',
-            },
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-interaction/07-window-looking-out.jpg',
+                alt: 'Warm timber dining nook looking outward through a horizontal window into the brick courtyard',
+                width: 1000,
+                height: 1498,
+              },
+              {
+                src: '/media/camerich-interaction/08-window-looking-in.jpg',
+                alt: 'Looking inward from the cool blue courtyard through a rectangular aperture into the warm wooden dining room',
+                width: 1000,
+                height: 1503,
+              },
+            ],
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/09-bar-aperture.jpg',
+            alt: 'Minimalist counter framed by an L-shaped horizontal window with a passing silhouette in cool exterior light',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-interaction/10-dining-corridor.jpg',
+                alt: 'Symmetrical pale corridor with recessed dark light tracks leading toward a blue horizontal window',
+                width: 1000,
+                height: 1499,
+              },
+              {
+                src: '/media/camerich-interaction/11-corner-cutout.jpg',
+                alt: 'Architectural corner cutout piercing matte-white walls to reveal layered courtyard views',
+                width: 1000,
+                height: 1498,
+              },
+            ],
           },
         ],
       },
       {
-        id: 'gallery',
-        heading: { zh: '现场摄影', en: 'Photography' },
-        hideHeading: true,
-        blocks: [{ type: 'gallery' }],
-      },
-      {
-        id: 'furniture-and-space',
-        heading: { zh: '家具与空间关系', en: 'Furniture & Space' },
+        id: 'courtyard-shadows',
+        shortTitle: { zh: '院落与树影', en: 'Courtyard' },
+        heading: { zh: '院落与树影', en: 'Courtyard & Shadows' },
         blocks: [
           {
-            type: 'paragraph',
-            text: {
-              zh: '展厅中将 RUBIX 魔方沙发、大理石茶桌、弧形落地灯与当代茶空间单品嵌入建筑序列：家具并非孤立陈列在展台之上，而是与墙洞借景、青砖肌理和光影变化构成互为依存的整体，传递人与空间、自然和谐共生的现代居住图景。',
-              en: 'Rather than placing pieces on isolated plinths, the RUBIX modular sofa, stone tea table, curved floor lamp, and contemporary tea-room furniture are woven directly into the architectural sequence—interacting with framed window views, brick texture, and shifting light.',
-            },
+            type: 'image',
+            src: '/media/camerich-interaction/12-courtyard-tree.jpg',
+            alt: 'Courtyard with tall indoor tree rising over matte-white walls, dappled branch shadows, and modular lounge seating',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/13-tree-shadow-wall.jpg',
+            alt: 'Projected botanical shadow cast across a matte-white courtyard wall above blue-gray brick paving and an accent chair',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/03-tea-axis.jpg',
+            alt: 'Diagonal courtyard axis linking the RUBIX modular sofa on blue-gray brick with the contemporary tea room',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/14-rubix-overhead.jpg',
+            alt: 'Overhead view of the ochre and ivory RUBIX modular sofa composed over blue-gray brick paving',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/15-rubix-courtyard.jpg',
+            alt: 'Front elevation of the RUBIX modular sofa resting beneath the central courtyard tree',
+            width: 1000,
+            height: 667,
+          },
+        ],
+      },
+      {
+        id: 'living-sequence',
+        shortTitle: { zh: '栖居序列', en: 'Living Zones' },
+        heading: { zh: '栖居序列', en: 'Living Sequence' },
+        blocks: [
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/06-window-dialogue.jpg',
+            alt: 'Contemporary tea space on blue-gray brick with veined marble table, arc floor lamp, and warm wall niches',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/16-tea-elevation.jpg',
+            alt: 'Symmetrical view of the tea table framed by twin circular artworks and a curving chrome floor lamp',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-interaction/17-lounge-threshold.jpg',
+                alt: 'Layered interior view looking past a pale sofa toward the dining space and glass pendant light',
+                width: 1000,
+                height: 1499,
+              },
+              {
+                src: '/media/camerich-interaction/18-tea-vertical.jpg',
+                alt: 'Vertical perspective of the tea table, low upholstered stools, and glowing wall opening',
+                width: 1000,
+                height: 1498,
+              },
+            ],
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/04-dining.jpg',
+            alt: 'Minimalist dining room featuring a dark stone table, sculptural glass pendant, and tall indoor greenery',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/19-living-dining-wide.jpg',
+            alt: 'Wide panoramic view uniting curved lounge seating and dining room under continuous recessed ceiling tracks',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/05-brick-tea.jpg',
+            alt: 'Quiet bedroom plane transitioning across a matte-white threshold directly onto the brick courtyard',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/20-lounge-open.jpg',
+            alt: 'Open white living gallery with a generous L-shaped sofa and warm timber shelving beyond',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/21-armchairs-tree.jpg',
+            alt: 'Pair of sculptural timber lounge armchairs set beside an indoor tree and minimalist diptych',
+            width: 1000,
+            height: 667,
+          },
+        ],
+      },
+      {
+        id: 'thresholds-details',
+        shortTitle: { zh: '曲径与尺幅', en: 'Thresholds' },
+        heading: { zh: '曲径与尺幅', en: 'Thresholds & Details' },
+        blocks: [
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/22-entrance-ramp.jpg',
+            alt: 'Pavilion entrance hall with a flush timber accessible ramp leading into the white living space',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-interaction/23-ramp-detail.jpg',
+                alt: 'Precision joinery detail of the accessible oak ramp meeting the floor plane',
+                width: 1000,
+                height: 1500,
+              },
+              {
+                src: '/media/camerich-interaction/24-corridor-tree.jpg',
+                alt: 'Narrow white entry threshold framing the tall courtyard tree in bright daylight',
+                width: 1000,
+                height: 1499,
+              },
+            ],
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-interaction/25-shadow-dialogue.jpg',
+            alt: 'Quiet dialogue across the wall aperture between a visitor reading under tree shadows and a seated figure inside',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-interaction/26-passing-shadow.jpg',
+                alt: 'Motion-blurred visitor passing a pale wood cabinet beneath soft projected tree shadows',
+                width: 1000,
+                height: 1500,
+              },
+              {
+                src: '/media/camerich-interaction/27-light-corridor.jpg',
+                alt: 'Tall white passageway with a lone silhouette crossing a band of light over dark brick paving',
+                width: 1000,
+                height: 1500,
+              },
+            ],
           },
         ],
       },
@@ -1152,18 +1381,86 @@ export const projects: Project[] = [
   createShowcaseProject({
     slug: 'camerich-bamboo-field',
     publishedAt: '2022-09-05',
-    layout: 'showcase',
+    layout: 'editorial',
+    logo: {
+      src: '/media/camerich-logo.svg',
+      alt: 'CAMERICH logo',
+    },
     title: {
       zh: '结构的维度 · 竹林空间',
       en: 'The Structural Field · Bamboo Pavilion',
     },
     description: {
-      zh: '第 50 届中国（上海）国际家具博览会 CAMERICH 锐驰携手如恩设计共建的 907.5 ㎡ 可持续竹构展亭，以 56 × 28 轴网与约 39,000 根竹竿构筑十处自然沉静的人文空间。',
-      en: 'A 907.5 m² sustainable bamboo pavilion co-created by CAMERICH and Neri&Hu at the 50th CIFF Shanghai, weaving ten serene living spaces within a 56 × 28 structural grid of ~39,000 bamboo poles.',
+      zh: '第 50 届中国（上海）国际家具博览会上，锐驰携手如恩设计（Neri&Hu）以可持续再生的天然竹材，构筑出 907.5 ㎡ 的「结构的维度」竹林空间。在 56 × 28 的理性矩阵与黑色围合墙之间，约 39,000 根竹竿围合出十处自然沉静的栖居圣所。',
+      en: 'At the 50th CIFF Shanghai, CAMERICH collaborated with Neri&Hu to build The Structural Field—a 907.5 m² sustainable pavilion woven from ~39,000 renewable bamboo poles. Set on a 56 × 28 structural grid with matte-black enclosure walls, the bamboo matrix carves ten quiet domestic sanctuaries out of the exhibition hall.',
+    },
+    editorial: {
+      placard: [
+        { text: { zh: 'CAMERICH × 如恩设计', en: 'CAMERICH × Neri&Hu' } },
+        { text: { zh: '可持续竹构展亭', en: 'Sustainable Pavilion' } },
+        { text: { zh: '第 50 届上海家博会', en: '50th CIFF Shanghai' } },
+        {
+          text: {
+            zh: '907.5 ㎡ · 39,000 根竹',
+            en: '907.5 m² · 39,000 Poles',
+          },
+        },
+        { text: { zh: '2022', en: '2022' } },
+      ],
+      opening: {
+        zh: '第 50 届中国（上海）国际家具博览会上，锐驰携手如恩设计（Neri&Hu）以可持续再生的天然竹材，构筑出 907.5 ㎡ 的「结构的维度」竹林空间。在 56 × 28 的理性矩阵与黑色围合墙之间，约 39,000 根竹竿围合出十处自然沉静的栖居圣所。',
+        en: 'At the 50th CIFF Shanghai, CAMERICH collaborated with Neri&Hu to build The Structural Field—a 907.5 m² sustainable pavilion woven from ~39,000 renewable bamboo poles. Set on a 56 × 28 structural grid with matte-black enclosure walls, the bamboo matrix carves ten quiet domestic sanctuaries out of the exhibition hall.',
+      },
+      specs: [
+        {
+          label: { zh: '展出地点', en: 'Venue' },
+          value: {
+            zh: '上海 · 第 50 届中国国际家具博览会（CIFF）',
+            en: 'Shanghai · 50th China International Furniture Fair (CIFF)',
+          },
+        },
+        {
+          label: { zh: '展厅尺寸', en: 'Dimensions' },
+          value: {
+            zh: '907.5 ㎡（长 43.5 m × 宽 21 m × 高 6 m）',
+            en: '907.5 m² (43.5 m × 21 m × 6 m)',
+          },
+        },
+        {
+          label: { zh: '结构矩阵', en: 'Structural Grid' },
+          value: {
+            zh: '横向 56 轴 × 纵向 28 轴 · 约 39,000 根竹筒 · 约 2,000 ㎡ 竹板',
+            en: '56 × 28 grid · ~39,000 bamboo poles · ~2,000 m² bamboo boards',
+          },
+        },
+        {
+          label: { zh: '装配节点', en: 'Joinery' },
+          value: {
+            zh: '约 27,500 个金属连接件 · 约 70,000 颗螺母',
+            en: '~27,500 metal connectors · ~70,000 nuts',
+          },
+        },
+        {
+          label: { zh: '空间设计', en: 'Space Design' },
+          value: {
+            zh: '如恩设计研究室（Neri&Hu）',
+            en: 'Neri&Hu Design and Research Office',
+          },
+        },
+        {
+          label: { zh: '结构与灯光', en: 'Structure & Lighting' },
+          value: {
+            zh: '清华大学建筑设计研究院（经杰）· 清华大学建筑学院（张昕团队）',
+            en: 'THAD (Jing Jie) · Tsinghua Architecture (Prof. Zhang Xin Team)',
+          },
+        },
+      ],
     },
     cover: {
       src: '/media/camerich-bamboo-field/00-poster.jpg',
       alt: 'Full architectural facade of The Structural Field bamboo pavilion with central dark bridge entrance over crushed gravel',
+      width: 2000,
+      height: 1112,
     },
     galleryAspect: '3 / 2',
     gallery: [
@@ -1174,6 +1471,14 @@ export const projects: Project[] = [
       {
         src: '/media/camerich-bamboo-field/02-passage.jpg',
         alt: 'Dark corridor descending through the illuminated bamboo roof matrix',
+      },
+      {
+        src: '/media/camerich-bamboo-field/08-bamboo-joint.jpg',
+        alt: 'Close-up structural joint of orthogonal bamboo poles secured by recessed metal connectors',
+      },
+      {
+        src: '/media/camerich-bamboo-field/12-atrium-wide.jpg',
+        alt: 'Wide interior view of the modular RUBIX sofa atrium beneath the illuminated bamboo grid canopy',
       },
       {
         src: '/media/camerich-bamboo-field/05-tearoom.jpg',
@@ -1228,37 +1533,202 @@ export const projects: Project[] = [
     blocks: [],
     chapters: [
       {
-        id: 'overview',
-        heading: { zh: '项目概览', en: 'Overview' },
+        id: 'bamboo-matrix',
+        shortTitle: { zh: '竹构矩阵', en: 'Matrix' },
+        heading: { zh: '竹构矩阵', en: 'The Bamboo Matrix' },
         blocks: [
           {
-            type: 'paragraph',
-            text: {
-              zh: '「结构的维度」以可持续再生的竹材为媒介，围绕「自然与人工」「混沌与圣所」「物件与观者」「传统与创新」四组二元关系展开空间实验。理性克制的竹构矩阵在喧闹的展会大厅中围合出一座静谧圣所，以轻盈、模块化且可循环的建构方式回应低碳人居议题。',
-              en: 'The Structural Field uses renewable bamboo to explore four dualities—Nature vs. Artificial, Chaos vs. Sanctuary, Object vs. Viewer, and Tradition vs. Innovation. Inside a bustling trade fair hall, the rational bamboo matrix carves out a quiet sanctuary built through lightweight, modular, and recyclable tectonics.',
-            },
+            type: 'image',
+            src: '/media/camerich-bamboo-field/02-passage.jpg',
+            alt: 'Elevated dark bridge descending into an endless illuminated grid of vertical and horizontal bamboo poles',
+            width: 1000,
+            height: 563,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-bamboo-field/06-gravel-plinth.jpg',
+                alt: 'Lightweight bamboo lattice hovering above crushed white gravel beside a matte-black reception volume',
+                width: 1000,
+                height: 1500,
+              },
+              {
+                src: '/media/camerich-bamboo-field/07-stair-matrix.jpg',
+                alt: 'Matte-black staircase rising through the dense bamboo lattice above a recessed seating enclave',
+                width: 1000,
+                height: 1500,
+              },
+            ],
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/08-bamboo-joint.jpg',
+            alt: 'Macro view of three-axis bamboo poles locked together with precision recessed metal joinery',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-bamboo-field/09-bridge-portal.jpg',
+                alt: 'Central dark entry bridge piercing the warm illuminated bamboo elevation',
+                width: 1000,
+                height: 666,
+              },
+              {
+                src: '/media/camerich-bamboo-field/10-pavilion-twilight.jpg',
+                alt: 'Warm glowing bamboo grid set against cool blue exhibition-hall light and a dark tree silhouette',
+                width: 1000,
+                height: 667,
+              },
+            ],
           },
         ],
       },
       {
-        id: 'gallery',
-        heading: { zh: '现场摄影', en: 'Photography' },
-        hideHeading: true,
-        blocks: [{ type: 'gallery' }],
-      },
-      {
-        id: 'structure-and-living',
-        heading: {
-          zh: '建构秩序与栖居场景',
-          en: 'Tectonic Order & Living Zones',
-        },
+        id: 'central-atrium',
+        shortTitle: { zh: '百变中庭', en: 'Atrium' },
+        heading: { zh: '百变中庭', en: 'The Modular Atrium' },
         blocks: [
           {
-            type: 'paragraph',
-            text: {
-              zh: '整座竹构体量长 43.5 米、宽 21 米、高 6 米，由 56 × 28 轴网组织约 39,000 根竹竿、2,000 ㎡ 竹板、40 吨碎石及 27,500 余组金属连接件装配而成。黑色围合墙面与碎石步道在竹林中嵌入十处沉静的人文起居场景，涵盖配备 RUBIX 魔方沙发的百变中庭与竹影天顶下的轻茶室。',
-              en: 'Measuring 43.5 m × 21 m × 6 m, the pavilion assembles roughly 39,000 bamboo poles, 2,000 m² of bamboo boards, 40 tons of crushed gravel, and over 27,500 metal connectors on a 56 × 28 grid. Matte black enclosure walls and gravel paths carve out ten tranquil domestic scenes—from a modular RUBIX sofa atrium to a light tea room beneath the woven bamboo canopy.',
-            },
+            type: 'image',
+            src: '/media/camerich-bamboo-field/11-atrium-overhead.jpg',
+            alt: 'High overhead perspective looking down into the central atrium anchored by a modular RUBIX sofa island',
+            width: 1000,
+            height: 636,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/12-atrium-wide.jpg',
+            alt: 'Wide atmospheric view across the central lounge with a warm glowing table lamp beneath the bamboo lattice ceiling',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/13-atrium-canopy.jpg',
+            alt: 'Low panoramic view across the ivory modular sofa beneath the dense woven bamboo canopy',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/14-atrium-sofa.jpg',
+            alt: 'Bright modular sofa and sculpted dark side table framed by matte-black walls and glowing bamboo structure',
+            width: 1000,
+            height: 750,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/15-armchairs-high.jpg',
+            alt: 'Elevated view of paired lounge armchairs, long timber credenza, and twin warm table lamps inside the atrium',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-bamboo-field/16-armchairs-vertical.jpg',
+                alt: 'Pair of black-and-ivory lounge armchairs set against vertical bamboo columns',
+                width: 1000,
+                height: 1500,
+              },
+              {
+                src: '/media/camerich-bamboo-field/17-sofa-overhead-detail.jpg',
+                alt: 'Overhead geometric composition of modular sofa cushions and textured pale rug',
+                width: 1000,
+                height: 1500,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'tea-and-living',
+        shortTitle: { zh: '轻茶与栖居', en: 'Living Enclaves' },
+        heading: { zh: '轻茶与栖居', en: 'Tea Room & Living Enclaves' },
+        blocks: [
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/05-tearoom.jpg',
+            alt: 'Minimalist light tea room with veined stone table, dark curved wood chairs, and pale sideboard under the bamboo canopy',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-bamboo-field/18-tearoom-through-bamboo.jpg',
+                alt: 'Glimpse through vertical bamboo stalks into the serene contemporary tea room',
+                width: 1000,
+                height: 1500,
+              },
+              {
+                src: '/media/camerich-bamboo-field/19-tearoom-chair-detail.jpg',
+                alt: 'Detail of curved dark timber tea chair meeting the veined marble table edge',
+                width: 1000,
+                height: 1500,
+              },
+            ],
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/20-study-enclave.jpg',
+            alt: 'Timber study desk and minimalist wooden chairs enclosed in matte-black walls beneath the illuminated bamboo roof',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-bamboo-field/21-study-corridor.jpg',
+                alt: 'Vertical passage framing a timber study chair and glowing dome lamp inside the bamboo sanctuary',
+                width: 1000,
+                height: 1500,
+              },
+              {
+                src: '/media/camerich-bamboo-field/22-leather-sofa.jpg',
+                alt: 'Warm ochre leather sofa nestled between dark matte partitions and vertical bamboo stalks',
+                width: 1000,
+                height: 1500,
+              },
+            ],
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/23-dining-enclave.jpg',
+            alt: 'Dining room enclave with dark sculptural table, cognac leather chairs, and sideboard beneath the bamboo lattice',
+            width: 1000,
+            height: 750,
+          },
+          {
+            type: 'image',
+            src: '/media/camerich-bamboo-field/24-living-oblique.jpg',
+            alt: 'Elevated oblique view of an intimate living enclave with modular sofa, marble table, and low cabinet',
+            width: 1000,
+            height: 667,
+          },
+          {
+            type: 'plate-pair',
+            items: [
+              {
+                src: '/media/camerich-bamboo-field/25-corner-chairs.jpg',
+                alt: 'Patterned accent chairs resting in a quiet matte-black corner beneath vertical bamboo columns',
+                width: 1000,
+                height: 1500,
+              },
+              {
+                src: '/media/camerich-bamboo-field/26-round-table-detail.jpg',
+                alt: 'Sculptural round table with ceramic vessel and dining chair under the glowing bamboo matrix',
+                width: 1000,
+                height: 1500,
+              },
+            ],
           },
         ],
       },
