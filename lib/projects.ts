@@ -833,7 +833,7 @@ export const projects: Project[] = [
       {
         id: 'two-dead-ends',
         eyebrow: { zh: '01 · 物理边界', en: '01 · PHYSICAL BOUNDARY' },
-        shortTitle: { zh: '01 · 物理底线', en: '01 · Scale Floor' },
+        shortTitle: { zh: '物理底线', en: 'Scale Floor' },
         heading: {
           zh: '6 种工业屏，为什么不能等比缩放，也不能分屏重做',
           en: 'Six Panels, and Why Neither Scaling Nor Bespoke Layouts Works',
@@ -891,7 +891,7 @@ export const projects: Project[] = [
       {
         id: 'scale-timeline',
         eyebrow: { zh: '02 · 三次减法', en: '02 · THREE CUTS' },
-        shortTitle: { zh: '02 · 三次减法', en: '02 · Three Cuts' },
+        shortTitle: { zh: '三次减法', en: 'Three Cuts' },
         heading: {
           zh: '面积缩到只剩 6.3%，装不下的信息按什么顺序退场',
           en: 'When Only 6.3% of the Area Remains, What Steps Back First',
@@ -920,7 +920,7 @@ export const projects: Project[] = [
       {
         id: 'day-night-light',
         eyebrow: { zh: '03 · 日夜光线', en: '03 · DAY & NIGHT' },
-        shortTitle: { zh: '03 · 日夜光线', en: '03 · Day & Night' },
+        shortTitle: { zh: '日夜光线', en: 'Day & Night' },
         heading: {
           zh: '白班强光与夜班暗室：为什么深色主题不能直接反色',
           en: 'Daylight Glare vs. Night Control Rooms: Why Dark Mode Cannot Simply Invert',
@@ -960,7 +960,7 @@ export const projects: Project[] = [
       {
         id: 'field-guardrails',
         eyebrow: { zh: '04 · 现场防错', en: '04 · GUARDRAILS' },
-        shortTitle: { zh: '04 · 现场防错', en: '04 · Guardrails' },
+        shortTitle: { zh: '现场防错', en: 'Guardrails' },
         heading: {
           zh: '现场防错：把最贵的误操作拦在提交之前',
           en: 'Field Guardrails: Stopping Costly Mistakes Before Commit',
@@ -989,7 +989,7 @@ export const projects: Project[] = [
       {
         id: 'verify-and-limits',
         eyebrow: { zh: '05 · 实机验真与边界', en: '05 · PROTOTYPE & LIMITS' },
-        shortTitle: { zh: '05 · 原型与边界', en: '05 · Limits' },
+        shortTitle: { zh: '原型与边界', en: 'Limits' },
         heading: {
           zh: '亲手检验，也承认边界',
           en: 'Test Every Rule, Name the Limits',
