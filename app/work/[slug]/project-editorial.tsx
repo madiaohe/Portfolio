@@ -879,7 +879,11 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
       {/* 4. Underlying sticky curtain reveal for Next Project */}
       {nextSlide && nextSlide.slug !== project.slug ? (
         <div className="editorial-next-layer">
-          <Link href={nextSlide.href} className="editorial-next">
+          <Link
+            href={nextSlide.href}
+            className="editorial-next"
+            aria-label={`${zh ? '下一个项目' : 'Next project'}: ${nextSlide.tagline[language]}`}
+          >
             <Image
               src={nextSlide.image}
               alt={nextSlide.alt[language]}
@@ -891,19 +895,8 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
             />
             <div className="editorial-next__scrim" aria-hidden="true" />
             <div className="editorial-next__inner">
-              <span className="editorial-next__eyebrow">
-                {zh
-                  ? `下一个项目 · ${nextSlide.indexLabel}`
-                  : `Next Project · ${nextSlide.indexLabel}`}
-              </span>
               <span className="editorial-next__tagline">
                 {nextSlide.tagline[language]}
-              </span>
-              <span className="editorial-next__name">
-                <span>{nextSlide.projectTitle[language]}</span>
-                <span className="editorial-next__arrow" aria-hidden="true">
-                  →
-                </span>
               </span>
             </div>
           </Link>
