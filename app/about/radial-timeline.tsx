@@ -17,12 +17,16 @@ import {
   type AboutMilestone,
 } from '@/lib/about-timeline';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
+import { playDialTick, unlockDialAudio } from '@/lib/dial-sound';
 import './radial-timeline.css';
 
 const TOTAL_TICKS = 120; // 3° per fine tick around a crisp 360° optical dial
 const SLOT_COUNT = 12; // 12 primary stations around the ring (every 10 ticks / 30°)
 const TICKS_PER_SLOT = TOTAL_TICKS / SLOT_COUNT;
 const DEG_PER_TICK = 360 / TOTAL_TICKS;
+const SOUND_STEPS_PER_SLOT = 3; // every 10° (2 light ticks + 1 station lock per 30° milestone)
+const DEG_PER_SOUND_STEP =
+  (TICKS_PER_SLOT * DEG_PER_TICK) / SOUND_STEPS_PER_SLOT;
 const COPY_FEEDBACK_MS = 1800;
 
 type ContactKey = (typeof ABOUT_CONTACTS)[number]['key'];
@@ -262,6 +266,7 @@ export function AboutRadialTimeline({
   const targetZoomRef = useRef(0);
   const rotRef = useRef(0);
   const targetRotRef = useRef(0);
+  const lastSoundTickRef = useRef(0);
   const modeRef = useRef<'overview' | 'focused'>('overview');
   const activeIndexRef = useRef(0);
   const hoveredIndexRef = useRef<number | null>(null);
@@ -413,6 +418,19 @@ export function AboutRadialTimeline({
     const zoom = zoomRef.current;
     const intro = introRef.current;
     const rot = rotRef.current;
+
+    // Restrained watch-bezel detent click every 10° while rotating (2 light ticks + 1 station lock).
+    const currentSoundTick = Math.round(rot / DEG_PER_SOUND_STEP);
+    if (currentSoundTick !== lastSoundTickRef.current) {
+      lastSoundTickRef.current = currentSoundTick;
+      if (zoom > 0.12 && intro < 0.05) {
+        const isStation =
+          ((currentSoundTick % SOUND_STEPS_PER_SLOT) + SOUND_STEPS_PER_SLOT) %
+            SOUND_STEPS_PER_SLOT ===
+          0;
+        playDialTick(isStation ? 'major' : 'minor');
+      }
+    }
     const hoverArr = hoverProgressRef.current;
     const activeArr = activeProgressRef.current;
     const introRingAlpha =
@@ -687,6 +705,7 @@ export function AboutRadialTimeline({
 
   const focusMilestone = useCallback(
     (index: number) => {
+      unlockDialAudio();
       const safe = Math.max(0, Math.min(milestones.length - 1, index));
       syncSpringArray(hoverProgressRef.current, milestones.length);
       syncSpringArray(activeProgressRef.current, milestones.length);
@@ -788,6 +807,7 @@ export function AboutRadialTimeline({
 
   const handleArcPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (modeRef.current !== 'focused' || event.button !== 0) return;
+    unlockDialAudio();
     draggingRef.current = true;
     dragMovedRef.current = false;
     pointerMovedRef.current = false;
@@ -1071,36 +1091,6 @@ export function AboutRadialTimeline({
             ) : null}
           </article>
         </section>
-
-        {/* Quiet corner contacts bar (Overview mode only) */}
-        {!isFocused ? (
-          <footer className="rt-bar" onPointerDown={(e) => e.stopPropagation()}>
-            <div className="rt-bar__right">
-              <div className="rt-bar__contacts">
-                {ABOUT_CONTACTS.map((contact) => {
-                  const copied = copiedContact?.key === contact.key;
-                  return (
-                    <button
-                      key={contact.key}
-                      type="button"
-                      className="rt-bar__contact"
-                      title={contact.value}
-                      onClick={() =>
-                        void handleCopyContact(contact.key, contact.value)
-                      }
-                    >
-                      {copied && copiedContact.ok
-                        ? zh
-                          ? '已复制'
-                          : 'Copied'
-                        : contact.label[language]}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </footer>
-        ) : null}
       </div>
     </main>
   );

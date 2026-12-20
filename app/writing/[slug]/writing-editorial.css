@@ -1,0 +1,347 @@
+/* =====================================================================
+   Writing Editorial Sheet — extends Project Editorial (#ededed desk +
+   856px white sheet + adaptive left ruler + Braun orange scanline) with
+   refined long-form Markdown typography, tables, quotes, and bottom curtain.
+   ===================================================================== */
+
+.writing-editorial .editorial-ruler__jump-text {
+  display: inline-block;
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.writing-editorial .editorial-placard__title {
+  grid-row: 1;
+  max-width: 100%;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.36;
+  letter-spacing: -0.015em;
+}
+
+.writing-editorial .editorial-placard__meta {
+  grid-row: 2;
+  color: var(--editorial-muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.writing-editorial .editorial-placard__opening {
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-bottom: clamp(28px, 4vw, 40px);
+  border-bottom: 1px solid rgb(0 0 0 / 8%);
+  color: #464643;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.84;
+}
+
+/* ── Long-Form Markdown Body (680px Single-Axis Spine) ───────────────── */
+.writing-markdown {
+  margin-top: clamp(32px, 4.5vw, 48px);
+  color: #2f2f2d;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.88;
+}
+
+.writing-editorial[lang='en'] .writing-markdown {
+  line-height: 1.78;
+}
+
+.writing-markdown > :first-child {
+  margin-top: 0;
+}
+
+.writing-markdown h2 {
+  margin: 56px 0 18px;
+  color: var(--editorial-ink);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+  scroll-margin-top: 96px;
+}
+
+.writing-markdown hr + h2 {
+  margin-top: 0;
+}
+
+.writing-markdown h3 {
+  margin: 34px 0 12px;
+  color: var(--editorial-ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+}
+
+.writing-markdown p {
+  margin: 0 0 18px;
+  color: #2f2f2d;
+  font-size: 16px;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+.writing-markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.writing-markdown strong {
+  color: var(--editorial-ink);
+  font-weight: 500;
+}
+
+.writing-markdown a {
+  color: var(--editorial-ink);
+  text-decoration: underline;
+  text-decoration-color: rgb(0 0 0 / 28%);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    color 180ms ease,
+    text-decoration-color 180ms ease;
+}
+
+.writing-markdown a:hover {
+  color: var(--editorial-accent);
+  text-decoration-color: var(--editorial-accent);
+}
+
+.writing-markdown ul,
+.writing-markdown ol {
+  margin: 12px 0 22px;
+  padding-left: 22px;
+}
+
+.writing-markdown li {
+  margin-bottom: 8px;
+  color: #2f2f2d;
+}
+
+.writing-markdown li:last-child {
+  margin-bottom: 0;
+}
+
+.writing-markdown li::marker {
+  color: var(--editorial-subtle);
+}
+
+.writing-markdown hr {
+  margin: 48px 0 44px;
+  border: 0;
+  border-top: 1px solid rgb(0 0 0 / 7%);
+}
+
+/* Signature Braun-orange left-rule thesis callout slab */
+.writing-markdown blockquote {
+  margin: 28px 0;
+  padding: 18px 22px;
+  border-left: 2px solid var(--editorial-accent);
+  border-radius: 0;
+  background: #f7f7f7;
+  color: var(--editorial-ink);
+}
+
+.writing-markdown blockquote p {
+  margin: 0 0 8px;
+  color: var(--editorial-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+.writing-markdown blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Structured ASCII / causal diagram plate */
+.writing-markdown pre {
+  margin: 28px 0;
+  padding: 22px 24px;
+  border: 1px solid rgb(0 0 0 / 5%);
+  border-radius: 0;
+  background: #f7f7f7;
+  color: #262624;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.78;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.writing-markdown pre code {
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.writing-markdown code {
+  padding: 2px 5px;
+  border-radius: 0;
+  background: #f4f4f2;
+  color: var(--editorial-ink);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+}
+
+/* Clean horizontal-rule-only Swiss analytical tables */
+.writing-table-wrap {
+  margin: 28px 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.writing-table-wrap:focus-visible {
+  outline: 1.5px solid var(--editorial-accent);
+  outline-offset: 3px;
+}
+
+.writing-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.68;
+  text-align: left;
+}
+
+.writing-table-wrap thead th {
+  padding: 11px 14px;
+  border-top: 1px solid rgb(0 0 0 / 10%);
+  border-bottom: 1px solid rgb(0 0 0 / 12%);
+  background: #f7f7f7;
+  color: var(--editorial-ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.writing-table-wrap tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgb(0 0 0 / 7%);
+  color: #343432;
+  vertical-align: top;
+}
+
+.writing-table-wrap tbody td:first-child {
+  color: var(--editorial-ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.writing-references {
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid rgb(0 0 0 / 8%);
+}
+
+.writing-references__heading {
+  margin: 0 0 14px;
+  color: var(--editorial-muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.writing-references__list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--editorial-muted);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+.writing-references__list li {
+  margin-bottom: 6px;
+}
+
+/* ── Sticky Bottom Curtain Reveal Layer (Matches Project Editorial) ──── */
+.writing-curtain-layer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+.writing-curtain {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(220px, 34svh, 320px);
+  background: #141413;
+  color: #ffffff;
+  text-decoration: none;
+  transition: background-color 240ms ease;
+}
+
+.writing-curtain__inner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: var(--editorial-sheet-w);
+  margin-inline: auto;
+  padding: 0 var(--editorial-sheet-pad-x)
+    calc(clamp(32px, 5vw, 56px) + env(safe-area-inset-bottom));
+}
+
+.writing-curtain__headline {
+  max-width: 680px;
+  color: #ffffff;
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.writing-curtain:hover .writing-curtain__headline {
+  color: var(--editorial-accent);
+}
+
+.writing-curtain:focus-visible {
+  outline: 2px solid var(--editorial-accent);
+  outline-offset: -4px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 680px) {
+  .writing-markdown h2 {
+    margin: 44px 0 14px;
+    font-size: 19px;
+  }
+
+  .writing-markdown blockquote {
+    padding: 15px 16px;
+  }
+
+  .writing-markdown pre {
+    padding: 16px 18px;
+    font-size: 13px;
+  }
+
+  .writing-table-wrap tbody td:first-child {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writing-curtain-layer {
+    position: relative;
+  }
+
+  .writing-curtain,
+  .writing-curtain__headline,
+  .writing-markdown a {
+    transition: none;
+  }
+}

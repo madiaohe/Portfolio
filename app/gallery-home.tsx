@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import { HERO_SLIDES } from '@/lib/home-gallery';
+import { playDialTick, unlockDialAudio } from '@/lib/dial-sound';
 
 const SLIDE_COUNT = HERO_SLIDES.length;
 const SLIDE_TOTAL_LABEL = String(SLIDE_COUNT).padStart(2, '0');
@@ -12,6 +13,7 @@ const TICK_COUNT = 9;
 const TICK_CENTER = 4;
 const TICK_PITCH_PX = 10;
 const TICKS_PER_SLIDE = 4;
+const SOUND_STEPS_PER_SLIDE = 2; // 1 calm midpoint tick + 1 project lock detent
 const WHEEL_STEP_PX = 185;
 const WHEEL_SNAP_DELAY_MS = 135;
 const WHEEL_TAIL_THRESHOLD_PX = 2.4;
@@ -73,6 +75,7 @@ export function GalleryHome() {
   const stateRef = useRef({
     position: 0,
     target: 0,
+    lastSoundTick: 0,
     imgExpand: 1,
     activeIndex: 0,
     introActive: false,
@@ -97,6 +100,7 @@ export function GalleryHome() {
   const stepBy = useCallback((delta: number) => {
     const s = stateRef.current;
     if (s.introActive || delta === 0) return;
+    unlockDialAudio();
     if (s.snapTimer) {
       window.clearTimeout(s.snapTimer);
       s.snapTimer = 0;
@@ -140,6 +144,7 @@ export function GalleryHome() {
       if (active) {
         stateRef.current.position = 0;
         stateRef.current.target = 0;
+        stateRef.current.lastSoundTick = 0;
         stateRef.current.imgExpand = 1;
       }
     };
@@ -309,7 +314,18 @@ export function GalleryHome() {
         }
       }
 
-      // 3. Center 9-tick optical vernier ruler.
+      // 3. Center 9-tick optical vernier ruler + restrained mechanical detent sound.
+      const currentTick = Math.round(s.position * SOUND_STEPS_PER_SLIDE);
+      if (currentTick !== s.lastSoundTick) {
+        s.lastSoundTick = currentTick;
+        if (!s.introActive) {
+          const isSlideDetent =
+            ((currentTick % SOUND_STEPS_PER_SLIDE) + SOUND_STEPS_PER_SLIDE) %
+              SOUND_STEPS_PER_SLIDE ===
+            0;
+          playDialTick(isSlideDetent ? 'major' : 'minor');
+        }
+      }
       const rawPhase = wrapFloat(s.position * TICKS_PER_SLIDE, 1);
       const frac = rawPhase > 0.5 ? rawPhase - 1 : rawPhase;
       for (let k = 0; k < TICK_COUNT; k += 1) {
@@ -421,6 +437,7 @@ export function GalleryHome() {
     const handleWheel = (event: WheelEvent) => {
       const s = stateRef.current;
       if (s.introActive) return;
+      unlockDialAudio();
       event.preventDefault();
 
       let deltaPx = event.deltaY;
@@ -455,6 +472,7 @@ export function GalleryHome() {
     const handleTouchStart = (event: TouchEvent) => {
       const s = stateRef.current;
       if (s.introActive || event.touches.length !== 1) return;
+      unlockDialAudio();
       if (s.snapTimer) {
         window.clearTimeout(s.snapTimer);
         s.snapTimer = 0;
@@ -526,6 +544,11 @@ export function GalleryHome() {
       stateRef.current.pointerInside = false;
     };
 
+    const handlePointerDown = () => {
+      unlockDialAudio();
+    };
+
+    stage.addEventListener('pointerdown', handlePointerDown, { passive: true });
     stage.addEventListener('wheel', handleWheel, { passive: false });
     stage.addEventListener('touchstart', handleTouchStart, { passive: true });
     stage.addEventListener('touchmove', handleTouchMove, { passive: false });
@@ -542,6 +565,7 @@ export function GalleryHome() {
         window.clearTimeout(state.snapTimer);
         state.snapTimer = 0;
       }
+      stage.removeEventListener('pointerdown', handlePointerDown);
       stage.removeEventListener('wheel', handleWheel);
       stage.removeEventListener('touchstart', handleTouchStart);
       stage.removeEventListener('touchmove', handleTouchMove);

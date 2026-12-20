@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
-import { ReferenceHome } from '../reference-home';
+import { WritingTuner } from './writing-tuner';
 import {
   buildSocialMetadata,
   SITE_DESCRIPTION,
   SITE_NAME,
 } from '@/lib/site-metadata';
-import '../minimal.css';
-import '../gallery-home.css';
 
 export const metadata: Metadata = {
   title: `Writing — ${SITE_NAME}`,
@@ -19,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function WritingIndexPage() {
-  return <ReferenceHome view="writing" />;
+  return <WritingTuner />;
 }

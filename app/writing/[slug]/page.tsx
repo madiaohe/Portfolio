@@ -7,8 +7,6 @@ import {
   publishedWritingArticles,
 } from '../../../lib/writing';
 import { buildSocialMetadata } from '@/lib/site-metadata';
-import '../../minimal.css';
-import '../../detail.css';
 import '../../showcase.css';
 
 type Props = { params: Promise<{ slug: string }> };
