@@ -51,6 +51,25 @@ function fixVinextLinkNavigationChunk(): Plugin {
   };
 }
 
+/**
+ * Ensure editing `.md` files imported via `?raw` invalidates their RSC/SSR
+ * module cache during `vinext dev` instead of serving stale Markdown.
+ */
+function reloadRawMarkdownInDev(): Plugin {
+  return {
+    name: 'reload-raw-markdown-in-dev',
+    apply: 'serve',
+    hotUpdate({ file, server }) {
+      if (!file.endsWith('.md')) return;
+      const rawMod = this.environment.moduleGraph.getModuleById(`${file}?raw`);
+      if (!rawMod) return;
+      this.environment.moduleGraph.invalidateModule(rawMod);
+      server.environments.client?.hot.send({ type: 'full-reload' });
+      return [];
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   server: {
     ...(isCodexSeatbeltSandbox
@@ -68,6 +87,7 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     vinext(),
     fixVinextLinkNavigationChunk(),
+    reloadRawMarkdownInDev(),
     ...(mode === 'netlify' ? [nitro({ preset: 'netlify' })] : []),
   ],
 }));

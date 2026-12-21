@@ -243,7 +243,6 @@ export function WritingArticle({
   const chromeRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLElement>(null);
   const scanlineRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLElement>(null);
   const rulerIdleTimerRef = useRef<number | null>(null);
   const rulerHoverRef = useRef(false);
   const rulerFocusRef = useRef(false);
@@ -417,20 +416,6 @@ export function WritingArticle({
           '--editorial-scan-y',
           `${scanY.toFixed(1)}px`,
         );
-        if (sheetRef.current) {
-          const rect = sheetRef.current.getBoundingClientRect();
-          const chromeLeft = chromeEl
-            ? chromeEl.getBoundingClientRect().left
-            : 0;
-          scanlineRef.current.style.setProperty(
-            '--editorial-sheet-left',
-            `${(rect.left - chromeLeft).toFixed(1)}px`,
-          );
-          scanlineRef.current.style.setProperty(
-            '--editorial-sheet-right',
-            `${(rect.right - chromeLeft).toFixed(1)}px`,
-          );
-        }
       }
 
       let currentId = 'overview';
@@ -646,23 +631,13 @@ export function WritingArticle({
 
             <div ref={scanlineRef} className="editorial-scanline">
               <span className="editorial-scanline__caret" aria-hidden="true" />
-              <span className="editorial-scanline__left" aria-hidden="true" />
-              <span
-                className="editorial-scanline__notch-l"
-                aria-hidden="true"
-              />
-              <span
-                className="editorial-scanline__notch-r"
-                aria-hidden="true"
-              />
-              <span className="editorial-scanline__right" aria-hidden="true" />
             </div>
           </div>
         </div>
 
         {/* Centered crisp white editorial paper sheet */}
         <div className="editorial-sheet-wrap">
-          <main id="main-content" ref={sheetRef} className="editorial-sheet">
+          <main id="main-content" className="editorial-sheet">
             <header id="overview" className="editorial-placard">
               <div className="editorial-placard__grid">
                 <h1 className="editorial-placard__title">
@@ -751,6 +726,16 @@ export function WritingArticle({
               </article>
             )}
 
+            {article.signoff && article.signoff.length > 0 ? (
+              <div className="writing-signoff">
+                {article.signoff.map((line, idx) => (
+                  <p key={idx} className="writing-signoff__line">
+                    {line[articleLanguage]}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+
             {refs && refs.length > 0 ? (
               <section
                 className="writing-references"
@@ -771,12 +756,16 @@ export function WritingArticle({
             ) : null}
 
             <nav
-              className="editorial-crumb"
+              className="editorial-breadcrumb"
               aria-label={zh ? '页面路径' : 'Breadcrumb'}
             >
-              <Link href="/">{zh ? '首页' : 'Home'}</Link>
+              <Link href="/" className="editorial-breadcrumb__link">
+                {zh ? '首页' : 'Home'}
+              </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/writing">{zh ? '文章' : 'Writing'}</Link>
+              <Link href="/writing" className="editorial-breadcrumb__link">
+                {zh ? '文章' : 'Writing'}
+              </Link>
               <span aria-hidden="true">/</span>
               <span>
                 {article.shortTitle?.[articleLanguage] ??

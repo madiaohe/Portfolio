@@ -1155,8 +1155,8 @@ export const projects: Project[] = [
         },
       ],
       opening: {
-        zh: '这是施耐德工业触摸屏（HMI）的底层系统配置界面——供工程师在车间现场完成网络与 IO 驱动配置、硬件自检、系统设置和故障诊断，也是进入产线运行画面前的设备底座。项目核心是用同一套交互秩序覆盖从 4.3 寸机柜门到 21 寸中控台的 6 种工业屏，通过分档密度、日夜主题与现场防错，让跨机台调试始终保持一致的操作直觉。',
-        en: 'This is the underlying system configuration interface for Schneider Electric industrial touch panels (HMI)—used by field engineers to set up networking and IO drivers, run hardware self-tests, manage system settings, and diagnose faults before entering production run mode. Its core challenge is holding one shared interaction order across six panels from 4.3-inch cabinet doors to 21-inch consoles, pairing tiered density, day/night themes, and field guardrails so commissioning feels consistent on every machine.',
+        zh: '施耐德工业触摸屏的底层配置系统——供现场工程师完成网络、IO 驱动、硬件自检与诊断。核心挑战是用==同一套交互秩序覆盖 4.3 寸到 21 寸的 6 种工业屏==，让跨机台调试始终保持一致直觉。',
+        en: 'The system configuration interface for Schneider Electric industrial touch panels—covering networking, IO drivers, hardware self-tests, and diagnostics. Its core challenge is holding ==one interaction order across six panels from 4.3″ to 21″== so field commissioning stays consistent on every machine.',
       },
     },
     prototype: {
@@ -1227,29 +1227,48 @@ export const projects: Project[] = [
         eyebrow: { zh: '01 · 物理边界', en: '01 · PHYSICAL BOUNDARY' },
         shortTitle: { zh: '物理底线', en: 'Scale Floor' },
         heading: {
-          zh: '6 种工业屏，为什么不能等比缩放，也不能分屏重做',
-          en: 'Six Panels, and Why Neither Scaling Nor Bespoke Layouts Works',
+          zh: '物理底线：不能等比缩放，也不能分屏重做',
+          en: 'Physical Floors: Neither Scaling Nor Bespoke Layouts Works',
         },
         blocks: [
           {
-            type: 'paragraph',
-            text: {
-              zh: '施耐德这套配置系统要装进 6 种不同规格的工业触摸屏：最大的是中控台上的 21 寸屏（1920 × 1080），最小的是机柜门上的 4.3 寸屏（480 × 272），两者的像素面积相差近 16 倍。',
-              en: 'This Schneider Electric configuration system runs across six industrial touch panels: from a 21-inch control console (1920 × 1080) down to a 4.3-inch cabinet-door panel (480 × 272)—nearly a 16× drop in pixel area.',
-            },
+            type: 'metrics',
+            items: [
+              {
+                value: { zh: '6 种', en: '6' },
+                label: {
+                  zh: '4.3″ 机柜门到 21″ 中控屏',
+                  en: 'Panels from 4.3″ to 21″',
+                },
+              },
+              {
+                value: { zh: '16×', en: '16×' },
+                label: {
+                  zh: '最大与最小屏像素面积差',
+                  en: 'Pixel area span',
+                },
+              },
+              {
+                value: { zh: '28 px', en: '28 px' },
+                label: {
+                  zh: '戴手套独立落指的控件底线',
+                  en: 'Gloved touch target floor',
+                },
+              },
+              {
+                value: { zh: '11 px', en: '11 px' },
+                label: {
+                  zh: '机柜近距视认的最小字号',
+                  en: 'Close-range legibility floor',
+                },
+              },
+            ],
           },
           {
             type: 'paragraph',
             text: {
-              zh: '面对这种跨度，常规有两种做法，但在车间现场都会失效。第一种是整页等比缩放——到了 480 × 272 的小屏上，原来 60 px 的按钮会被压成 15 px，21 px 的文字缩成 5.25 px，工程师戴着防护手套既点不准，也看不清。第二种是为大、中、小屏各画一套独立布局——但工程师每天要在不同机台之间切换调试，如果换块屏菜单位置和层级就全变了，每次都要重新找入口，反而增加误操作风险。',
-              en: 'The two obvious approaches both break down on the factory floor. Uniformly scaling the canvas shrinks a 60 px button to 15 px and 21 px copy to 5.25 px on the 480 × 272 screen—impossible to read or tap cleanly with work gloves. Designing separate layouts for large, medium, and small panels fails in a different way: field engineers move between machines all shift, and changing menu positions or hierarchy on every screen breaks spatial memory and invites costly mistakes.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '以最小那块 4.3 寸工业屏（480 × 272）为例，它的有效显示区约 95 × 54 mm，像素密度约 128 PPI（换算下来 1 px ≈ 0.20 mm）。从触控接触面来看，成年人赤手食指指腹宽约 10–14 mm，戴上工业防护手套后，有效按压接触面与定位误差会扩大到 12–16 mm——等比缩出的 15 px 按钮物理高度只有 3.0 mm，不到戴手套指腹宽度的四分之一，一指压下去会同时盖住相邻几行，物理上根本无法点准；锁死 28 px 下限后，物理高度回到 5.5 mm（再配合行间距留出安全缓冲），才守住极限小屏上单行独立落指的最低门槛。',
-              en: 'Take the smallest 4.3-inch panel (480 × 272): its active display area is roughly 95 × 54 mm at ~128 PPI (about 0.20 mm per pixel). For touch ergonomics, a bare adult index fingertip is 10–14 mm wide, and an industrial protective glove expands the effective contact patch and aiming error to 12–16 mm. A linearly scaled 15 px button measures just 3.0 mm tall—less than a quarter of a gloved fingertip, covering several rows at once and making accurate taps physically impossible. Holding a 28 px floor restores 5.5 mm of physical height (paired with row spacing for clearance), preserving the minimum threshold for clean single-row touch.',
+              zh: '面对 16 倍的面积跨度，等比缩放会把 4.3 寸屏按钮压成 15 px，==戴防护手套根本点不准==；分屏各画一套，则会破坏跨机台的肌肉记忆。',
+              en: 'Across a 16× area drop, uniform scaling shrinks 4.3″ buttons to 15 px—==impossible to tap with work gloves==—while bespoke layouts break spatial memory between machines.',
             },
           },
           {
@@ -1259,8 +1278,8 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '从操作视距与视角来看，工程师站在机柜门前伸手调试 4.3 寸屏，眼睛到屏幕的自然视距约 450–500 mm。按人因工程标准（ISO 9241-303），文字可清晰辨认的最小视角下限约为 16 弧分（16′），在 450–500 mm 视距下换算到屏面物理字高至少约 2.1–2.3 mm。等比缩出的 5.25 px 正文物理字高仅 1.0 mm，视角只有约 7′——不到人眼最低辨识底线的一半，加上车间反光和面板护膜根本看不清；锁死 11 px 下限后，物理字高约 2.2 mm（视角 15–17′），正好踩在近距清晰辨识的物理门槛上。',
-              en: 'For legibility, an engineer reaching out to operate a cabinet-mounted 4.3-inch panel views the screen from roughly 450–500 mm away. Under ISO 9241-303 ergonomics guidance, clear character recognition requires a minimum visual angle of about 16 arcminutes (16′)—roughly 2.1–2.3 mm of physical height at that distance. Linearly scaled 5.25 px copy shrinks to just 1.0 mm (~7′), less than half the legibility floor and unreadable under workshop glare and protective film. Holding an 11 px floor keeps text at ~2.2 mm (15–17′), right on the threshold for close-range legibility.',
+              zh: '文字同样有物理红线：在 450–500 mm 机柜操作视距下，等比缩出的 5.25 px 正文不到清晰视认底线的一半，必须硬性锁死 11 px。',
+              en: 'Typography hits the same wall: at a 450–500 mm cabinet viewing distance, scaled 5.25 px copy falls below half the legibility threshold, forcing a hard 11 px floor.',
             },
           },
           {
@@ -1270,8 +1289,8 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '因此这套系统的核心决策，是把界面位置和控件尺寸分开处理：无论屏幕大小，左侧三大功能域（Offline / System / Diagnostics）与核心入口的相对位置锁死不变，保住跨机台的肌肉记忆；同时把 6 种分辨率收拢为 5 档尺寸密度，字号、按钮和留白随屏宽逐步收紧，碰到 28 px 控件与 11 px 正文的物理下限即停。',
-              en: 'The system therefore decouples layout position from control density. Regardless of panel size, the three primary domains (Offline, System, Diagnostics) and core entry points stay locked in the same relative places to preserve muscle memory across machines. Meanwhile, the six resolutions converge into five density tiers that tighten type, controls, and spacing with screen width—stopping hard at the 28 px touch target and 11 px body text floor.',
+              zh: '因此系统将==位置与尺寸解耦==：三大功能域和入口位置全屏锁死，字号、控件与留白收拢为 5 档密度，触达 28 px / 11 px 物理底线即停。',
+              en: 'The system therefore ==decouples layout position from control density==: three primary domains stay locked while five density tiers tighten down to the 28 px and 11 px floors.',
             },
           },
           {
@@ -1285,23 +1304,46 @@ export const projects: Project[] = [
         eyebrow: { zh: '02 · 三次减法', en: '02 · THREE CUTS' },
         shortTitle: { zh: '三次减法', en: 'Three Cuts' },
         heading: {
-          zh: '面积缩到只剩 6.3%，装不下的信息按什么顺序退场',
-          en: 'When Only 6.3% of the Area Remains, What Steps Back First',
+          zh: '三次减法：面积只剩 6.3% 时怎么删',
+          en: 'Three Cuts: What Steps Back at 6.3% Area',
         },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '守住 28 px 控件和 11 px 正文下限之后，马上会撞上第二个现实问题：屏幕面积从 1920 × 1080 一路缩到 480 × 272 只剩 6.3%，控件又不肯再缩，装不下的内容去哪？如果随意删减功能，或者把小屏入口塞进二级抽屉，跨机台调试的工程师就会找不到菜单。因此这套系统定下一条明确的取舍次序：三大功能域的相对位置与 8 张核心入口一个不动，辅助文字和并行列数按优先级分三次有序退场。',
-              en: 'Holding the 28 px control and 11 px text floors immediately triggers a second constraint: when screen area drops from 1920 × 1080 down to 6.3% on 480 × 272 while controls refuse to shrink further, something has to give. Cutting features or burying entries inside secondary drawers would break muscle memory across machines. The system therefore follows one clear priority order: keep all three primary domains and all eight entry cards locked in place, and retire parallel columns and secondary labels in three deliberate steps.',
+              zh: '控件守住底线后，4.3 寸屏面积只剩 6.3%。系统不删功能、不藏二级抽屉，保住全部 8 张核心入口卡，只让并行列数与辅助文字分三次有序退场。',
+              en: 'With controls anchored at their floor, the 4.3″ screen leaves just 6.3% of the area. All eight entry cards stay intact while columns and secondary labels retire in three ordered steps.',
             },
           },
           {
-            type: 'paragraph',
-            text: {
-              zh: '从 1920 × 1080 降到 1366 × 768 与 1280 × 800 时，像素面积虽已减半，但横向宽度依然撑得住 3 列卡片，此时只收紧尺寸密度，不做结构调整。真正的三次结构减法发生在 1024 px 宽度以下：在 1024 × 600 上，主工作区由 3 列收成 2 列，宁可多排一行也绝不截断卡片里的 IP 地址与设备状态摘要；在 800 × 480 上，顶栏的 ETH、Wi-Fi、4G、VPN 率先剥离文字只留图标，防止挤压右侧时钟，同时完整保住左侧主导航文字；到了最小的 480 × 272，左侧栏收成 48 px 纯图标轨（仅占 10% 屏宽），左下角日夜双滑块合并为单键，把 90% 的横向空间完整留给 2 列共 8 张配置卡片。',
-              en: 'Stepping down from 1920 × 1080 to 1366 × 768 and 1280 × 800 halves the pixel area, yet width still fits three columns cleanly—so only density tightens while structure stays intact. The three structural cuts begin at 1024 px and below. At 1024 × 600, the grid folds from three columns to two so IP addresses and hardware status summaries never truncate. At 800 × 480, top-bar ETH, Wi-Fi, 4G, and VPN chips drop text labels for icons first to keep the clock uncrowded while preserving the labeled sidebar. Finally, at 480 × 272, the sidebar collapses into a 48 px icon rail (10% of screen width) and the dual day/night slider merges into a single toggle—handing 90% of horizontal width back to the same two-column grid of eight cards.',
-            },
+            type: 'points',
+            columns: 3,
+            items: [
+              {
+                code: '01 · 1024 × 600',
+                title: { zh: '3 列收为 2 列', en: '3 Columns → 2' },
+                body: {
+                  zh: '宁可多排一行，也绝不截断卡片里的 IP 地址与状态摘要。',
+                  en: 'Adds one row rather than truncating IP addresses or status summaries.',
+                },
+              },
+              {
+                code: '02 · 800 × 480',
+                title: { zh: '顶栏剥离文字', en: 'Icon-Only Top Chips' },
+                body: {
+                  zh: 'ETH / Wi-Fi / 4G / VPN 率先只留图标，保住右侧时钟与左侧导航文字。',
+                  en: 'Top-bar status chips drop labels first to protect the clock and sidebar text.',
+                },
+              },
+              {
+                code: '03 · 480 × 272',
+                title: { zh: '侧栏收成图标轨', en: '48 px Icon Rail' },
+                body: {
+                  zh: '左侧栏收至 48 px（占 10% 宽），把 90% 横向空间留给 8 张配置卡。',
+                  en: 'Sidebar collapses to a 48 px rail (10% width), leaving 90% for the card grid.',
+                },
+              },
+            ],
           },
           {
             type: 'specimen',
@@ -1314,22 +1356,15 @@ export const projects: Project[] = [
         eyebrow: { zh: '03 · 日夜光线', en: '03 · DAY & NIGHT' },
         shortTitle: { zh: '日夜光线', en: 'Day & Night' },
         heading: {
-          zh: '白班强光与夜班暗室：为什么深色主题不能直接反色',
-          en: 'Daylight Glare vs. Night Control Rooms: Why Dark Mode Cannot Simply Invert',
+          zh: '日夜光线：深色不能直接反色',
+          en: 'Day & Night: Why Dark Mode Cannot Simply Invert',
         },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '车间现场的光照跨度不亚于屏幕尺寸：白班头顶是刺眼的高棚灯，需要高明度浅色底压住屏幕反光；到了夜班中控室或暗光机柜间，整块白屏反而会变成刺眼光源，让工程师视线移开后产生明显残影。但如果只是把浅色界面机械反色成黑底，施耐德标志性的亮绿（#3DCD58，相对亮度 Y = 0.45）继续铺在左上角大块标识条上，在暗室里会变成整屏最亮的光斑，直接抢走红色故障告警的第一视线。',
-              en: 'Factory lighting swings as widely as panel size. Under harsh daytime high-bay lamps, a bright surface fights screen glare; on the night shift in dim control rooms, a white screen becomes a glaring lamp that causes visual fatigue. Yet naively inverting a light UI creates a real hazard: keeping Schneider Electric’s bright green (#3DCD58, relative luminance Y = 0.45) across large header chrome turns it into the brightest patch in a dark room, pulling eyes away from red fault alerts.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '同时，从色彩光学对比度来看，浅底与深底也不能沿用同一组绿色。传统 WCAG 2.1 只算相对亮度比值，不区分浅底黑字与深底白字的极性差异；结合考虑人眼极性适应的新一代感知对比模型 APCA（以 Lc 衡量，正文与状态小字建议 |Lc| ≥ 60），问题就非常清晰：白班 #FFFFFF 卡片上，亮绿 #3DCD58 对比度仅 WCAG 2.1 : 1（APCA Lc 40），小字完全看不清，必须压成深绿 #008029（WCAG 5.1 : 1 · Lc 75）；切到夜班 #181E21 深底后，若沿用深绿，WCAG 看似仍有 3.3 : 1，但 APCA 感知对比会暴跌至 Lc −26，几乎糊进背景。',
-              en: 'Color-contrast physics also rules out using the same green in both themes. Classic WCAG 2.1 computes a polarity-blind luminance ratio, whereas the perceptual APCA model (measured in Lc, targeting |Lc| ≥ 60 for small status copy) accounts for how the human eye adapts to dark vs. light surfaces. On a daytime #FFFFFF card, bright green #3DCD58 reaches only WCAG 2.1 : 1 (APCA Lc 40)—unreadable for small labels—so text and controls step down to deep green #008029 (WCAG 5.1 : 1 · Lc 75). On a night #181E21 card, keeping deep green looks passable at WCAG 3.3 : 1, yet collapses perceptually to APCA Lc −26.',
+              zh: '白班高棚灯需要浅底抗反光，夜班暗室需要深底防刺眼。但同一组绿色在浅底和深底的感知对比截然相反，机械套用会导致状态小字发虚或糊进背景。',
+              en: 'Daytime high-bay lamps require bright anti-glare surfaces, while night shifts demand dark chrome. Reusing one green across polarities either washes out on white or sinks into dark cards.',
             },
           },
           {
@@ -1339,8 +1374,8 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '因此日夜两套主题刻意让亮绿（#3DCD58）与深绿（#008029）对调角色：夜班把左上角大块标识条压暗成深绿，表面亮度直降近三分之二（Y 从 0.45 降至 0.16），同时白字对比度反升至 WCAG 5.1 : 1（Lc −80）；而小面积的 IP 状态文字与激活指示条提亮为亮绿（WCAG 8.1 : 1 · Lc −60），主操作按钮 To Run Mode 同步将字色由白字反转为深墨 #090B0C（WCAG 9.5 : 1 · Lc 63）。经过这次极性对调，无论在什么光线下，红色断连告警卡始终保持整张画面的第一视觉焦点。',
-              en: 'The two themes therefore intentionally swap bright green (#3DCD58) and deep green (#008029). At night, large header chrome dims to deep green—cutting surface luminance by nearly two-thirds (Y 0.45 → 0.16) while lifting white header legibility to WCAG 5.1 : 1 (Lc −80). Small IP statuses and active indicators lift to bright green (WCAG 8.1 : 1 · Lc −60), and the primary To Run Mode button flips its label from white to deep ink #090B0C (WCAG 9.5 : 1 · Lc 63). Across both lighting extremes, the red fault card remains the undisputed visual anchor.',
+              zh: '因此两套主题刻意==对调亮绿（#3DCD58）与深绿（#008029）的角色==：夜班压暗大面积品牌条、提亮小字与指示条，让红色断连告警始终稳居第一视觉焦点。',
+              en: 'Both themes therefore ==swap bright green (#3DCD58) and deep green (#008029)==: night mode dims large header chrome while lifting small statuses, keeping red fault alerts dominant.',
             },
           },
           {
@@ -1354,27 +1389,47 @@ export const projects: Project[] = [
         eyebrow: { zh: '04 · 现场防错', en: '04 · GUARDRAILS' },
         shortTitle: { zh: '现场防错', en: 'Guardrails' },
         heading: {
-          zh: '现场防错：把最贵的误操作拦在提交之前',
-          en: 'Field Guardrails: Stopping Costly Mistakes Before Commit',
+          zh: '现场防错：把误操作拦在提交前',
+          en: 'Field Guardrails: Stopping Mistakes Before Commit',
         },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '产线调试现场，工程师往往戴着防护手套站在机柜前，连续配置静态 IP、子网掩码与网关，中途还常需要核对串口或诊断状态。这种高频切换下最容易踩中两类误操作：一是改完一组网络参数后，手滑误触左侧导航或返回键——如果系统直接放行，十几项现场配置瞬间丢失；如果做成改完自动实时生效，半成品 IP 又会让正在通讯的设备当场断网。因此系统引入显式脏状态与导航拦截闸门：只要页面存在未提交修改，顶栏立即亮出 Unsaved 标记；此时任何离页或切模块操作都会先挂起目标路径并弹出三选一确认。弹窗特意将危险的 Discard Changes 隔离在最左侧，与右侧的 Cancel、Save & Leave 物理拉开距离，防止手套落指误触；选择保存后，系统再自动续完原本的跳转意图。',
-              en: 'On the factory floor, engineers often stand at a cabinet wearing protective gloves while configuring static IPs, subnet masks, and gateways—frequently switching over to check serial ports or diagnostics mid-task. Two costly mistakes happen constantly here. The first is accidentally brushing the sidebar or Back button after editing network settings: navigating silently throws away minutes of field work, while auto-saving half-edited IP values can drop a live machine offline. The system therefore enforces an explicit dirty state and navigation gate: any uncommitted edit lights up an Unsaved badge beside Save, and attempting to leave suspends the target route behind a three-way dialog. Destructive Discard Changes is isolated on the far left—physically separated from Cancel and Save & Leave on the right to prevent gloved mis-taps—and choosing Save & Leave commits the values before completing the original jump automatically.',
+              zh: '戴手套配网时最怕误触离页：未提交修改会在顶栏亮出 Unsaved 标记，任何跳转先弹出三选一确认，并将危险的 Discard Changes 物理隔离在最左侧。',
+              en: 'Accidental exits mid-configuration are costly with work gloves. Uncommitted edits raise an Unsaved badge and a three-way gate isolating destructive Discard Changes on the far left.',
+            },
+          },
+          {
+            type: 'image',
+            src: '/media/schneider-electric/plate-unsaved-guard.png',
+            alt: 'Schneider Electric HMI Unsaved Changes three-way confirmation modal',
+            width: 1600,
+            height: 900,
+            frame: 'mat',
+            caption: {
+              zh: '未保存离页三选一拦截 · 选择 Save & Leave 后自动保存并续完原跳转',
+              en: 'Unsaved Changes three-way gate · Save & Leave commits before completing the jump',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '第二类高频错误来自小屏参数录入。在 4.3 寸到 15 寸工业屏上直接弹 40 键全尺寸软键盘输入 IP 或端口，单键窄到根本按不准，还极易多敲小数点或输进大于 255 的非法数值。系统在交互结构层就把 IPv4 地址拆成 4 个独立数字槽位，点击任一段直接唤起大键位专用数字键盘：按键高度沿用第 01 节的触控底线，数字 0 占双倍宽，整数模式下小数点键直接物理置灰禁用，右侧独立归置 ESC、BS、Clr、Enter 四枚功能键。弹窗右上角常驻 Min: 0 | Max: 255 范围约束，一旦输入越界或为空，按下 Enter 时输入框边框立即翻红并拒绝写入，把非法配置彻底挡在底层状态之外。',
-              en: 'The second failure mode is parameter entry on compact panels. Typing an IPv4 address or port on a cramped 40-key QWERTY keyboard invites typos, stray decimal points, and out-of-range numbers. Structurally, every IPv4 field splits into four dedicated octet slots so tapping any segment opens a wide-key numeric keypad: key height inherits the touch floor from Chapter 01, zero spans two columns, the decimal key is physically disabled in integer mode, and ESC, BS, Clr, and Enter sit cleanly along the right edge. A permanent Min: 0 | Max: 255 badge stays visible at top right; pressing Enter on an empty or out-of-range value flashes a red error border and blocks the write—keeping malformed network configs out of system state altogether.',
+              zh: '小屏录入 IP 若弹全键盘极易误敲。系统把 IPv4 拆成 4 个独立槽位，点击直出大键位 0–255 专用数字键盘，禁用小数点并实时拦截越界写入。',
+              en: 'Typing IPs on a cramped QWERTY keyboard invites typos. Each IPv4 field splits into four octet slots opening a wide-key 0–255 numeric keypad that disables decimals and blocks out-of-range writes.',
             },
           },
           {
-            type: 'specimen',
-            id: 'schneider-guardrails',
+            type: 'image',
+            src: '/media/schneider-electric/plate-numeric-keypad.png',
+            alt: 'Schneider Electric HMI 0 to 255 bounded numeric keypad for IPv4 octet input',
+            width: 1600,
+            height: 900,
+            frame: 'mat',
+            caption: {
+              zh: 'IPv4 专用数字键盘 · 沿用触控底线并常驻 Min: 0 | Max: 255 实时边界校验',
+              en: 'Dedicated IPv4 numeric keypad · touch-floor keys with live Min: 0 | Max: 255 bounds',
+            },
           },
         ],
       },
@@ -1383,15 +1438,15 @@ export const projects: Project[] = [
         eyebrow: { zh: '05 · 实机验真与边界', en: '05 · PROTOTYPE & LIMITS' },
         shortTitle: { zh: '原型与边界', en: 'Limits' },
         heading: {
-          zh: '亲手检验，也承认边界',
-          en: 'Test Every Rule, Name the Limits',
+          zh: '原型与边界',
+          en: 'Prototype & Limits',
         },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '前面四节讨论的每一条规则——五档密度下限、三次结构减法、日夜极性对调，以及未保存拦截与 0–255 专用键盘——都不是停留在画稿里的设想，已全部跑在开篇的可交互仿真原型中。与此同时，浏览器仿真终究不是车间现场，有几类涉及物理触感、真实强光与总线延迟的问题，必须上了真机硬件才能给出最终答案。',
-              en: 'Every rule laid out in the previous four chapters—the five density tiers, three structural cuts, day/night polarity inversion, unsaved-edit gate, and 0–255 keypad—runs live in the interactive prototype at the top rather than sitting as static mockups. At the same time, a browser is not a factory floor, and several questions around physical touch, direct glare, and fieldbus latency stay open until real hardware testing.',
+              zh: '上述每一条规则都已跑在开篇的 6 屏仿真原型中；但浏览器不是车间现场，涉及真实触感、强光反光与总线延迟的问题仍须上真机实测。',
+              en: 'Every rule above runs live in the 6-panel prototype at the top, while tactile response, workshop glare, and fieldbus latency stay open for real hardware testing.',
             },
           },
           {
@@ -1403,16 +1458,16 @@ export const projects: Project[] = [
               },
               items: [
                 {
-                  zh: '6 种分辨率下，5 档密度全部守住 28 px / 11 px 物理下限，结构减法切换不跳动。',
-                  en: 'All five density tiers hold the 28 px / 11 px floors across six resolutions with zero layout shift.',
+                  zh: '6 种分辨率、5 档密度全部守住 28 px / 11 px 底线，三次结构减法切换不跳动。',
+                  en: 'Five density tiers hold the 28 px / 11 px floors across six panels with zero layout shift.',
                 },
                 {
-                  zh: '日夜两套主题对调亮绿与深绿角色后，对比度达标，红色故障告警始终保持第一权重。',
-                  en: 'With bright and deep green swapped across themes, contrast holds and red fault alerts stay dominant.',
+                  zh: '日夜主题对调亮绿与深绿角色后，对比度达标且红色故障卡稳居第一权重。',
+                  en: 'Swapped day/night greens maintain contrast while keeping red fault alerts dominant.',
                 },
                 {
-                  zh: '三大主域导航、未保存离页三选一拦截、0–255 专用数字键盘，以及串口与诊断模拟流程。',
-                  en: 'Three-domain navigation, unsaved-edit three-way gate, 0–255 numeric keypad, and simulated serial & diagnostic flows.',
+                  zh: '三大主域导航、未保存离页三选一拦截与 0–255 专用数字键盘完整可交互。',
+                  en: 'Three-domain navigation, unsaved-edit gate, and 0–255 numeric keypad run live.',
                 },
               ],
             },
@@ -1423,16 +1478,16 @@ export const projects: Project[] = [
               },
               items: [
                 {
-                  zh: '4.3 寸电阻屏上 28 px 的控件，戴厚工业手套时的实际误触率与按压反馈。',
-                  en: 'Actual mis-tap rate and tactile response of 28 px targets on a 4.3-inch resistive panel with heavy gloves.',
+                  zh: '4.3 寸电阻屏戴厚工业手套点按 28 px 控件的真实误触率。',
+                  en: 'Real mis-tap rate on 28 px targets with heavy gloves on a 4.3″ resistive panel.',
                 },
                 {
-                  zh: '车间高棚灯直射下，浅色界面搭配不同防眩膜面板时的真实反光与可读性。',
-                  en: 'Direct high-bay glare readability of the light theme across different industrial anti-glare panel coatings.',
+                  zh: '高棚灯直射下浅色界面搭配不同防眩膜面板的实际可读性。',
+                  en: 'Light-theme glare legibility under direct high-bay lighting and anti-glare films.',
                 },
                 {
-                  zh: '接入真实 PLC 与 Modbus 总线后，高频轮询延迟、报警刷新节拍与断线重连耗时。',
-                  en: 'Live polling latency, alarm refresh cadence, and reconnection time over a real PLC and Modbus fieldbus.',
+                  zh: '接入真实 PLC 与 Modbus 总线后的轮询延迟与断线重连节拍。',
+                  en: 'Polling latency and reconnection cadence on a live PLC and Modbus fieldbus.',
                 },
               ],
             },

@@ -58,6 +58,8 @@ const RULER_DOWN_DELTA = 12;
 const RULER_UP_DELTA = 18;
 const RULER_IDLE_MS = 3000;
 const RULER_BOTTOM_GUARD = 24;
+const COMPACT_TOC_SUBDIVISIONS = 5; // 5 equal intervals = 4 minor ticks per chapter segment
+const COMPACT_TOC_TICK_PITCH = 7; // exact 7 px pitch between every adjacent tick (35 px per chapter)
 
 interface RulerStation {
   id: string;
@@ -225,10 +227,13 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
   const chromeRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLElement>(null);
   const scanlineRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLElement>(null);
+  const tocListRef = useRef<HTMLDivElement>(null);
   const rulerIdleTimerRef = useRef<number | null>(null);
   const rulerHoverRef = useRef(false);
   const rulerFocusRef = useRef(false);
+
+  // Pilot the compact always-visible micro-ruler TOC + back link on Schneider first.
+  const useCompactToc = project.slug === 'schneider-electric';
 
   const nextSlide = getNextHeroSlide(project.slug);
   const chapters = useMemo(() => project.chapters ?? [], [project.chapters]);
@@ -251,6 +256,15 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
       })),
     ],
     [chapters, language, zh],
+  );
+
+  const compactTocTickCount =
+    rulerStations.length > 1
+      ? (rulerStations.length - 1) * COMPACT_TOC_SUBDIVISIONS + 1
+      : rulerStations.length;
+  const compactTocHeight = Math.max(
+    1,
+    (compactTocTickCount - 1) * COMPACT_TOC_TICK_PITCH + 1,
   );
 
   const [rulerMetrics, setRulerMetrics] = useState<RulerMetrics>(() =>
@@ -433,20 +447,12 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
           '--editorial-scan-y',
           `${scanY.toFixed(1)}px`,
         );
-        if (sheetRef.current) {
-          const rect = sheetRef.current.getBoundingClientRect();
-          const chromeLeft = chromeEl
-            ? chromeEl.getBoundingClientRect().left
-            : 0;
-          scanlineRef.current.style.setProperty(
-            '--editorial-sheet-left',
-            `${(rect.left - chromeLeft).toFixed(1)}px`,
-          );
-          scanlineRef.current.style.setProperty(
-            '--editorial-sheet-right',
-            `${(rect.right - chromeLeft).toFixed(1)}px`,
-          );
-        }
+      }
+      if (tocListRef.current) {
+        tocListRef.current.style.setProperty(
+          '--editorial-toc-progress',
+          progress.toFixed(4),
+        );
       }
 
       // Sync active section with the exact chapter anchor line (plus small tolerance)
@@ -679,68 +685,119 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
       data-editorial-sheet="true"
       lang={zh ? 'zh-CN' : 'en'}
     >
-      {/* Foreground detail stage: desk + sheet + stage-scoped sticky ruler & scanline */}
+      {/* Foreground detail stage: desk + sheet + stage-scoped sticky navigation */}
       <div ref={stageRef} className="editorial-stage">
-        <div className="editorial-chrome-track" aria-hidden="false">
-          <div ref={chromeRef} className="editorial-chrome">
+        {useCompactToc ? (
+          <div className="editorial-toc-track" aria-hidden="false">
             <nav
-              ref={rulerRef}
-              className="editorial-ruler"
-              style={{ height: `${rulerMetrics.height}px` }}
-              data-labels-visible={rulerLabelsVisible ? 'true' : 'false'}
-              data-dense={rulerMetrics.dense ? 'true' : 'false'}
-              aria-label={zh ? '章节刻度导航' : 'Chapter ruler navigation'}
+              className="editorial-toc"
+              aria-label={zh ? '章节刻度目录' : 'Chapter ruler directory'}
             >
-              {Array.from(
-                { length: rulerMetrics.tickCount },
-                (_, tickIndex) => {
-                  const major = majorTickMap.get(tickIndex);
-                  const isActive = major ? major.id === activeSectionId : false;
+              <div
+                ref={tocListRef}
+                className="editorial-toc__list"
+                style={{ height: `${compactTocHeight}px` }}
+              >
+                <span className="editorial-toc__caret" aria-hidden="true" />
+                {Array.from({ length: compactTocTickCount }, (_, tickIndex) => {
+                  const isMajor = tickIndex % COMPACT_TOC_SUBDIVISIONS === 0;
+                  const station = isMajor
+                    ? rulerStations[tickIndex / COMPACT_TOC_SUBDIVISIONS]
+                    : undefined;
+                  const isActive = station
+                    ? station.id === activeSectionId
+                    : false;
                   return (
                     <div
                       key={tickIndex}
-                      className={`editorial-ruler__tick-row ${major ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
+                      className={`editorial-toc__tick-row ${station ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
                     >
-                      <span
-                        className="editorial-ruler__tick"
-                        aria-hidden="true"
-                      />
-                      {major ? (
+                      {station ? (
                         <button
                           type="button"
-                          className="editorial-ruler__jump"
-                          onClick={() => scrollToChapter(major.id)}
+                          className={`editorial-toc__item ${isActive ? 'is-active' : ''}`}
+                          aria-current={isActive ? 'location' : undefined}
+                          onClick={() => scrollToChapter(station.id)}
                         >
-                          <span className="editorial-ruler__jump-text">
-                            {major.label}
+                          <span
+                            className="editorial-toc__tick-slot"
+                            aria-hidden="true"
+                          >
+                            <span className="editorial-toc__tick" />
+                          </span>
+                          <span className="editorial-toc__label">
+                            {station.label}
                           </span>
                         </button>
-                      ) : null}
+                      ) : (
+                        <span
+                          className="editorial-toc__minor-tick"
+                          aria-hidden="true"
+                        />
+                      )}
                     </div>
                   );
-                },
-              )}
+                })}
+              </div>
             </nav>
+          </div>
+        ) : (
+          <div className="editorial-chrome-track" aria-hidden="false">
+            <div ref={chromeRef} className="editorial-chrome">
+              <nav
+                ref={rulerRef}
+                className="editorial-ruler"
+                style={{ height: `${rulerMetrics.height}px` }}
+                data-labels-visible={rulerLabelsVisible ? 'true' : 'false'}
+                data-dense={rulerMetrics.dense ? 'true' : 'false'}
+                aria-label={zh ? '章节刻度导航' : 'Chapter ruler navigation'}
+              >
+                {Array.from(
+                  { length: rulerMetrics.tickCount },
+                  (_, tickIndex) => {
+                    const major = majorTickMap.get(tickIndex);
+                    const isActive = major
+                      ? major.id === activeSectionId
+                      : false;
+                    return (
+                      <div
+                        key={tickIndex}
+                        className={`editorial-ruler__tick-row ${major ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
+                      >
+                        <span
+                          className="editorial-ruler__tick"
+                          aria-hidden="true"
+                        />
+                        {major ? (
+                          <button
+                            type="button"
+                            className="editorial-ruler__jump"
+                            onClick={() => scrollToChapter(major.id)}
+                          >
+                            <span className="editorial-ruler__jump-text">
+                              {major.label}
+                            </span>
+                          </button>
+                        ) : null}
+                      </div>
+                    );
+                  },
+                )}
+              </nav>
 
-            <div ref={scanlineRef} className="editorial-scanline">
-              <span className="editorial-scanline__caret" aria-hidden="true" />
-              <span className="editorial-scanline__left" aria-hidden="true" />
-              <span
-                className="editorial-scanline__notch-l"
-                aria-hidden="true"
-              />
-              <span
-                className="editorial-scanline__notch-r"
-                aria-hidden="true"
-              />
-              <span className="editorial-scanline__right" aria-hidden="true" />
+              <div ref={scanlineRef} className="editorial-scanline">
+                <span
+                  className="editorial-scanline__caret"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Centered crisp white editorial paper sheet */}
         <div className="editorial-sheet-wrap">
-          <main id="main-content" ref={sheetRef} className="editorial-sheet">
+          <main id="main-content" className="editorial-sheet">
             {/* 1. Three-row letterhead placard: Row 1 top-right logo, Row 2 left title, Row 3 5-line metadata flush with logo's left edge */}
             <header id="overview" className="editorial-placard">
               <div className="editorial-placard__grid">
@@ -952,6 +1009,49 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                     case 'prototype-launch':
                       return (
                         <div key={index}>{renderPrototypePlate(false)}</div>
+                      );
+                    case 'metrics':
+                      return (
+                        <dl
+                          key={index}
+                          className="editorial-metrics"
+                          data-cols={String(block.items.length)}
+                        >
+                          {block.items.map((item, idx) => (
+                            <div key={idx} className="editorial-metrics__item">
+                              <dt className="editorial-metrics__label">
+                                {item.label[language]}
+                              </dt>
+                              <dd className="editorial-metrics__value">
+                                {item.value[language]}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      );
+                    case 'points':
+                      return (
+                        <div
+                          key={index}
+                          className="editorial-points"
+                          data-cols={String(block.columns ?? 3)}
+                        >
+                          {block.items.map((item, idx) => (
+                            <div key={idx} className="editorial-points__card">
+                              {item.code ? (
+                                <span className="editorial-points__code">
+                                  {item.code}
+                                </span>
+                              ) : null}
+                              <h3 className="editorial-points__title">
+                                {item.title[language]}
+                              </h3>
+                              <p className="editorial-points__body">
+                                {item.body[language]}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
                       );
                     case 'verification':
                       return (

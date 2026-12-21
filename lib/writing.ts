@@ -99,6 +99,24 @@ export type ShowcaseBlock =
       caption?: LocalizedText;
     }
   | {
+      /** 3–4 column Swiss at-a-glance key constraints / metrics strip. */
+      type: 'metrics';
+      items: {
+        value: LocalizedText;
+        label: LocalizedText;
+      }[];
+    }
+  | {
+      /** Scannable 2- or 3-column structured step / principle strip. */
+      type: 'points';
+      columns?: 2 | 3;
+      items: {
+        code?: string;
+        title: LocalizedText;
+        body: LocalizedText;
+      }[];
+    }
+  | {
       /** Two-column scientific boundary declaration: simulated vs field-pending. */
       type: 'verification';
       verified: { title: LocalizedText; items: LocalizedText[] };
@@ -173,6 +191,8 @@ export type PublishedWritingArticle = {
   category?: LocalizedText;
   /** Optional place/context line in the article placard (e.g. "SAVE HMI"). */
   location?: LocalizedText;
+  /** Optional book-preface sign-off lines (落款), rendered right-aligned beneath the closing prose. */
+  signoff?: LocalizedText[];
   title: LocalizedText;
   description: LocalizedText;
   blocks: WritingBlock[];
@@ -215,6 +235,10 @@ export const writingArticles: WritingArticle[] = [
       zh: 'SAVE HMI',
       en: 'SAVE HMI',
     },
+    signoff: [
+      { zh: '2026年11月3日', en: '3 November 2026' },
+      { zh: '于 SAVE HMI', en: 'At SAVE HMI' },
+    ],
     title: {
       zh: '有元素，没有结构：装备制造业人机界面困境的系统性分析',
       en: 'Elements Without Structure: A Systemic Analysis of HMI in Equipment Manufacturing',

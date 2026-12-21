@@ -274,8 +274,3 @@ This analysis showed us a sharper question: **Why does the entire industry strug
 The answer does not sit on the screen itself. It lives in the production process, economic constraints, and industry structure behind the screen. The HMI predicament is fundamentally structural: it has no owner, its value goes unseen, its fixed costs cannot be shared, and its tooling is fractured.
 
 Describing the problem clearly is the first step toward changing it. We hope this essay helps more people across the industry—OEMs, touchscreen and configuration-software vendors, system integrators, factory teams, designers, and researchers—see the full system behind the problem, rather than only the boxes crowded onto the screen.
-
----
-
-**3 November 2026**\
-**At SAVE HMI**
