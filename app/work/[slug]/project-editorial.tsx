@@ -17,6 +17,19 @@ import type { PublishedProject } from '@/lib/projects';
 import type { EditorialSpecimenId } from '@/lib/writing';
 import { ProjectPrototypeOverlay } from './project-prototype-overlay';
 import {
+  FiltraCommitChainSpecimen,
+  FiltraConsoleGuardrailsSpecimen,
+  FiltraFourTerminalsSpecimen,
+  FiltraLifetimeMathSpecimen,
+  FiltraResistanceLoopSpecimen,
+} from './filtra-specimens';
+import {
+  RenboAlarmMatrixSpecimen,
+  RenboAsymmetricControlSpecimen,
+  RenboCanvasAnatomySpecimen,
+  RenboGuardrailsSpecimen,
+} from './renbo-specimens';
+import {
   SchneiderContrastSpecimen,
   SchneiderGuardrailsSpecimen,
   SchneiderLightPolaritySpecimen,
@@ -180,6 +193,24 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <SchneiderLightPolaritySpecimen language={language} />;
     case 'schneider-guardrails':
       return <SchneiderGuardrailsSpecimen language={language} />;
+    case 'filtra-resistance-loop':
+      return <FiltraResistanceLoopSpecimen language={language} />;
+    case 'filtra-lifetime-math':
+      return <FiltraLifetimeMathSpecimen language={language} />;
+    case 'filtra-commit-chain':
+      return <FiltraCommitChainSpecimen language={language} />;
+    case 'filtra-four-terminals':
+      return <FiltraFourTerminalsSpecimen language={language} />;
+    case 'filtra-console-guardrails':
+      return <FiltraConsoleGuardrailsSpecimen language={language} />;
+    case 'renbo-canvas-anatomy':
+      return <RenboCanvasAnatomySpecimen language={language} />;
+    case 'renbo-alarm-matrix':
+      return <RenboAlarmMatrixSpecimen language={language} />;
+    case 'renbo-asymmetric-control':
+      return <RenboAsymmetricControlSpecimen language={language} />;
+    case 'renbo-guardrails':
+      return <RenboGuardrailsSpecimen language={language} />;
   }
 }
 
@@ -590,14 +621,17 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
             ref={attachFocusRef ? triggerRef : undefined}
             type="button"
             className="editorial-proto-plate__trigger"
+            style={{
+              aspectRatio: `${project.prototype.width} / ${project.prototype.height}`,
+            }}
             onClick={() => setPrototypeOpen(true)}
           >
             {project.prototype.previewImage ? (
               <Image
                 src={project.prototype.previewImage}
                 alt={`${project.title[language]} — ${zh ? '交互原型预览' : 'Interactive prototype preview'}`}
-                width={1920}
-                height={1080}
+                width={project.prototype.width}
+                height={project.prototype.height}
                 sizes="(max-width: 960px) 100vw, 820px"
                 className="editorial-proto-plate__img"
                 unoptimized
@@ -606,7 +640,8 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
             <span className="editorial-proto-plate__veil" aria-hidden="true" />
             <span className="editorial-proto-plate__cta">
               <span>
-                {zh ? '运行 6 屏仿真原型' : 'Launch 6-Panel Prototype'}
+                {project.prototype.ctaLabel?.[language] ??
+                  (zh ? '运行交互仿真原型' : 'Launch Interactive Prototype')}
               </span>
               <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
             </span>
@@ -784,13 +819,9 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                     case 'specimen': {
                       // Self-framed Swiss plates & bare grids sit directly on the white sheet.
                       const isBareGrid =
-                        block.id === 'schneider-ergo-touch' ||
-                        block.id === 'schneider-ergo-vision' ||
-                        block.id === 'schneider-scale-floor' ||
-                        block.id === 'schneider-scale-cuts' ||
-                        block.id === 'schneider-contrast' ||
-                        block.id === 'schneider-light-polarity' ||
-                        block.id === 'schneider-guardrails';
+                        block.id.startsWith('schneider-') ||
+                        block.id.startsWith('filtra-') ||
+                        block.id.startsWith('renbo-');
                       return (
                         <figure key={index} className="editorial-specimen">
                           {isBareGrid ? (

@@ -1,0 +1,986 @@
+/* =====================================================================
+   Renbo Oil Mist Filtration Interactive Specimens
+   Shared Swiss editorial plate grammar: 0px radius, #f7f7f7 matte slabs,
+   Braun signal orange (#ff670d) accents, reserving Renbo's authentic
+   navy / safety-yellow / amber / fault-red colors inside HMI proofs.
+   ===================================================================== */
+
+.rb-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.rb-mono {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-slab {
+  border-radius: 0;
+  background: #f7f7f7;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 4%);
+}
+
+/* ── Top Interactive Rail ────────────────────────────────────────────── */
+.rb-rail {
+  display: grid;
+  border-bottom: 1px solid rgb(0 0 0 / 9%);
+  padding-inline: clamp(12px, 2vw, 24px);
+}
+
+.rb-rail--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rb-rail__btn {
+  position: relative;
+  padding: 13px 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #7a7a76;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.rb-rail__btn:hover {
+  color: #171717;
+}
+
+.rb-rail__btn.is-active {
+  color: #171717;
+  font-weight: 600;
+}
+
+.rb-rail__btn.is-active::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 1.5px;
+  background: var(--editorial-accent, #ff670d);
+}
+
+.rb-rail__btn:focus-visible,
+.rb-mini-btn:focus-visible,
+.rb-round-cmd:focus-visible,
+.rb-cal-init:focus-visible,
+.rb-cal-btn:focus-visible,
+.rb-confirm-mock__cancel:focus-visible,
+.rb-confirm-mock__ok:focus-visible {
+  outline: 1.5px solid var(--editorial-accent, #ff670d);
+  outline-offset: 2px;
+}
+
+.rb-stage {
+  padding: clamp(18px, 2.6vw, 26px) clamp(14px, 2.4vw, 26px);
+}
+
+.rb-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 10px;
+  color: #848480;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ── Specimen 01: 800x480 Blueprint ──────────────────────────────────── */
+.rb-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rb-svg__dist {
+  fill: #454542;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-svg__note {
+  fill: #7a7a76;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-zone-hit {
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.rb-inspector-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(0 0 0 / 8%);
+}
+
+.rb-inspector-bar__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.rb-inspector-bar__rect {
+  color: var(--editorial-accent-ink, #d44d00);
+  font-weight: 600;
+}
+
+.rb-inspector-bar__spec {
+  color: #171717;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.rb-inspector-bar__detail {
+  margin-top: 6px;
+  color: #5a5a57;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ── Specimen 02: Alarm Priority & Color Role Decoupling ─────────────── */
+.rb-alarm-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rb-alarm-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #0b1f3a;
+  color: #ffffff;
+}
+
+.rb-alarm-header__brand {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.rb-alarm-banner {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.rb-alarm-banner[data-silent='true'] {
+  background: rgb(255 255 255 / 6%);
+  border: 1px dashed rgb(255 255 255 / 22%);
+  color: #aab7be;
+  font-weight: 400;
+}
+
+.rb-alarm-banner__icon {
+  font-size: 11px;
+  flex: 0 0 auto;
+}
+
+.rb-alarm-banner__msg {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rb-alarm-banner__arrow {
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.78;
+}
+
+.rb-alarm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.rb-dp-sample {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.rb-dp-sample__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #20344e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rb-dp-sample__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.rb-dp-sample__plot {
+  width: min(100%, 212px);
+  margin: 8px auto 4px;
+}
+
+.rb-dp-sample__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-dp-sample__band {
+  margin-top: 6px;
+  color: #64758a;
+  text-align: center;
+}
+
+.rb-alarm-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rb-cmd-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 6%);
+}
+
+.rb-cmd-preview__nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #0b1f3a;
+}
+
+.rb-cmd-preview__time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: #ffffff;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.rb-cmd-preview__time small {
+  color: #aab7be;
+  font-family: var(--font-sans);
+  font-size: 10px;
+}
+
+.rb-cmd-preview__sep {
+  width: 1px;
+  height: 20px;
+  background: #01060d;
+}
+
+.rb-cmd-preview__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 13px;
+  transition: background-color 180ms ease;
+}
+
+.rb-cmd-preview__caption {
+  color: #5a5a57;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.rb-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rb-swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 6%);
+}
+
+.rb-swatch__chip {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+}
+
+.rb-swatch__role {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #2c2c2a;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rb-swatch__hex {
+  color: #7a7a76;
+  font-size: 10.5px;
+}
+
+/* ── Shared Two-Column Tile Grid (Specimens 03 & 04) ─────────────────── */
+.rb-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rb-tile {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  background: #f7f7f7;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 4%);
+}
+
+.rb-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px 0;
+}
+
+.rb-tile__tag {
+  color: #7a7a76;
+}
+
+.rb-tile__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 16px 16px;
+  gap: 12px;
+}
+
+.rb-col__caption {
+  color: #848480;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.rb-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rb-thresh-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.rb-mini-btn {
+  padding: 4px 6px;
+  border: 1px solid rgb(0 0 0 / 12%);
+  border-radius: 0;
+  background: #ffffff;
+  color: #5a5a57;
+  font-size: 10.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.rb-mini-btn:hover {
+  border-color: #171717;
+  color: #171717;
+}
+
+.rb-mini-btn.is-active {
+  border-color: #171717;
+  background: #171717;
+  color: #ffffff;
+}
+
+.rb-mini-btn.is-active.is-danger {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+/* ── Specimen 03: Asymmetric Command & Telemetry Honesty ─────────────── */
+.rb-ctrl-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rb-ctrl-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #e2efe9;
+  color: #18845e;
+}
+
+.rb-ctrl-badge.is-stopped,
+.rb-ctrl-badge.is-confirm {
+  background: #edf2f7;
+  color: #4a6687;
+}
+
+.rb-ctrl-badge.is-starting {
+  background: #edf4fd;
+  color: #205da9;
+}
+
+.rb-ctrl-badge.is-blocked {
+  background: #f8dce0;
+  color: #b33b49;
+}
+
+.rb-ctrl-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 6%);
+}
+
+.rb-round-cmd {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    background-color 160ms ease;
+}
+
+.rb-round-cmd:hover:not(:disabled) {
+  transform: scale(1.04);
+}
+
+.rb-round-cmd.is-running {
+  background: #c94753;
+}
+
+.rb-round-cmd.is-stopped {
+  background: #238264;
+}
+
+.rb-round-cmd.is-starting {
+  background: #245da5;
+}
+
+.rb-round-cmd.is-blocked {
+  background: #42515a;
+  color: #aab7be;
+  cursor: not-allowed;
+}
+
+.rb-ctrl-stage__hint {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rb-ctrl-stage__hint strong {
+  color: #171717;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.rb-ctrl-stage__hint span {
+  color: #6f6f6f;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.rb-confirm-mock {
+  padding: 12px 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #7fa6d8;
+}
+
+.rb-confirm-mock__text {
+  color: #20344e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rb-confirm-mock__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rb-confirm-mock__cancel,
+.rb-confirm-mock__ok {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.rb-confirm-mock__cancel {
+  border: 1.5px solid #50a8ff;
+  background: #ffffff;
+  color: #20344e;
+  font-weight: 600;
+}
+
+.rb-confirm-mock__ok {
+  border: 1px solid #245da5;
+  background: #245da5;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.rb-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rb-timeline__bar {
+  display: flex;
+  gap: 2px;
+}
+
+.rb-timeline__seg {
+  padding: 4px 2px;
+  background: #e6e6e3;
+  color: #6a6a66;
+  font-size: 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.rb-timeline__seg.is-lit {
+  background: #3c77bb;
+  color: #ffffff;
+}
+
+.rb-timeline__seg.is-lit-mid {
+  background: #759ecc;
+  color: #ffffff;
+}
+
+.rb-timeline__seg.is-lit-end {
+  background: #18845e;
+  color: #ffffff;
+}
+
+.rb-timeline__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  color: #7a7a76;
+  font-size: 10.5px;
+}
+
+/* 4-State Reading Honesty Grid */
+.rb-readings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rb-read-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #dce4ed;
+}
+
+.rb-read-card.is-missing {
+  background: #fafbfd;
+}
+
+.rb-read-card.is-disabled {
+  background: #e3e9ef;
+  box-shadow: inset 0 0 0 1px #c8d2dc;
+}
+
+.rb-read-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #20344e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rb-read-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.rb-read-dot.is-ok {
+  background: #18845e;
+}
+
+.rb-read-tag {
+  color: #52677e;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.rb-read-card__val {
+  color: #203d60;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-read-card.is-disabled .rb-read-card__val,
+.rb-read-card.is-missing .rb-read-card__val {
+  color: #546579;
+}
+
+.rb-read-card__val small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #75869b;
+}
+
+.rb-read-card__note {
+  color: #6f6f6f;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+/* ── Specimen 04: Threshold Guard & Calibration Lock ─────────────────── */
+.rb-status-pill {
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.rb-status-pill.is-pass {
+  background: #e2efe9;
+  color: #18845e;
+}
+
+.rb-status-pill.is-fail {
+  background: #f8dce0;
+  color: #b33b49;
+}
+
+.rb-thresh-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rb-thresh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #d6e1ed;
+}
+
+.rb-thresh-field.is-error {
+  background: #fff4f4;
+  box-shadow: inset 0 0 0 1px #bc4250;
+}
+
+.rb-thresh-field__lbl {
+  color: #64758a;
+  font-size: 10.5px;
+}
+
+.rb-thresh-field strong {
+  color: #203d60;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.rb-thresh-field.is-error strong {
+  color: #bc4250;
+}
+
+.rb-thresh-err {
+  padding: 9px 11px;
+  background: #fff4f4;
+  border-left: 2px solid #bc4250;
+  color: #b33b49;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.rb-band-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rb-band-bar {
+  display: flex;
+  height: 10px;
+  gap: 2px;
+}
+
+.rb-band-bar__ok {
+  background: #18845e;
+}
+
+.rb-band-bar__warn {
+  background: #c18d37;
+}
+
+.rb-band-bar__maint {
+  background: #ca414b;
+}
+
+.rb-band-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #5a5a57;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-band-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rb-band-legend i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.rb-band-legend i.is-ok {
+  background: #18845e;
+}
+
+.rb-band-legend i.is-warn {
+  background: #c18d37;
+}
+
+.rb-band-legend i.is-maint {
+  background: #ca414b;
+}
+
+.rb-cal-init {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #245da5;
+  border-radius: 0;
+  background: #245da5;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.rb-cal-init.is-ready {
+  border-color: #171717;
+  background: #ffffff;
+  color: #171717;
+}
+
+.rb-cal-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 6%);
+}
+
+.rb-cal-row__ch {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: #20344e;
+  font-size: 12px;
+}
+
+.rb-cal-row__ch strong {
+  color: #203d60;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rb-cal-row__btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rb-cal-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid #ccdae9;
+  border-radius: 0;
+  background: #f6f9fd;
+  color: #20344e;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.rb-cal-btn em {
+  font-style: normal;
+  color: #27588f;
+  font-weight: 600;
+}
+
+.rb-cal-btn:disabled {
+  border-color: #dce4ed;
+  background: #edf2f7;
+  color: #8b99a8;
+  cursor: not-allowed;
+}
+
+.rb-cal-btn:disabled em {
+  color: #8b99a8;
+}
+
+.rb-cal-btn.is-done {
+  border-color: #90c9b0;
+  background: #deefe7;
+  color: #176447;
+}
+
+.rb-cal-btn.is-done em {
+  color: #176447;
+}
+
+.rb-session-rule {
+  color: #5a5a57;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 680px) {
+  .rb-rail--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rb-alarm-grid,
+  .rb-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-swatches {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-rail__btn,
+  .rb-zone-hit,
+  .rb-alarm-banner,
+  .rb-dp-sample,
+  .rb-cmd-preview__btn,
+  .rb-round-cmd,
+  .rb-timeline__seg,
+  .rb-cal-init,
+  .rb-cal-btn,
+  .rb-mini-btn {
+    transition: none;
+  }
+}

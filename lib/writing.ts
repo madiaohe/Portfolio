@@ -23,7 +23,16 @@ export type EditorialSpecimenId =
   | 'schneider-scale-cuts'
   | 'schneider-contrast'
   | 'schneider-light-polarity'
-  | 'schneider-guardrails';
+  | 'schneider-guardrails'
+  | 'filtra-resistance-loop'
+  | 'filtra-lifetime-math'
+  | 'filtra-commit-chain'
+  | 'filtra-four-terminals'
+  | 'filtra-console-guardrails'
+  | 'renbo-canvas-anatomy'
+  | 'renbo-alarm-matrix'
+  | 'renbo-asymmetric-control'
+  | 'renbo-guardrails';
 
 export type ProjectEditorialMeta = {
   /** MAD-style vertical metadata lines rendered beneath the project title without key labels. */

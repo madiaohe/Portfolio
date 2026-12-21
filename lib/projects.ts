@@ -11,8 +11,6 @@ import type {
   WritingBlock,
   WritingMarkdown,
 } from './writing';
-import filtraNotesZh from '../content/projects/filtra.md?raw';
-import filtraNotesEn from '../content/projects/filtra.en.md?raw';
 
 export type ProjectPrototypeResolution = {
   value: string;
@@ -51,6 +49,8 @@ export type ProjectPrototype = {
   height: number;
   /** Real 16:9 interface still shown on the project narrative entry plate. */
   previewImage?: string;
+  /** Custom label for the centered launch button on the editorial prototype plate. */
+  ctaLabel?: LocalizedText;
   /** Quiet one-line interaction hint rendered beneath the prototype plate. */
   hint?: LocalizedText;
   allow?: string;
@@ -307,20 +307,55 @@ function createProjectTemplateBlocks(): WritingBlock[] {
 export const projects: Project[] = [
   createInteractiveProject({
     slug: 'filtra',
-    publishedAt: '2026-12-16',
+    publishedAt: '2026-12-20',
+    layout: 'editorial',
+    logo: {
+      src: '/media/filtra-logo.svg',
+      alt: 'Filtra logo',
+    },
     title: {
-      zh: '滤盾 · 滤盒全生命周期系统',
-      en: 'Filtra · Filter Lifecycle System',
+      zh: '滤盒全生命周期系统',
+      en: 'Filter Lifecycle System',
     },
     description: {
-      zh: '面向煤矿呼吸防护的软硬协同全生命周期系统：从第一性原理与「白纸开矿」重构服务站、管理控制台、移动端与监控大屏四端闭环，并以可运行仿真原型验证核心状态机与护栏（专利申请公开号 CN122367044A）。',
-      en: 'A ground-up hardware-software lifecycle system for mining respiratory protection—rebuilding kiosk, operations console, mobile, and wallboard workflows from first principles and Day-0 onboarding, validated in a live four-terminal prototype (patent application CN122367044A).',
+      zh: '这是面向煤矿高粉尘作业的防尘滤盒全生命周期系统——通过井口一体化服务站、管理控制台、企微移动端与调度大屏四端协同，把入井前“该不该换滤盒”的扯皮，变成用 85 L/min 吸气阻力说话、60 秒内完成的自动测换闭环。项目从物理本质与「白纸开矿」从零重构整套软硬流程，交付可实时联动的四端仿真原型，关联系统方案已形成专利申请公开 CN122367044A。',
+      en: 'A hardware-software lifecycle system for particulate respirator cartridges in high-dust coal mining. Connecting a pithead self-service kiosk, operations console, WeCom mobile companion, and control-room wallboard, it replaces guesswork and disputes over cartridge replacement with an objective 85 L/min breathing-resistance check completed in under 60 seconds. Rebuilt from first principles and Day-0 mine onboarding as a live four-terminal prototype, the underlying system architecture is published under patent application CN122367044A.',
+    },
+    editorial: {
+      placard: [
+        {
+          text: { zh: '滤盾（Filtra）', en: 'Filtra' },
+        },
+        {
+          text: { zh: '煤矿呼吸防护 · 软硬协同', en: 'Mining Respiratory UX' },
+        },
+        {
+          text: {
+            zh: '四端架构与可运行原型',
+            en: '4-Terminal System & Prototype',
+          },
+        },
+        {
+          text: { zh: '产品、交互与领域建模', en: 'Product, UX & Modeling' },
+        },
+        {
+          text: { zh: '2026', en: '2026' },
+        },
+      ],
+      opening: {
+        zh: '这是面向煤矿高粉尘作业的防尘滤盒全生命周期系统——通过井口一体化服务站、管理控制台、企微移动端与调度大屏四端协同，把入井前“该不该换滤盒”的扯皮，变成用 85 L/min 吸气阻力说话、60 秒内完成的自动测换闭环。项目从物理本质与「白纸开矿」从零重构整套软硬流程，交付可实时联动的四端仿真原型，关联系统方案已形成专利申请公开 CN122367044A。',
+        en: 'A hardware-software lifecycle system for particulate respirator cartridges in high-dust coal mining. Connecting a pithead self-service kiosk, operations console, WeCom mobile companion, and control-room wallboard, it replaces guesswork and disputes over cartridge replacement with an objective 85 L/min breathing-resistance check completed in under 60 seconds. Rebuilt from first principles and Day-0 mine onboarding as a live four-terminal prototype, the underlying system architecture is published under patent application CN122367044A.',
+      },
     },
     prototype: {
       src: '/prototypes/filtra/index.html?embed=portfolio',
       width: 1920,
       height: 1080,
       previewImage: '/media/prototypes/filtra.png',
+      ctaLabel: {
+        zh: '运行四端仿真原型',
+        en: 'Launch 4-Terminal Prototype',
+      },
       allow: 'fullscreen; camera',
       controls: {
         autoStartScenario: false,
@@ -344,103 +379,456 @@ export const projects: Project[] = [
           label: { zh: '交付范围', en: 'Scope' },
           value: [
             { zh: '四端可运行原型', en: '4-terminal live prototype' },
-            { zh: '38 站端状态 · 17 剧本', en: '38 kiosk states · 17 scripts' },
+            {
+              zh: '37 页 V2.0 服务站 · 17 剧本',
+              en: '37 V2.0 station views · 17 scripts',
+            },
           ],
         },
         {
           label: { zh: '专利公开', en: 'Patent' },
           value: [
             { zh: 'CN122367044A', en: 'CN122367044A' },
-            { zh: '专利申请公开', en: 'Published application' },
-          ],
-        },
-        {
-          label: { zh: '当前阶段', en: 'Status' },
-          value: [
-            { zh: 'V1.0 仿真验证', en: 'V1.0 simulation' },
-            { zh: '待硬件与现场试点', en: 'Pre-pilot' },
+            { zh: '关联方案申请公开', en: 'Published application' },
           ],
         },
       ],
     },
-    chapters: [],
-    markdown: {
-      zh: filtraNotesZh,
-      en: filtraNotesEn,
-    },
+    chapters: [
+      {
+        id: 'physical-essence',
+        shortTitle: { zh: '物理本质', en: 'First Principles' },
+        heading: {
+          zh: '换滤盒不是领耗材：先是安全问题，其次才是成本',
+          en: 'Cartridge Replacement Is a Safety Problem First, Cost Second',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '在煤矿等高粉尘作业场景里，防尘滤盒更换长期卡死在一个三输死结里：按固定周期发（比如每周一对），低尘辅助队滤盒还远没堵就被提前扔掉，高尘采煤队却早早喘不上气；敞开按需去库房领，既缺乏依据容易囤积浪费，又让一线工人怕看库管脸色、被质疑浪费而硬扛不换。最初拿到的需求清单只是一份零散的功能表格，甚至缺了入库盘点与发放环节——如果照着清单画界面，换再多皮肤也解不开背后的激励死结。',
+              en: 'In high-dust coal mining, cartridge replacement is stuck in a three-way dead end. Issuing on a fixed calendar schedule wastes half-fresh cartridges in low-dust crews while leaving high-dust crews suffocating before replacement day; open-ended warehouse requests lack objective grounds, inviting hoarding on one side and workers enduring clogged filters out of fear of being blamed for waste on the other. The initial requirements were only a scattered feature spreadsheet missing even receiving and dispensing—skinning those screens could never fix the underlying incentive loop.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '真正扭转产品方向的，是回到颗粒物滤盒的物理本质：滤盒积尘后过滤效率并不会突然崩塌，真正恶化的是透气性——即在 85 L/min 标定流量下的吸气阻力越来越大。矿工在井下干重体力活，一旦憋得难受，最本能的反应是把面罩拉下来透口气；就在拉下来的那一刻，呼吸防护瞬间归零，尘肺病正是在这些时刻里累积出来的。所以“什么时候换”首先是安全问题，其次才是成本问题。',
+              en: 'The turning point came from returning to the physical failure mode of particulate filters. Dust loading does not abruptly destroy filtration efficiency; what degrades is breathability—inhalation resistance under a calibrated 85 L/min flow climbs steadily. Doing heavy physical work underground, a miner who feels starved for air instinctively pulls the respirator down to catch a breath. In that split second, respiratory protection drops to zero, and pneumoconiosis accumulates in exactly those moments. Deciding when to replace is therefore a safety problem first and a cost problem second.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-resistance-loop',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '顺着这条物理因果，整套系统的双内核水落石出：用客观吸气阻力决定该不该换（以检代换），同时确保判废件真正退出使用、新件发给本人（以旧换新）。管理层的北极星指标也随之从“本月发了多少个”扭转为「防护达标率」——在岗下井人员中，此刻在用滤盒处于有效状态的比例。前者只回答花了多少钱，后者才直接回答安全管理最关心的事：今天下井的人有没有被真正保护。',
+              en: 'From that physical cause, the system’s two core pillars follow directly: measure breathing resistance to decide replacement objectively (measure-to-replace), and ensure discarded units truly exit circulation while new pairs reach the same worker (old-for-new exchange). The management North Star shifts accordingly from “how many cartridges did we spend this month” to Protection Compliance Rate—the share of active underground workers wearing valid cartridges right now. The first measures expense; the second answers whether today’s shift is actually protected.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'mechanism-lifetime',
+        shortTitle: { zh: '机制与寿命', en: 'Locks & Life' },
+        heading: {
+          zh: '堵住物理与账本漏洞，为什么不能按日历天算寿命',
+          en: 'Physical Commit Locks, and Why Calendar Days Mislead',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '上一代方案用“检测回收柜 + 第三方售货机 + Web 后台”拼出闭环，但实操中暴露出三个硬伤：回收口靠光栅数“有东西掉下去”，测完判废后随手丢进异物就能骗额度；后台管理员还能直接手改余额，账目无从追溯；检测与发放拆成两台机器，工人要跑两趟还凭空造出跨机同步故障。根因在于旧方案管的是数据库里的数字计数，而不是物理世界里的滤盒。',
+              en: 'The legacy setup stitched together a test-and-recycle kiosk, a third-party vending machine, and a web admin panel, exposing three structural cracks: an optical drop counter could be fooled by tossing any scrap into the chute; admins could directly overwrite credit balances with no audit trail; and splitting testing and dispensing across two machines forced miners to queue twice while creating cross-machine sync failures. Its root flaw was managing abstract database counters instead of physical cartridges.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '新架构把物理动作和数字记账锁成一条不可篡改的链：每只滤盒模内植入一物一码 RFID；判废后检测口直接向后松开，让旧盒直落单向回收仓——“检测口即回收口”，从结构上杜绝调包；额度改为只追加账本（Append-Only），彻底取消手动改余额，严格区分永不过期的挣得额度与带效期的配给额度，且额度归属个人不绑定品牌型号；所有账本写入必须晚于传感器的物理提交点，断电时检测口保持锁紧，来电按 CRC 日志恢复，宁可少记事后补，绝不多扣工人额度。',
+              en: 'The redesigned model locks physical actions and ledger writes into one unbroken chain. Each cartridge carries an in-mold RFID tag with an individual lifecycle. When a cartridge fails inspection, the test port releases directly backward into a one-way recycle bin—the test port is the recycle chute, making mid-air swaps physically impossible. Credits live in an append-only ledger with no manual balance edits, separating earned credits from time-limited allowances and decoupling personal credit from cartridge brand or model. Every ledger write waits for a sensor-verified physical commit point; on power failure, ports stay locked and replay CRC logs on restart—preferring under-recording over ever over-deducting a worker.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-commit-chain',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '推演过程中还撞出了一个极隐蔽的算法坑：一线工人看不懂“187 Pa”，只关心“还能撑多久”。但如果系统简单拿“已消耗余量 ÷ 间隔日历天数”反推剩余天数，会在两个场景下彻底失真——全新滤盒刚领即测没有速率依据，强行报天数纯属瞎猜；更危险的是请假与井上培训会污染时间分母：假设领盒过了 3 天，其中 2 天休班、实际只下井 1 天，按日历天会把堵塞速度低估成真实的 1/3，把只剩 2 个班的滤盒误报成“还能用 7 天”，直接踩破安全红线。',
+              en: 'Stress-testing also surfaced a dangerous estimation flaw. Miners cannot act on “187 Pa”—they want to know how much longer a cartridge will last. Yet computing remaining days from “margin lost ÷ elapsed calendar days” breaks down in two ways: brand-new units tested right after issue have no wear rate to extrapolate; worse, days off or surface training silently corrupt the denominator. If a miner takes two days off out of three and works only one shift underground, dividing by three calendar days underestimates clogging speed by 3×, reporting “7 days left” on a cartridge with roughly two shifts remaining.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-lifetime-math',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '滤盒积尘的真实自变量不是日历天数，而是有效井下暴露班次。因此系统确立四层防污染口径：屏幕始终以 85 L/min 实测「通气余量 %」为唯一物理锚点；在业务总纲中用「预计还能用约 X 个班」取代模糊的日历天；未接入井下定位系统时严禁拿日历天当分母，改用此刻实测余量去查本区队历史样本中堵塞较快的四分之一（P25 保守分位）映射表，接入定位后再按真实下井班次校准，同时把请假休班移出「防护达标率」分母。',
+              en: 'Dust loading depends on effective underground shift exposure, not wall-clock days. The system therefore anchors the display on measured Ventilation Margin (%) at 85 L/min, shifts lifetime wording to estimated underground shifts, forbids calendar-day division when underground positioning is unavailable—mapping measured margin onto each crew’s conservative P25 fast-clogging quartile instead—and excludes off-shift workers from the Protection Compliance Rate denominator.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'four-terminals',
+        shortTitle: { zh: '四端与开矿', en: 'Four Terminals' },
+        heading: {
+          zh: '从 60 秒换新反推四端分工与白纸开矿后台',
+          en: 'Four Terminals & Day-0 Onboarding, Derived from One 60-Second Loop',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '决定界面怎么分端，不是照着采购清单拆菜单，而是四个无法妥协的物理变量：是否必须在机柜前发生物理动作、观看距离与戴手套触控精度、60 秒交接班高峰 vs 10 秒快审 vs 数小时深度配置的任务节拍，以及井下禁带非防爆手机的矿山硬约束。四者交叉锁定，必然逼出服务站、管理控制台、企微移动端与调度大屏四端分工——底层共享同一套领域状态与实时事件流，视觉共享同一套 shadcn/ui 底座，只在信息密度与物理边界上严格分流。',
+              en: 'Splitting the product into four terminals was driven not by hardware vendor boundaries, but by four irreconcilable physical variables: whether a task requires cabinet-side hardware confirmation, viewing distance and gloved touch accuracy, cadence (60-second shift changes vs. 10-second approvals vs. deep configuration), and the mining rule prohibiting non-explosion-proof phones underground. Crossing those constraints yields four non-overlapping terminals—Station HMI, Operations Console, WeCom Mobile, and Control-Room Wallboard—sharing one live domain state and shadcn/ui foundation while diverging sharply in density and scope.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '服务站终端在 V1.0 高保真后又完成了一轮彻底的 V2.0 工业极简重构：删掉卡片套娃、后台账本式回执与冗余选口页（38 页收口至 37 页），全局收束为 0px 直角、顶部贴边绿色状态刘海、85 L/min 3D 双滤盒标定台配左右游标刻度翼，以及底部 40 px 固定主按钮基线。凡是不重要的说明文字直接删除，留下的辅助文案一律 ≥ 18 px，守住站立 1 米外戴手套也能 60 秒内完成测换的物理门槛。',
+              en: 'Following V1.0, the Station HMI underwent a complete V2.0 industrial-minimalist overhaul: eliminating nested cards, back-office ledger receipts, and a redundant port-picker screen (trimming 38 screens to 37), tightening everything to 0px geometry, a flush top status notch, a 3D 85 L/min twin-cartridge bench flanked by vernier wings, and a fixed 40 px bottom action rail. Low-value filler text was deleted outright, and remaining helper copy stays ≥ 18 px so gloved workers standing a meter away complete exchanges cleanly inside 60 seconds.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-four-terminals',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '管理控制台则经历了一次更彻底的自我否定：早期做到 v0.6 时工作台、报表、告警 10 个页面一应俱全，却始终透着“悬空感”——因为它只做了预设运行半年后的“下半身结果”，而支撑明天早上 7:00 张三完成那 60 秒换新的“上半身地基”全是写死的假前提。最终狠心删光旧代码，从一张白纸（Day 0）反推：机器怎么认出张三、谁签发站端管理卡并接停服告警、柜子和第一版判废规则怎么入网上柜——长出 4+3 七大模块与实时 6 步「白纸开矿」总控卡。同时在模型层严格拆开一线「人员 Person」（不登后台）与「管理账号 Account」，把细碎权限收口为矿方 3 档 + 原厂 1 档，且原厂端强制隔离矿工隐私并锁定站端运维有效期。',
+              en: 'The Operations Console went through an even harder reset. An early v0.6 build had ten polished dashboards and reports yet felt hollow—it modeled only the “lower half” of a mine assumed to have been running for six months, while the Day-0 foundation enabling one miner’s 60-second exchange tomorrow morning was entirely hardcoded. Deleting that legacy console and deriving backwards from one 60-second atomic event produced seven structured modules (4 daily operations + 3 foundation) and a live 6-step Day-0 onboarding checklist. In the domain model, frontline Persons (who never log into the web console) are strictly separated from admin Accounts, permissions converge into 3 mine roles + 1 vendor engineer role, and vendor access enforces worker privacy isolation plus expiring station keys.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'cuts-guardrails',
+        shortTitle: { zh: '减法与护栏', en: 'Cuts & Guardrails' },
+        heading: {
+          zh: '主动砍掉五类过度设计，把安全放在防作弊之前',
+          en: 'Five Deliberate Cuts, and Guardrails Putting Safety Ahead of Control',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '复杂系统最容易死在用技术复杂度掩盖对现场动线的逃避。迭代中我按 L1 核心内核、L2 工业护栏、L3 可插拔插件三层收敛，主动砍掉了五项早期看上去很“高级”的设计：砍掉站内深度相机面部测码与面罩 RFID（面罩一年才发一次，改库房线下试戴建轻量化 Kit，避免标定风险与井口排队）；砍掉站端人脸采集录入（回归后台同步，不把低频建档搬进交接班高峰）；把多页图文教程压成一屏「3 步操作速览」；剥离站端全量盘点、召回退柜与不稳定的回收仓称重（改精确落仓 RFID 明细 + 关门红外判空）。',
+              en: 'Complex systems often fail when technical spectacle masks broken floor ergonomics. By structuring scope into L1 Core, L2 Industrial Guardrails, and L3 Optional Plugins, five ambitious early ideas were cut deliberately: cabinet depth-camera face sizing and respirator RFID tags (replaced with offline warehouse fitting and lightweight Kit records for annual-issue masks); kiosk face enrollment (moved off peak shift-change lanes into back-office onboarding); multi-page tutorials (condensed into a single 3-step glance); and low-frequency heavy maintenance or noisy bin scales at the kiosk (replaced by exact dropped-RFID manifests plus door-closed infrared empty checks).',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '把物理闭环锁死后，必须守住另一条高于防作弊的铁律：正常流程零摩擦，例外情况安全优先于防作弊。遇破损、遗失或只带回单只滤盒时，系统不把工人硬拦在井口导致无防护下井，而是在限额内“先发后审”或“先换一对、记 1 个欠交回”，同步推送带同队对比依据的复核单；断网照常测换，受每人 2 只离线透支上限保护并在联网后幂等对账；单检测口故障自动切单口依次测，单货道卡货自动切备用货道；工人中途走开 60 秒后，未取新盒收回暂存货道保留 24 小时且不扣额，遗留旧盒自动落仓防堵口。',
+              en: 'Once physical locks are tight, a higher principle takes precedence: zero friction on the happy path, and safety over anti-abuse on exceptions. When a cartridge breaks, goes missing, or returns singly, the station never forces a miner underground unprotected—it issues under an advance-then-review cap or swaps a matched pair with a 3-day return reminder, pushing contextual review tickets to team leads. Offline queues run seamlessly under a 2-unit overdraft cap with idempotent reconciliation once online; single-port or slot faults degrade gracefully without halting service; and symmetrical 60-second walk-away timeouts reclaim untaken new units into 24-hour hold slots without charging credit while clearing abandoned old units.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-console-guardrails',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '在管理与公信力侧，系统把防错直接写进状态机和界面阻断里：已发布判废规则永久只读，起草新版本前自动用近 30 天真实检测样本画出阻力分布直方图并重算月消耗变化，防止凭感觉调低阈值次日击穿全矿库存；传感器校准严格隔离权责——矿方仅能用带芯片标准件走引导核验，手动覆写底层系数独占归属滤盾原厂并 100% 强制审计；设备健康页采用 Silence-First 静默优先原则，正常项全为灰字，仅异常与故障高亮；在账号与离职流程中，原型真实拦截停用全矿最后一位主管理员或 30 分钟停服唯一兜底人的操作，必须先交接才能放行。',
+              en: 'On the governance side, credibility and safety invariants are enforced directly in software. Published discard rules stay immutable, and drafting a new threshold runs a 30-day historical re-evaluation histogram so teams see exact monthly consumption impact before shipping. Sensor calibration draws a hard boundary: mine staff run guided checks with chipped reference standards, while manual low-level offset overrides belong exclusively to audited vendor engineers. The 10-dimension health matrix applies Silence-First styling so healthy hardware recedes into gray and real faults stand out instantly. Finally, account and offboarding flows actively block disabling the sole Primary Admin or the sole 30-minute outage escalation fallback until a successor is assigned.',
+            },
+          },
+        ],
+      },
+      {
+        id: 'prototype-limits',
+        shortTitle: { zh: '原型与边界', en: 'Limits' },
+        heading: {
+          zh: '把原型当方案实验台：亲手检验，也承认试点边界',
+          en: 'Testing the System Live, and Naming the Field Limits',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '这个项目没有停在静态稿，而是借助 React + TypeScript + Vite 与 AI 编码协同，把可运行原型当作检验产品逻辑是否自洽的实验台——人类设计师主导物理推演、领域不变量、减法决策与逐屏走查，AI 承担状态机、确定性仿真历史与 BroadcastChannel 跨窗联动的工程加速。正是实际跑起来后，才连续揪出纸面看不见的隐蔽漏洞：比如「防护达标率」初版漏算了刚判废换新的人、主页展示 0 余额让工人误以为失去领用资格、按批次比寿命因新批次截尾偏差误伤正常货源、以及调参时判废率跳升远大于真实月消耗增幅。顶部可随时启动四端原型，在「演示控制器」里切换「白纸开矿 / 示范矿」或用四宫格新标签体验多端实时同步。',
+              en: 'Rather than stopping at static screens, this project used a live React + TypeScript + Vite prototype built with AI coding collaboration as a systems testbed—human design leading first-principles modeling, invariants, cuts, and screen-by-screen audits, while AI accelerated state-machine reducers, deterministic mine history, and BroadcastChannel multi-window sync. Running the system live exposed real flaws invisible on paper: compliance math initially misclassifying freshly replaced pairs as non-compliant, a “0” credit balance reading like a ban, right-censoring bias unfairly penalizing newer batches in lifetime charts, and discard-rate spikes exaggerating true monthly stock growth. Launch the four-terminal prototype at the top to switch between Day-0 onboarding and the demo mine, or open multiple terminals side by side.',
+            },
+          },
+          {
+            type: 'verification',
+            verified: {
+              title: {
+                zh: '原型里已经验证',
+                en: 'Verified in the prototype',
+              },
+              items: [
+                {
+                  zh: '四端协同闭环与视口节奏：37 页 V2.0 服务站、4+3 白纸开矿控制台、5 视角企微移动端、1080p 监控大屏经 BroadcastChannel 实时同步。',
+                  en: 'Four-terminal closed loop & ergonomics: 37-screen V2.0 Station HMI, 4+3 Day-0 Console, 5-role WeCom Mobile, and 1080p Wallboard synced live via BroadcastChannel.',
+                },
+                {
+                  zh: '核心状态机与现场韧性：物理提交点、双口/单口降级、60 秒对称遗留兜底、离线透支对账裁决，以及 30 天规则重判直方图与 10 维静默优先健康矩阵。',
+                  en: 'Core state machine & resilience: physical commit points, single-port fallback, symmetrical 60s walk-away handling, offline reconciliation, 30-day rule histograms, and 10-dim Silence-First health matrix.',
+                },
+                {
+                  zh: '安全与治理硬护栏：真实拦截停用唯一矿方主管理员与 30 分钟停服唯一兜底人，并在实操走查中揪出并回写 8 类隐蔽业务逻辑漏洞。',
+                  en: 'Live governance guardrails: hard blocks on disabling the sole Primary Admin or 30-min outage fallback, plus eight subtle domain bugs caught and patched through live walkthroughs.',
+                },
+              ],
+            },
+            open: {
+              title: {
+                zh: '必须上样机与试点验证',
+                en: 'Must be tested on pilot hardware',
+              },
+              items: [
+                {
+                  zh: '真实行为权重：吸气阻力升高时工人拉下面罩的真实频次，以及多领、囤积或倒卖的严重程度（决定防作弊与寿命追溯的资源倾斜）。',
+                  en: 'Real behavioral weights: actual frequency of miners pulling down respirators under high resistance and true rate of hoarding/abuse (governing anti-abuse vs. traceability priorities).',
+                },
+                {
+                  zh: '煤尘环境硬件关口：双检测口间 RFID 近场防串读隔离度、「检测口即回收口」直落结构的气密与机构寿命（不通过则退回检测 + 投口两步方案）、煤灰安全帽下人脸识别率与红外判空误判率。',
+                  en: 'Coal-dust hardware gates: dual-port RFID isolation against cross-reads, airtightness and longevity of the integrated drop-in chute (fallback: separate drop slot), face recognition under coal dust and hardhats, and IR empty-bin accuracy.',
+                },
+                {
+                  zh: '核心参数实测校准：防护达标率周期、判废阻力阈值、从日历天切换到有效井下班次（P25 保守分位）的实测误差，以及月报损上限，均需 1–3 个月现场试点校准。',
+                  en: 'Empirical parameter calibration: compliance window length, discard Pa thresholds, P25 underground-shift forecast error, and monthly loss caps all require 1–3 months of live mine pilot data.',
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
   }),
   createInteractiveProject({
     slug: 'renbo-oil-mist',
     publishedAt: '2026-10-19',
-    title: { zh: '仁博智能油雾过滤', en: 'Renbo Oil Mist Filtration' },
+    layout: 'editorial',
+    logo: {
+      src: '/media/renbo-logo.png',
+      alt: 'RAINBOW logo',
+    },
+    title: { zh: '油雾过滤控制系统', en: 'Oil Mist Control System' },
     description: {
-      zh: '面向油雾过滤设备的 800 × 480 触屏交互原型，涵盖运行监测、启停控制、报警与分级参数设置。',
-      en: 'An 800 × 480 touchscreen prototype for oil mist filtration, with monitoring, start/stop controls, alarms and role-based settings.',
+      zh: '这是面向机加工车间油雾过滤设备的 800 × 480 固定横屏控制界面——把四级滤芯压差、入口负压、风机频率、回液泵流态、报警处置与分级参数收进同一套深蓝框架与浅灰展板之中。项目重构的核心，是在 7 寸物理屏幅内用严格的像素网格、解耦的色彩角色、非对称启停防误触与两级权限防线，让车间操作员看一眼就知道此刻设备是否健康、能不能继续跑、下一步该做什么。',
+      en: 'A fixed 800 × 480 touchscreen HMI for industrial oil-mist filtration units in CNC workshops—bringing four-stage differential pressure, inlet vacuum, motor frequency, return-pump flow, alarm handling, and tiered parameters into one navy-framed canvas. Rebuilt around a strict 7-inch pixel budget, decoupled color semantics, asymmetric start/stop ergonomics, and two-tier access guardrails, the interface answers three floor questions at a glance: is it healthy, can it keep running, and what needs action next.',
+    },
+    editorial: {
+      placard: [
+        { text: { zh: '仁博 RAINBOW · RCS', en: 'RAINBOW · RCS' } },
+        { text: { zh: '工业触控 HMI', en: 'Industrial Touch HMI' } },
+        {
+          text: {
+            zh: '800 × 480 · 7 寸横屏',
+            en: '800 × 480 · 7-inch Panel',
+          },
+        },
+        { text: { zh: '界面重构与交互原型', en: 'HMI Redesign & Prototype' } },
+        { text: { zh: '2026', en: '2026' } },
+      ],
+      opening: {
+        zh: '这是面向机加工车间油雾过滤设备的 800 × 480 固定横屏控制界面——把四级滤芯压差、入口负压、风机频率、回液泵流态、报警处置与分级参数收进同一套深蓝框架与浅灰展板之中。项目重构的核心，是在 7 寸物理屏幅内用严格的像素网格、解耦的色彩角色、非对称启停防误触与两级权限防线，让车间操作员看一眼就知道此刻设备是否健康、能不能继续跑、下一步该做什么。',
+        en: 'A fixed 800 × 480 touchscreen HMI for industrial oil-mist filtration units in CNC workshops—bringing four-stage differential pressure, inlet vacuum, motor frequency, return-pump flow, alarm handling, and tiered parameters into one navy-framed canvas. Rebuilt around a strict 7-inch pixel budget, decoupled color semantics, asymmetric start/stop ergonomics, and two-tier access guardrails, the interface answers three floor questions at a glance: is it healthy, can it keep running, and what needs action next.',
+      },
     },
     prototype: {
       src: '/prototypes/renbo-oil-mist/index.html',
       width: 800,
       height: 480,
       previewImage: '/media/prototypes/renbo-oil-mist.png',
+      ctaLabel: {
+        zh: '运行 800 × 480 交互原型',
+        en: 'Launch 800 × 480 Prototype',
+      },
       controls: {
         resetMode: 'reload',
       },
     },
     facts: {
+      date: { zh: '2026 年 10 月', en: 'October 2026' },
       type: [
-        { zh: 'HMI', en: 'HMI' },
+        { zh: '工业 HMI', en: 'Industrial HMI' },
+        { zh: '800 × 480 固定触控屏', en: '800 × 480 fixed touchscreen' },
         { zh: '交互原型', en: 'Interactive prototype' },
       ],
     },
     chapters: [
       {
-        id: 'overview',
-        heading: { zh: '项目概览', en: 'Overview' },
+        id: 'space-architecture',
+        shortTitle: { zh: '800×480 构图', en: '800×480 Grid' },
+        heading: {
+          zh: '800 × 480 的固定画幅：把整台设备压进一屏不滚屏',
+          en: 'A Fixed 800 × 480 Canvas: Fitting the Whole Machine on One Screen',
+        },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '将设备运行监测、启停、报警和参数设置组织在固定的 800 × 480 横屏中。主界面集中呈现入口压力、频率、各路压差与回液泵状态，让操作者从当前设备状态出发完成操作。',
-              en: 'Monitoring, controls, alarms and settings share a fixed 800 × 480 landscape screen. The home view brings inlet pressure, frequency, differential-pressure channels and pump status together, so operations start from the current equipment state.',
+              zh: '7 寸工业触控屏只有 800 × 480 px 有效像素——既不能靠滚动条把关键运行状态藏到屏外，也不能把高频巡检拆进多层二级菜单。因此整屏先做纵向三段硬切片：顶部 52 px 深蓝顶栏（#0B1F3A）固定承载品牌、内嵌式 36 px 报警摘要槽、中/英/日三语与手自动模式及系统时钟；中部 372 px 浅灰展板（#EAF0F5）留给纯白业务卡片；底部 56 px 深蓝导航栏左侧排布 4 个 96 × 56 px 主入口，最右侧用 25 px 间隙与 1 px 暗线把本次运行时长与 48 × 48 px 圆形主启停键物理隔离，杜绝切页时手滑误停设备。',
+              en: 'A 7-inch industrial panel offers exactly 800 × 480 pixels—no room to bury telemetry below a scroll fold, and no tolerance for multi-level menu diving during floor rounds. The canvas locks into three rigid horizontal bands: a 52 px navy header (#0B1F3A) holding brand mark, a nested 36 px alarm slot, language/mode toggles, and clock; a 372 px cool-gray stage (#EAF0F5) for crisp white cards; and a 56 px navy bottom bar placing four 96 × 56 px destinations on the left while isolating the run timer and 48 × 48 px circular command button on the far right behind a 25 px divider gap.',
             },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '主界面 784 × 356 px 工作区按 512 px : 264 px（约 2 : 1）非对称切分：左侧 2 × 2 网格把四级滤芯压差放在第一视区，每路使用 20 段圆角半圆弧表配 40 px 等宽大读数，滤芯饱和趋势一眼扫清；右侧三等分纵列按物理特性各自匹配最直觉的表达——入口压力用 −2000 ~ +2000 Pa 中零双向 12 段条区分负压吸风与正压异常，运行频率用 0–60 Hz 单向条呈现负载，回液泵则直接画成集油槽、泵体、管路流向与液面涟漪的动态流态图。全站文字收束为严格的 6 档字号（12 / 16 / 24 / 32 / 40 / 48 px）与 2 档字重（400 / 700），所有实时数值启用等宽数字且单位一律降为 12 px 常规体，彻底消除跳数抖动。',
+              en: 'Inside the 784 × 356 px overview stage, an asymmetric 512 px : 264 px split gives two-thirds of the canvas to a 2 × 2 matrix of four differential-pressure stages—each rendered as a 20-segment arc gauge around a 40 px tabular numeral so filter loading reads in a single sweep. The three equal right-hand cards match each signal’s physics: a center-zero −2000 to +2000 Pa bidirectional bar for inlet vacuum, a 0–60 Hz linear bar for motor frequency, and a live schematic of sump drops, pipe flow, and oil ripples for the return pump. Typography stays disciplined at six sizes (12 / 16 / 24 / 32 / 40 / 48 px) and two weights (400 / 700) with tabular numerals throughout.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'renbo-canvas-anatomy',
           },
         ],
       },
       {
-        id: 'interaction',
-        heading: { zh: '交互设计', en: 'Interaction design' },
+        id: 'color-semantics',
+        shortTitle: { zh: '色彩与语义', en: 'Color Roles' },
+        heading: {
+          zh: '为什么横幅用高饱和警示黄，而仪表与启停键必须解耦色盘',
+          en: 'Why the Banner Uses Safety Yellow While Gauges and Commands Decouple',
+        },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '底部启停按钮随设备状态切换操作。按下即可开始停机，启动需要确认。顶部报警摘要和底部导航都能进入报警页查看历史并复位。用户参数可直接编辑，高级参数需要输入演示密码。',
-              en: 'The bottom control changes with the equipment state. Pressing Stop begins shutdown, and starting requires confirmation. The header summary and bottom navigation both open the alarm page for history and reset. User parameters are directly editable, and advanced settings require a demo password.',
+              zh: '传统设备界面最容易失控的根源，是把一套红黄绿复用在所有地方——运行绿直接拿去画启动键、故障红直接拿去画停止键、荧光黄直接铺满告警卡片。结果整块屏幕到处都在叫，操作员反而分不清“正在运行的正常按钮”和“必须立刻停机的严重故障”。重构后的色彩系统（colors.css v0.5）强制把表面角色拆开，即便某些视觉接近也保持语义独立，互不牵连。',
+              en: 'Legacy equipment HMIs frequently break down by recycling one red-yellow-green palette everywhere—painting start buttons in status green, stop buttons in fault red, and entire cards in neon yellow until every surface shouts at once. The redesigned color specification (colors.css v0.5) decouples every functional role so header alarms, telemetry gauges, and physical commands never compete or bleed into each other.',
             },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '最关键的解耦发生在顶栏报警条与四级压差卡片之间：嵌入深蓝顶栏的 36 px 报警条肩负全屏任意页面下的第一打断职责，因此预警采用高明度工业安全黄 #FFD633 配极深棕墨 #241800，故障停机采用高饱和红 #E02020 配纯白字 #FFFFFF，并在文案内直接写明「可继续运行」或「设备已停机」的行动口径；但落到白色卡片内的压差弧表时，预警克制降饱和为暖琥珀 #C18D37 配 #FFFDF8 浅底，需换滤芯升级为 #CA414B 暗红弧块，既让异常路在四宫格中一眼跳出，又守住白底深蓝读数 #203D60 的清晰度。同时底栏命令键独立于设备状态色——运行态绿 #18845E 与启动键 #238264 分开，故障红 #E02020 与常规停止键 #C94753 分开。',
+              en: 'The sharpest separation sits between the header banner and the gauge cards. Nested in the navy header, the 36 px alarm strip must break through from any screen—using high-visibility safety yellow (#FFD633) with deep ink (#241800) for warnings, and vivid red (#E02020) with white text for fault stops, while explicitly stating “Operation permitted” or “System stopped.” Down on the white gauge cards, warnings step down to muted amber (#C18D37 on #FFFDF8) and filter-replacement escalates to #CA414B, isolating the affected stage without ruining contrast on the #203D60 readout. Command buttons remain independent too: status green (#18845E) separates from Start (#238264), and fault red (#E02020) separates from normal Stop (#C94753).',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'renbo-alarm-matrix',
           },
         ],
       },
       {
-        id: 'try-it',
-        heading: { zh: '建议体验路径', en: 'Try it' },
+        id: 'control-ergonomics',
+        shortTitle: { zh: '启停与反馈', en: 'Start & Stop' },
+        heading: {
+          zh: '停机一键直达、启动二次确认：面向现场风险的非对称交互',
+          en: 'One-Tap Stop, Confirmed Start: Asymmetric Controls for Floor Risk',
+        },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '原型打开时处于运行报警状态。点击顶部报警摘要可查看详情，也可以用底部按钮体验停机与确认启动。进入高级参数时使用演示密码 8888。原型支持中文、英文和日文。',
-              en: 'The equipment opens in a running alarm state. Select the alarm summary to see details, or use the bottom control to try stopping and confirming a restart. Use the demo password 8888 to open advanced settings. The HMI supports Chinese, English and Japanese.',
+              zh: '在机加工车间里，停机和启动承担的风险完全不对称。设备运行时一旦出现漏油、异响或异常工况，停机动作必须零延迟——按下底栏最右侧红底方块键立即进入 700 ms 平滑停机退潮，绝不弹出确认窗拖慢反应；反之，设备静止时极可能有人正在检修风道或拆装滤芯，误启动后果严重得多，因此点击绿底三角「启动」必须经过模态二次确认（对话框打开后默认聚焦在安全的「取消」键，且背后界面锁定为 inert 防误触）。当存在未复位故障或处于「远程控制」模式时，启动键物理置灰禁用并明确提示阻塞原因。',
+              en: 'On a CNC shop floor, stopping and starting carry asymmetric risk. When oil leaks or abnormal vibration appear while running, stopping must have zero friction—tapping the red square button initiates a 700 ms spin-down immediately with no modal delay. Starting an idle unit, however, risks injuring someone servicing filters or ducts; tapping the green Start button therefore requires modal confirmation with focus defaulting safely to Cancel while the background UI becomes inert. Under latched faults or remote-control mode, Start locks visually disabled with an explicit reason.',
             },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '为避免操作员按下启动后怀疑“到底有没有反应”，系统在 1,200 ms 启动序列里编排了克制的物理扫表自检：0–450 ms 四路弧表满量程上扫，450–800 ms 回零（期间数字读数始终守住 0，绝不虚报假值），800–1,200 ms 再由 0 平滑爬升至真实工作压差、入口负压与运行频率；开启系统减少动态效果时自动跳过扫表直达稳态。同样讲求诚实的还有报警闭环与读数表达：报警复位前校验底层故障/超限条件是否仍在，条件未解除则拦截复位并提示排查；清除历史记录时强制保留当前仍激活的报警；监测读数把「真实 0 Pa」「断线无数据（—）」「通道未启用（灰底）」彻底拆成三种视觉形态，杜绝把传感器断线误看成 0 压差。',
+              en: 'To confirm command execution without visual noise, the 1,200 ms startup sequence runs a deterministic self-check sweep: arcs climb to full scale over 0–450 ms, return to zero by 800 ms (keeping numeric readouts strictly at 0 so no false readings flash), and settle smoothly onto live working values by 1,200 ms—automatically skipped under prefers-reduced-motion. The same honesty governs alarms and telemetry: Reset blocks whenever the underlying fault condition persists, clearing history preserves active alarms, and displays separate true zero (0 Pa) from missing signal (— · No data) and disabled channels so a disconnected sensor never masquerades as zero pressure.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'renbo-asymmetric-control',
           },
         ],
       },
       {
-        id: 'scope',
-        heading: { zh: '演示范围', en: 'Demo scope' },
+        id: 'tiered-settings',
+        shortTitle: { zh: '权限与防错', en: 'Tiered Guardrails' },
+        heading: {
+          zh: '一线调得顺手，厂家配得安全：参数防错与限时权限',
+          en: 'Fast for Operators, Guarded for Engineers: Validation & Expiring Access',
+        },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '本作品展示前端交互与模拟状态，未连接真实设备或生产服务。演示身份不代表真实权限认证，读数与场景不用于推断设备实际联锁。刷新页面会回到初始报警场景。',
-              en: 'This frontend prototype uses simulated states and is not connected to equipment or production services. Demo roles are not production authentication, and readings do not establish real equipment interlocks. Reloading the page restores the initial alarm state.',
+              zh: '工业设备最容易出事故的页面往往是设置页——如果把压差报警线、PID 调节和传感器校准堆在同一级菜单里，一线操作工想改个延时停机就可能误动底层标定。因此设置页用左侧 168 px 导航把权限划成两层：用户参数免登录直达，只放四级压差两段阈值（① 预警线 / ② 换芯线，底部常驻三段色带图例）与运行控制（就地/远程、启停延时、入口压力设定）；高级参数须经密码门禁（演示密码 8888）进入，收纳 3 页功能开关（含液位传感器开关量/模拟量、品牌 Logo、版本号）、PID 控制调节（KP / TI / KD / TD 与压差量程）、5 通道两点校准以及登录会话设置。',
+              en: 'Settings screens are where floor mistakes turn expensive if daily parameters sit beside factory calibration. A 168 px left rail splits Settings into two clean tiers: User parameters open directly for daily operations—four-stage dual thresholds (① Warning / ② Replace, paired with a permanent three-band legend) and operation control (local/remote source, start/stop delays, inlet target)—while Advanced settings sit behind PIN 8888 for OEM engineers, organizing 3-page feature toggles, PID tuning (KP / TI / KD / TD and gauge span), 5-channel two-point calibration, and session timeout rules.',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '在交互层，系统把四道硬护栏直接焊进输入与流程：第一，修改任意一级压差的 ① 或 ② 阈值时，专用大键位数字键盘下方实时显示关联边界（如「必须小于设定值 2」），若输入 ① ≥ ② 当场标红拦截写入；第二，压力校准页所有 0 Pa / 3000 Pa 校准按钮默认锁定禁用，必须先点击「读取初始值」拉取当前基线后才逐行解锁，防止滑手覆写标定；第三，高级参数会话默认 2 分钟自动失效（支持 1–60 分钟固定时长或无操作超时），且只要离开设置页切回监控或主界面立即自动登出，避免工程师走开留下未锁后台；第四，界面原生支持中文、English、日本語三语切换，长词组在定宽卡片与表格内保持不溢出、不截断关键语义。',
+              en: 'Four hard guardrails live directly in the interaction layer. First, editing any stage threshold opens a wide-key numeric keypad showing the coupled limit in real time and rejects any ① ≥ ② inversion on submit. Second, all 0 Pa and 3000 Pa calibration actions start disabled until the engineer explicitly clicks Read Initial Values to inspect current baselines. Third, factory sessions expire automatically after 2 minutes by default (configurable from 1 to 60 minutes as fixed or idle timeout) and revoke immediately upon leaving Settings. Fourth, native Chinese, English, and Japanese trilingual layouts keep fixed-width cards and tables legible across export machine tools without clipping.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'renbo-guardrails',
+          },
+        ],
+      },
+      {
+        id: 'prototype-limits',
+        shortTitle: { zh: '原型与边界', en: 'Limits' },
+        heading: {
+          zh: '在 800 × 480 原型里验真，也划清真机与现场的边界',
+          en: 'Verified in the 800 × 480 Prototype, and Clear About Field Limits',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '上面四章拆解的每一项视觉、色彩、动效与防错规则，都已经完整跑在开篇的 800 × 480 可交互原型中。打开原型默认进入「三级压差偏高」运行报警态：可以直接点击顶部黄色报警条跳进报警页查看记录并尝试复位，点击右下角红键停机再体验绿键二次确认与 1,200 ms 扫表启动，进入设置页测试 ① < ② 阈值拦截或用演示密码 8888 解锁高级参数与两步校准，也可以在右上角实时切换中 / 英 / 日三语。与此同时，纯前端模拟并不等同于接通 PLC 的车间真机，涉及面板防油触控与真实电气联锁的部分仍须上机实测。',
+              en: 'Every layout, color-decoupling, motion, and validation rule above runs live in the 800 × 480 prototype at the top. It opens in a Stage 3 high-ΔP warning state: click the yellow header banner to inspect Alarms and test Reset, tap Stop and confirm Restart to watch the 1,200 ms arc sweep, open Settings to test ① < ② validation or enter demo PIN 8888 for Advanced features and two-step calibration, and switch live across Chinese, English, and Japanese in the header. At the same time, frontend simulation is not a live PLC cabinet, and hardware-coupled behavior still requires workshop validation.',
+            },
+          },
+          {
+            type: 'verification',
+            verified: {
+              title: {
+                zh: '原型里已经验证',
+                en: 'Verified in the prototype',
+              },
+              items: [
+                {
+                  zh: '800 × 480 固定画幅信息密度与三语弹性：顶栏 52 px、内容区 372 px、底栏 56 px 零滚屏排布，四级压差弧表、双向入口负压条、动态回液泵与中/英/日三语切换无溢出。',
+                  en: '800 × 480 fixed-canvas density & trilingual resilience: 52 / 372 / 56 px zero-scroll bands, 20-segment arc gauges, bidirectional inlet bar, live pump schematic, and ZH/EN/JA switching with zero overflow.',
+                },
+                {
+                  zh: '非对称启停与色彩语义解耦：停机一键直达（700 ms 退潮）、启动二次确认（1,200 ms 扫表自检）、故障/远程联锁禁启，以及横幅、卡片、命令按钮三套独立色盘。',
+                  en: 'Asymmetric commands & decoupled color roles: instant 700 ms stop, confirmed 1,200 ms sweep start, fault/remote interlock blocking, and independent banner, gauge, and command palettes.',
+                },
+                {
+                  zh: '两级权限与四重防错闭环：压差双阈值 ① < ② 实时拦截、校准页「先读初值再解锁」、高级参数会话超时与切页自动登出，以及「正常 / 真实零值 / 无数据 / 未启用」四态隔离。',
+                  en: 'Two-tier access & four guardrails: live ① < ② threshold validation, read-before-calibrate lock, auto-expiring & exit-revoked factory sessions, and four-state telemetry honesty.',
+                },
+              ],
+            },
+            open: {
+              title: {
+                zh: '必须上真机与车间验证',
+                en: 'Must be tested on shop-floor hardware',
+              },
+              items: [
+                {
+                  zh: '7 寸实机防油触控与反光可读性：机加工切削液油雾附着屏幕、操作员戴防油手套点按 44–48 px 软键盘与 36 px 顶栏圆钮时的真实误触率与可读对比度。',
+                  en: '7-inch physical touch & oil-mist glare: real mis-tap rate with oil-resistant gloves on 44–48 px keypad targets and 36 px header buttons under workshop lighting and coolant film.',
+                },
+                {
+                  zh: '真实 PLC 联锁与压差防抖：接入实机风机变频器与 4 路压差变送器后，启停延时倒计时、气流脉动下的压差采样滤波，以及断电/通讯中断后的故障锁存策略。',
+                  en: 'Live PLC interlocks & sensor filtering: real VFD start/stop delay timers, airflow-pulsation damping on differential pressure channels, and power-loss / bus-drop fault latching.',
+                },
+                {
+                  zh: '生产级权限与寄存器标定：演示密码 8888 替换为可配置厂家口令、两点压力校准系数写入底层寄存器后的精度复测，以及 2 分钟超时时长在实机调试中的最佳阈值。',
+                  en: 'Production credentials & register calibration: replacing demo PIN 8888 with configurable factory passwords, verifying 0/3000 Pa calibration accuracy in PLC registers, and tuning the 2-minute session timeout.',
+                },
+              ],
             },
           },
         ],
@@ -776,6 +1164,10 @@ export const projects: Project[] = [
       width: 1920,
       height: 1080,
       previewImage: '/media/prototypes/schneider-electric.png',
+      ctaLabel: {
+        zh: '运行 6 屏仿真原型',
+        en: 'Launch 6-Panel Prototype',
+      },
       hint: {
         zh: '原型可以直接运行。进入全屏后，用底部「控制器」在 6 种分辨率之间切换，下文提到的每一个取舍都能在里面亲手看到。',
         en: 'The prototype runs live. Go fullscreen and use Controls at the bottom to switch between all six resolutions—every trade-off described below can be seen first-hand.',
