@@ -98,7 +98,7 @@
     rgb(0 0 0 / 8%) 58%,
     rgb(0 0 0 / 0%) 100%
   );
-  opacity: var(--ws-img, 1);
+  opacity: var(--ws-scrim, var(--ws-img, 1));
   pointer-events: none;
 }
 

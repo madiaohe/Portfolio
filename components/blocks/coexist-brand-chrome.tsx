@@ -65,6 +65,10 @@ export function CoexistBrandChrome() {
 
   useEffect(() => () => clearIntroState(), []);
 
+  const handleReveal = useCallback(() => {
+    window.dispatchEvent(new CustomEvent('coexist-intro-reveal'));
+  }, []);
+
   const handleComplete = useCallback(() => {
     clearIntroState();
     setShowIntro(false);
@@ -80,6 +84,7 @@ export function CoexistBrandChrome() {
       language={language}
       respectReducedMotion
       skipLabel={zh ? '跳过开场动画' : 'Skip intro animation'}
+      onReveal={handleReveal}
       onComplete={handleComplete}
     />
   );

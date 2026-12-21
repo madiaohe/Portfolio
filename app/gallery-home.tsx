@@ -2,7 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import { HERO_SLIDES } from '@/lib/home-gallery';
 import { playDialTick, unlockDialAudio } from '@/lib/dial-sound';
@@ -20,7 +26,13 @@ const WHEEL_TAIL_THRESHOLD_PX = 2.4;
 const POS_LAMBDA = 7.8;
 const SHRINK_LAMBDA = 12.5;
 const EXPAND_LAMBDA = 6.2;
+const ENTRY_LAMBDA = 5.4;
+const ENTRY_FAST_LAMBDA = 14;
+const ENTRY_EXPAND_LAMBDA = 4.6;
 const CURSOR_LAMBDA = 24;
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function wrapFloat(value: number, mod: number) {
   return ((value % mod) + mod) % mod;
@@ -51,6 +63,7 @@ function smoothstep(edge0: number, edge1: number, x: number) {
 }
 
 type CursorMode = 'view' | 'switch';
+type EntryMode = 'none' | 'plate' | 'reveal';
 
 export function GalleryHome() {
   const { language } = useSiteLanguage();
@@ -79,6 +92,11 @@ export function GalleryHome() {
     imgExpand: 1,
     activeIndex: 0,
     introActive: false,
+    entryMode: 'none' as EntryMode,
+    entry: 0,
+    entryHold: false,
+    entryFastRelease: false,
+    plateIntroActive: false,
     reducedMotion: false,
     wheelActive: false,
     touchActive: false,
@@ -97,21 +115,34 @@ export function GalleryHome() {
     cursorVisible: false,
   });
 
-  const stepBy = useCallback((delta: number) => {
+  const releaseEntrance = useCallback(() => {
     const s = stateRef.current;
-    if (s.introActive || delta === 0) return;
-    unlockDialAudio();
-    if (s.snapTimer) {
-      window.clearTimeout(s.snapTimer);
-      s.snapTimer = 0;
-    }
-    s.wheelActive = false;
-    s.target = Math.round(s.target) + delta;
-    if (s.reducedMotion) {
-      s.position = s.target;
-      s.imgExpand = 1;
+    if (s.plateIntroActive || s.entry > 0) {
+      s.plateIntroActive = false;
+      s.entryHold = false;
+      s.entryFastRelease = true;
     }
   }, []);
+
+  const stepBy = useCallback(
+    (delta: number) => {
+      const s = stateRef.current;
+      if (s.introActive || delta === 0) return;
+      releaseEntrance();
+      unlockDialAudio();
+      if (s.snapTimer) {
+        window.clearTimeout(s.snapTimer);
+        s.snapTimer = 0;
+      }
+      s.wheelActive = false;
+      s.target = Math.round(s.target) + delta;
+      if (s.reducedMotion) {
+        s.position = s.target;
+        s.imgExpand = 1;
+      }
+    },
+    [releaseEntrance],
+  );
 
   const stepToSlide = useCallback(
     (slideIndex: number) => {
@@ -124,28 +155,51 @@ export function GalleryHome() {
     [stepBy],
   );
 
-  // Sync fine-pointer detection, reduced-motion, and CoexistIntro lock.
+  // Sync fine-pointer detection, reduced-motion, and CoexistIntro handoff.
   useEffect(() => {
     const pointerMq = window.matchMedia('(hover: hover) and (pointer: fine)');
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const syncPrefs = () => {
       setFinePointer(pointerMq.matches && !motionMq.matches);
-      stateRef.current.reducedMotion = motionMq.matches;
+      const s = stateRef.current;
+      s.reducedMotion = motionMq.matches;
       if (motionMq.matches) {
-        stateRef.current.imgExpand = 1;
-        stateRef.current.position = Math.round(stateRef.current.target);
-        stateRef.current.target = stateRef.current.position;
+        s.entry = 0;
+        s.entryMode = 'none';
+        s.entryHold = false;
+        s.entryFastRelease = false;
+        s.plateIntroActive = false;
+        s.imgExpand = 1;
+        s.position = Math.round(s.target);
+        s.target = s.position;
       }
     };
     const syncIntro = () => {
       const state = document.documentElement.dataset.coexistIntro;
       const active = state === 'pending' || state === 'playing';
-      stateRef.current.introActive = active;
+      const s = stateRef.current;
+      const wasActive = s.introActive;
+      s.introActive = active;
       if (active) {
-        stateRef.current.position = 0;
-        stateRef.current.target = 0;
-        stateRef.current.lastSoundTick = 0;
-        stateRef.current.imgExpand = 1;
+        s.position = 0;
+        s.target = 0;
+        s.lastSoundTick = 0;
+        s.imgExpand = 1;
+        s.plateIntroActive = false;
+        if (!wasActive && !s.reducedMotion) {
+          s.entryMode = 'reveal';
+          s.entry = 1;
+          s.entryHold = true;
+          s.entryFastRelease = false;
+        }
+      } else if (wasActive) {
+        s.entryHold = false;
+      }
+    };
+    const handleIntroReveal = () => {
+      const s = stateRef.current;
+      if (s.entryMode === 'reveal') {
+        s.entryHold = false;
       }
     };
     const handleReset = () => {
@@ -168,6 +222,8 @@ export function GalleryHome() {
     });
     pointerMq.addEventListener('change', syncPrefs);
     motionMq.addEventListener('change', syncPrefs);
+    window.addEventListener('coexist-intro-reveal', handleIntroReveal);
+    window.addEventListener('coexist-intro-settled', handleIntroReveal);
     window.addEventListener('home-stage-reset', handleReset);
 
     return () => {
@@ -175,26 +231,71 @@ export function GalleryHome() {
       observer.disconnect();
       pointerMq.removeEventListener('change', syncPrefs);
       motionMq.removeEventListener('change', syncPrefs);
+      window.removeEventListener('coexist-intro-reveal', handleIntroReveal);
+      window.removeEventListener('coexist-intro-settled', handleIntroReveal);
       window.removeEventListener('home-stage-reset', handleReset);
     };
   }, [stepBy]);
 
   // Main physics + DOM paint loop (120fps GPU transforms, zero React churn).
-  useEffect(() => {
+  // Layout-effect initializes entrance geometry synchronously before first paint
+  // so cross-page returns from /about or /writing never flash full-bleed first.
+  useIsomorphicLayoutEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--home-stage-img', '1');
+    const sInit = stateRef.current;
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const coexistState = root.dataset.coexistIntro;
+    const coexistRunning =
+      coexistState === 'pending' || coexistState === 'playing';
+
+    sInit.reducedMotion = reduced;
+    sInit.introActive = coexistRunning;
+    sInit.entryFastRelease = false;
+
+    if (reduced) {
+      sInit.entryMode = 'none';
+      sInit.entry = 0;
+      sInit.entryHold = false;
+      sInit.plateIntroActive = false;
+      sInit.imgExpand = 1;
+    } else if (coexistRunning) {
+      // Hold subtle optical reticle + lens settle behind CoexistIntro's white veil
+      // until CoexistIntro enters its reveal phase (2960ms).
+      sInit.entryMode = 'reveal';
+      sInit.entry = 1;
+      sInit.entryHold = true;
+      sInit.plateIntroActive = false;
+      sInit.imgExpand = 1;
+    } else {
+      // Navigating into Home from /writing, /about, or a project page:
+      // meet the white canvas with the centered gallery plate + dark header,
+      // then bloom smoothly to full-bleed while the vertical vernier locks in.
+      sInit.entryMode = 'plate';
+      sInit.entry = 1;
+      sInit.entryHold = false;
+      sInit.plateIntroActive = true;
+      sInit.imgExpand = 0;
+    }
+
+    root.style.setProperty('--home-stage-img', sInit.imgExpand.toFixed(4));
 
     let rafId = 0;
     let lastTime = performance.now();
 
     const paint = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
+      const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+      if (now > lastTime) lastTime = now;
       const s = stateRef.current;
 
       if (s.reducedMotion) {
         s.position = s.target;
         s.imgExpand = 1;
+        s.entry = 0;
+        s.entryMode = 'none';
+        s.entryHold = false;
+        s.plateIntroActive = false;
       } else {
         const posAlpha = 1 - Math.exp(-POS_LAMBDA * dt);
         s.position += (s.target - s.position) * posAlpha;
@@ -206,17 +307,44 @@ export function GalleryHome() {
           s.position = s.target;
         }
 
+        if (s.entry > 0 && !s.entryHold) {
+          const entryLambda = s.entryFastRelease
+            ? ENTRY_FAST_LAMBDA
+            : ENTRY_LAMBDA;
+          s.entry += -s.entry * (1 - Math.exp(-entryLambda * dt));
+          if (s.entry < 0.001) {
+            s.entry = 0;
+            s.entryFastRelease = false;
+            if (s.entryMode === 'reveal') {
+              s.entryMode = 'none';
+            }
+          }
+        }
+
         const travel = Math.abs(s.target - s.position);
         const distToInt = Math.abs(s.position - Math.round(s.position));
         const inTransit =
           s.wheelActive || s.touchActive || travel > 0.055 || distToInt > 0.035;
         const desiredExpand = s.introActive ? 1 : inTransit ? 0 : 1;
         const lambda =
-          desiredExpand < s.imgExpand ? SHRINK_LAMBDA : EXPAND_LAMBDA;
+          desiredExpand < s.imgExpand
+            ? SHRINK_LAMBDA
+            : s.plateIntroActive
+              ? ENTRY_EXPAND_LAMBDA
+              : EXPAND_LAMBDA;
         const expandAlpha = 1 - Math.exp(-lambda * dt);
         s.imgExpand += (desiredExpand - s.imgExpand) * expandAlpha;
         if (Math.abs(desiredExpand - s.imgExpand) < 0.001) {
           s.imgExpand = desiredExpand;
+        }
+
+        if (
+          s.plateIntroActive &&
+          s.entry <= 0.001 &&
+          Math.abs(1 - s.imgExpand) < 0.002
+        ) {
+          s.plateIntroActive = false;
+          s.entryMode = 'none';
         }
       }
 
@@ -232,12 +360,31 @@ export function GalleryHome() {
       const stepY = height * (mobile ? 0.45 : 0.48);
       const hiddenStepY = height * 0.76;
       const e = s.imgExpand;
+      const entry = s.entry;
+      const isPlateIntro = s.plateIntroActive && entry > 0.001;
+
+      const plateRevealAlpha = isPlateIntro
+        ? clamp(1 - Math.pow(entry, 5), 0, 1)
+        : 1;
+      const entryTickAlpha =
+        entry <= 0.002 ? 1 : clamp(1 - Math.pow(entry, 2.2), 0, 1);
+      const entryWheelAlpha =
+        entry <= 0.002 ? 1 : clamp((0.86 - entry) / 0.54, 0, 1);
+      const entrySlotAlpha = isPlateIntro
+        ? smoothstep(0.58, 0.92, e)
+        : entry <= 0.002
+          ? 1
+          : clamp((0.76 - entry) / 0.5, 0, 1);
 
       // Share live image expansion factor with SiteHeader and stage styles.
-      const imgStr = e.toFixed(4);
-      root.style.setProperty('--home-stage-img', imgStr);
+      // Keep header ink crisp black and top-scrim clear while white gallery wall
+      // sits behind the header, inverting smoothly right as the plate edge arrives.
+      const chromeImg = smoothstep(0.56, 0.92, e);
+      const chromeStr = chromeImg.toFixed(4);
+      root.style.setProperty('--home-stage-img', chromeStr);
       if (stage) {
-        stage.style.setProperty('--ws-img', imgStr);
+        stage.style.setProperty('--ws-img', chromeStr);
+        stage.style.setProperty('--ws-scrim', chromeStr);
       }
 
       // 1. Slides: full-bleed <-> centered gallery plate + adjacent thumbnails.
@@ -261,14 +408,23 @@ export function GalleryHome() {
         const y = d * lerp(stepY, hiddenStepY, e * (1 - activeWeight));
         const wrapFade = 1 - smoothstep(1.26, 1.48, a);
         const neighborFade =
-          activeWeight > 0.5 ? 1 : 1 - smoothstep(0.32, 0.84, e);
+          activeWeight > 0.5
+            ? plateRevealAlpha
+            : s.plateIntroActive
+              ? 0
+              : 1 - smoothstep(0.32, 0.84, e);
         const opacity = clamp(wrapFade * neighborFade, 0, 1);
 
         slideEl.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
         slideEl.style.opacity = opacity.toFixed(3);
         slideEl.style.zIndex = activeWeight > 0.5 ? '2' : '1';
 
-        const coverScale = Math.max(sx, sy) * lerp(1.06, 1, expand);
+        const entryLensPull =
+          activeWeight > 0.5 && entry > 0.001
+            ? (s.entryMode === 'reveal' ? 0.055 : 0.03) * entry
+            : 0;
+        const coverScale =
+          Math.max(sx, sy) * (lerp(1.06, 1, expand) + entryLensPull);
         const innerSx = coverScale / Math.max(sx, 0.001);
         const innerSy = coverScale / Math.max(sy, 0.001);
         innerEl.style.transform = `scale(${innerSx.toFixed(4)}, ${innerSy.toFixed(4)})`;
@@ -284,21 +440,23 @@ export function GalleryHome() {
       }
 
       // 2. Category & Project Name 3-row perspective wheels.
-      const rowPitch = mobile ? 28 : 34;
+      const baseRowPitch = mobile ? 28 : 34;
+      const rowPitch = baseRowPitch * (1 + (mobile ? 0.28 : 0.36) * entry);
+      const wheelSpreadX = (mobile ? 8 : 14) * entry;
       for (let i = 0; i < SLIDE_COUNT; i += 1) {
         const d = shortestDelta(i, s.position, SLIDE_COUNT);
         const a = Math.abs(d);
         const y = d * rowPitch;
         const scale = lerp(1, 0.68, Math.min(a, 1));
-        const opacity =
+        const baseOpacity =
           a <= 1 ? lerp(1, 0.52, a) : lerp(0.52, 0, smoothstep(1, 1.36, a));
+        const opacity = baseOpacity * entryWheelAlpha;
         const isCurrent = a < 0.45;
         const clickable = !isCurrent && opacity > 0.15;
-        const transform = `translate3d(0, calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(4)})`;
 
         const catEl = catRefs.current[i];
         if (catEl) {
-          catEl.style.transform = transform;
+          catEl.style.transform = `translate3d(${(-wheelSpreadX).toFixed(2)}px, calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(4)})`;
           catEl.style.opacity = opacity.toFixed(3);
           catEl.style.pointerEvents = clickable ? 'auto' : 'none';
           catEl.dataset.current = isCurrent ? 'true' : 'false';
@@ -306,7 +464,7 @@ export function GalleryHome() {
         }
         const nameEl = nameRefs.current[i];
         if (nameEl) {
-          nameEl.style.transform = transform;
+          nameEl.style.transform = `translate3d(${wheelSpreadX.toFixed(2)}px, calc(-50% + ${y.toFixed(2)}px), 0) scale(${scale.toFixed(4)})`;
           nameEl.style.opacity = opacity.toFixed(3);
           nameEl.style.pointerEvents = clickable ? 'auto' : 'none';
           nameEl.dataset.current = isCurrent ? 'true' : 'false';
@@ -328,29 +486,32 @@ export function GalleryHome() {
       }
       const rawPhase = wrapFloat(s.position * TICKS_PER_SLIDE, 1);
       const frac = rawPhase > 0.5 ? rawPhase - 1 : rawPhase;
+      const tickPitch = TICK_PITCH_PX * (1 + (mobile ? 0.48 : 0.65) * entry);
+      const entryTickWidth = 1 - 0.18 * entry;
       for (let k = 0; k < TICK_COUNT; k += 1) {
         const tickEl = tickRefs.current[k];
         if (!tickEl) continue;
         const slotOffset = k - TICK_CENTER - frac;
-        const yPx = slotOffset * TICK_PITCH_PX;
+        const yPx = slotOffset * tickPitch;
         const dist = Math.abs(slotOffset);
         const centerBoost = Math.exp(-(dist * dist) / 0.55);
         const nearBoost = Math.exp(-(dist * dist) / 2.2) * 0.14;
         const scaleX =
-          0.42 + 0.58 * centerBoost + nearBoost * (1 - centerBoost);
+          (0.42 + 0.58 * centerBoost + nearBoost * (1 - centerBoost)) *
+          entryTickWidth;
         const edgeFade = 1 - smoothstep(3.4, 4.45, dist);
-        const opacity = (0.38 + 0.62 * centerBoost) * edgeFade;
+        const opacity = (0.38 + 0.62 * centerBoost) * edgeFade * entryTickAlpha;
 
         tickEl.style.transform = `translate3d(-50%, calc(-50% + ${yPx.toFixed(2)}px), 0) scaleX(${scaleX.toFixed(4)})`;
         tickEl.style.opacity = opacity.toFixed(3);
       }
 
-      // 4. Edge mechanical slot-roll for index (01..03) and year (2026..2025).
+      // 4. Edge mechanical slot-roll for index (01..05) and year (2026..2022).
       for (let i = 0; i < SLIDE_COUNT; i += 1) {
         const d = shortestDelta(i, s.position, SLIDE_COUNT);
         const a = Math.abs(d);
         const yPct = d * 115;
-        const opacity = 1 - smoothstep(0.7, 1.15, a);
+        const opacity = (1 - smoothstep(0.7, 1.15, a)) * entrySlotAlpha;
         const transform = `translate3d(0, ${yPct.toFixed(2)}%, 0)`;
 
         const idxEl = indexItemRefs.current[i];
@@ -448,6 +609,8 @@ export function GalleryHome() {
         return;
       }
 
+      releaseEntrance();
+
       if (s.reducedMotion) {
         if (Math.abs(deltaPx) >= 24) {
           stepBy(deltaPx > 0 ? 1 : -1);
@@ -489,6 +652,7 @@ export function GalleryHome() {
       const dy = s.touchStartY - event.touches[0].clientY;
       if (Math.abs(dy) > 10) {
         s.touchMoved = true;
+        releaseEntrance();
       }
       if (s.touchMoved) {
         event.preventDefault();
@@ -575,7 +739,7 @@ export function GalleryHome() {
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('pointerleave', handlePointerLeave);
     };
-  }, [stepBy]);
+  }, [releaseEntrance, stepBy]);
 
   const activeSlide = HERO_SLIDES[activeIndex];
 

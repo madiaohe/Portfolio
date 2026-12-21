@@ -1,5 +1,7 @@
-/* Reserve classic scrollbar width so intro exit never shifts centered layout. */
-html[data-coexist-intro],
+/* Reserve classic scrollbar width only on scrollable .minimal-site routes.
+   The home gallery stage (.ws-stage) is a full-bleed 100svh canvas without a
+   document scrollbar, so html[data-coexist-intro] must NOT reserve a gutter
+   that would collapse and jump the entire viewport when the intro exits. */
 html:has(.minimal-site):not(:has(.project-experience__demo:not([hidden]))) {
   scrollbar-gutter: stable;
 }
