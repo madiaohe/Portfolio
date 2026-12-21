@@ -148,6 +148,7 @@ export function ProjectPrototypeOverlay({
   const router = useRouter();
   const { language } = useSiteLanguage();
   const zh = language === 'zh';
+  const prototypeLanguage = prototype.defaultLanguage ?? language;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -225,7 +226,7 @@ export function ProjectPrototypeOverlay({
   }
 
   useEffect(() => {
-    function post(type: string, value: string = language) {
+    function post(type: string, value: string = prototypeLanguage) {
       frameRef.current?.contentWindow?.postMessage(
         { channel: 'portfolio-prototype', type, value },
         window.location.origin,
@@ -319,7 +320,7 @@ export function ProjectPrototypeOverlay({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('blur', onBlur);
     };
-  }, [controlsEnabled, handleClose, language]);
+  }, [controlsEnabled, handleClose, prototypeLanguage]);
 
   return (
     <div
@@ -359,8 +360,8 @@ export function ProjectPrototypeOverlay({
             allow={prototype.allow ?? 'fullscreen'}
             onLoad={() => {
               setLoaded(true);
-              send('initialize', language);
-              send('language', language);
+              send('initialize', prototypeLanguage);
+              send('language', prototypeLanguage);
               if (rootRef.current) {
                 send(
                   'background',

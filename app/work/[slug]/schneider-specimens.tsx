@@ -222,10 +222,9 @@ const SCHNEIDER_PANELS: readonly PanelSpec[] = [
 ];
 
 /* =====================================================================
-   Specimen 00A — Touch Ergonomics 2-Tile Matte Plate (Hand)
-   Two side-by-side 0px-radius #f7f7f7 tiles sharing the exact same
-   millimeter scale (1 mm = 9.0 u), with bottom-left specimen labels
-   and a quiet technical caption strip underneath.
+   Specimen 00A — Touch Ergonomics 2-Tile Stacked Matte Plates (Hand)
+   Two full-width stacked matte tiles sharing the exact same millimeter
+   scale (1 mm = 9.0 u) and aligned center axis for unhurried comparison.
    ===================================================================== */
 export function SchneiderTouchErgonomicsSpecimen({
   language,
@@ -236,15 +235,15 @@ export function SchneiderTouchErgonomicsSpecimen({
 
   return (
     <div className="sp-ergo-wrap">
-      <div className="sp-ergo-pair">
-        {/* Left matte tile: Linear 15 px (3.0 mm) buried under gloved fingertip */}
+      <div className="sp-ergo-pair sp-ergo-pair--stack">
+        {/* Top matte tile: Linear 15 px (3.0 mm) buried under gloved fingertip */}
         <div className="sp-ergo-col">
-          <div className="sp-ergo-tile">
+          <div className="sp-ergo-tile sp-ergo-tile--wide">
             <div className="sp-ergo-tile__stage">
               <svg
-                viewBox="0 0 400 236"
-                width="400"
-                height="236"
+                viewBox="0 0 640 192"
+                width="640"
+                height="192"
                 className="sp-ergo__svg"
               >
                 <title>
@@ -278,48 +277,11 @@ export function SchneiderTouchErgonomicsSpecimen({
                   </marker>
                 </defs>
 
-                {/* Uniform 10 mm reference scale bar (1 mm = 9.0 u -> 90 u) */}
-                <line
-                  x1="16"
-                  y1="18"
-                  x2="106"
-                  y2="18"
-                  stroke="#969691"
-                  strokeWidth="0.9"
-                />
-                <line
-                  x1="16"
-                  y1="13.5"
-                  x2="16"
-                  y2="22.5"
-                  stroke="#969691"
-                  strokeWidth="0.9"
-                />
-                <line
-                  x1="61"
-                  y1="15.5"
-                  x2="61"
-                  y2="20.5"
-                  stroke="#b8b8b3"
-                  strokeWidth="0.8"
-                />
-                <line
-                  x1="106"
-                  y1="13.5"
-                  x2="106"
-                  y2="22.5"
-                  stroke="#969691"
-                  strokeWidth="0.9"
-                />
-                <text x="114" y="21.5" className="sp-ergo__svg-note">
-                  {zh ? '标尺 10 mm' : 'Scale 10 mm'}
-                </text>
-
                 {/* 3 stacked rows at exact 3.0 mm (27 u) height */}
                 <rect
-                  x="118"
-                  y="84.3"
-                  width="148"
+                  x="236"
+                  y="48.3"
+                  width="168"
                   height="27"
                   rx="2"
                   fill="#ffffff"
@@ -327,9 +289,9 @@ export function SchneiderTouchErgonomicsSpecimen({
                   strokeWidth="0.9"
                 />
                 <rect
-                  x="118"
-                  y="118.5"
-                  width="148"
+                  x="236"
+                  y="82.5"
+                  width="168"
                   height="27"
                   rx="2"
                   fill="#fdecec"
@@ -337,17 +299,17 @@ export function SchneiderTouchErgonomicsSpecimen({
                   strokeWidth="1"
                 />
                 <text
-                  x="192"
-                  y="135"
+                  x="320"
+                  y="99"
                   textAnchor="middle"
                   className="sp-ergo__svg-btn-fail"
                 >
                   To Run Mode
                 </text>
                 <rect
-                  x="118"
-                  y="152.7"
-                  width="148"
+                  x="236"
+                  y="116.7"
+                  width="168"
                   height="27"
                   rx="2"
                   fill="#ffffff"
@@ -355,10 +317,10 @@ export function SchneiderTouchErgonomicsSpecimen({
                   strokeWidth="0.9"
                 />
 
-                {/* Gloved fingertip envelope: Ø 14 mm (126 u tall, y = 69..195) */}
+                {/* Gloved fingertip envelope: Ø 14 mm (126 u tall, y = 33..159) */}
                 <ellipse
-                  cx="192"
-                  cy="132"
+                  cx="320"
+                  cy="96"
                   rx="48"
                   ry="63"
                   fill="rgba(255, 103, 13, 0.05)"
@@ -369,44 +331,44 @@ export function SchneiderTouchErgonomicsSpecimen({
 
                 {/* CAD Dim 1 (Left of Row 2): Control height = 3.0 mm */}
                 <line
-                  x1="113"
-                  y1="118.5"
-                  x2="82"
-                  y2="118.5"
+                  x1="228"
+                  y1="82.5"
+                  x2="192"
+                  y2="82.5"
                   stroke="#dc2626"
                   strokeOpacity="0.45"
                   strokeWidth="0.75"
                 />
                 <line
-                  x1="113"
-                  y1="145.5"
-                  x2="82"
-                  y2="145.5"
+                  x1="228"
+                  y1="109.5"
+                  x2="192"
+                  y2="109.5"
                   stroke="#dc2626"
                   strokeOpacity="0.45"
                   strokeWidth="0.75"
                 />
                 <line
-                  x1="86"
-                  y1="119"
-                  x2="86"
-                  y2="145"
+                  x1="196"
+                  y1="83"
+                  x2="196"
+                  y2="109"
                   stroke="#dc2626"
                   strokeWidth="0.95"
                   markerStart="url(#touch-l-arrow-red)"
                   markerEnd="url(#touch-l-arrow-red)"
                 />
                 <text
-                  x="76"
-                  y="129.5"
+                  x="184"
+                  y="92"
                   textAnchor="end"
                   className="sp-ergo__svg-fail"
                 >
                   3.0 mm
                 </text>
                 <text
-                  x="76"
-                  y="143.5"
+                  x="184"
+                  y="108"
                   textAnchor="end"
                   className="sp-ergo__svg-note"
                 >
@@ -415,37 +377,37 @@ export function SchneiderTouchErgonomicsSpecimen({
 
                 {/* CAD Dim 2 (Right of Gloved Oval): Gloved fingertip span = 12–16 mm */}
                 <line
-                  x1="198"
-                  y1="69"
-                  x2="298"
-                  y2="69"
+                  x1="326"
+                  y1="33"
+                  x2="434"
+                  y2="33"
                   stroke="#ff670d"
                   strokeOpacity="0.45"
                   strokeWidth="0.75"
                 />
                 <line
-                  x1="198"
-                  y1="195"
-                  x2="298"
-                  y2="195"
+                  x1="326"
+                  y1="159"
+                  x2="434"
+                  y2="159"
                   stroke="#ff670d"
                   strokeOpacity="0.45"
                   strokeWidth="0.75"
                 />
                 <line
-                  x1="294"
-                  y1="69.5"
-                  x2="294"
-                  y2="194.5"
+                  x1="430"
+                  y1="33.5"
+                  x2="430"
+                  y2="158.5"
                   stroke="#ff670d"
                   strokeWidth="0.95"
                   markerStart="url(#touch-l-arrow-orange)"
                   markerEnd="url(#touch-l-arrow-orange)"
                 />
-                <text x="304" y="129.5" className="sp-ergo__svg-accent">
+                <text x="442" y="92" className="sp-ergo__svg-accent">
                   12–16 mm
                 </text>
-                <text x="304" y="143.5" className="sp-ergo__svg-note">
+                <text x="442" y="108" className="sp-ergo__svg-note">
                   {zh ? '手套指腹' : 'Gloved pad'}
                 </text>
               </svg>
@@ -459,14 +421,14 @@ export function SchneiderTouchErgonomicsSpecimen({
           </p>
         </div>
 
-        {/* Right matte tile: Physical floor 28 px (5.5 mm) + 3.0 mm clearance */}
+        {/* Bottom matte tile: Physical floor 28 px (5.5 mm) + 3.0 mm clearance */}
         <div className="sp-ergo-col">
-          <div className="sp-ergo-tile">
+          <div className="sp-ergo-tile sp-ergo-tile--wide">
             <div className="sp-ergo-tile__stage">
               <svg
-                viewBox="0 0 400 236"
-                width="400"
-                height="236"
+                viewBox="0 0 640 192"
+                width="640"
+                height="192"
                 className="sp-ergo__svg"
               >
                 <title>
@@ -500,29 +462,29 @@ export function SchneiderTouchErgonomicsSpecimen({
                   </marker>
                 </defs>
 
-                {/* Control 1 (target 5.5 mm = 49.5 u, y = 69..118.5 — top-aligned with left tile oval) */}
+                {/* Control 1 (target 5.5 mm = 49.5 u, y = 33..82.5 — aligned with top tile) */}
                 <rect
-                  x="62"
-                  y="69"
-                  width="160"
+                  x="236"
+                  y="33"
+                  width="168"
                   height="49.5"
                   rx="3"
                   fill="#008029"
                 />
                 <text
-                  x="142"
-                  y="97.5"
+                  x="320"
+                  y="61.5"
                   textAnchor="middle"
                   className="sp-ergo__svg-btn-pass"
                 >
                   To Run Mode
                 </text>
 
-                {/* Control 2 (adjacent row, 3.0 mm = 27 u below -> y = 145.5..195 — bottom-aligned with left tile oval) */}
+                {/* Control 2 (adjacent row, 3.0 mm = 27 u below -> y = 109.5..159) */}
                 <rect
-                  x="62"
-                  y="145.5"
-                  width="160"
+                  x="236"
+                  y="109.5"
+                  width="168"
                   height="49.5"
                   rx="3"
                   fill="#ffffff"
@@ -532,65 +494,65 @@ export function SchneiderTouchErgonomicsSpecimen({
 
                 {/* ISO Chain Dimensioning (Right of Controls) */}
                 <line
-                  x1="227"
-                  y1="69"
-                  x2="260"
-                  y2="69"
+                  x1="412"
+                  y1="33"
+                  x2="446"
+                  y2="33"
                   stroke="#ff670d"
                   strokeOpacity="0.45"
                   strokeWidth="0.75"
                 />
                 <line
-                  x1="227"
-                  y1="118.5"
-                  x2="260"
-                  y2="118.5"
+                  x1="412"
+                  y1="82.5"
+                  x2="446"
+                  y2="82.5"
                   stroke="#ff670d"
                   strokeOpacity="0.45"
                   strokeWidth="0.75"
                 />
                 <line
-                  x1="227"
-                  y1="145.5"
-                  x2="260"
-                  y2="145.5"
+                  x1="412"
+                  y1="109.5"
+                  x2="446"
+                  y2="109.5"
                   stroke="#b0b0ac"
                   strokeWidth="0.75"
                 />
 
                 {/* Segment 1: 5.5 mm control height */}
                 <line
-                  x1="256"
-                  y1="69.5"
-                  x2="256"
-                  y2="118"
+                  x1="442"
+                  y1="33.5"
+                  x2="442"
+                  y2="82"
                   stroke="#ff670d"
                   strokeWidth="0.95"
                   markerStart="url(#touch-r-arrow-orange)"
                   markerEnd="url(#touch-r-arrow-orange)"
                 />
-                <text x="268" y="91" className="sp-ergo__svg-accent">
+                <text x="454" y="53" className="sp-ergo__svg-accent">
                   5.5 mm
                 </text>
-                <text x="268" y="105" className="sp-ergo__svg-note">
+                <text x="454" y="69" className="sp-ergo__svg-note">
                   {zh ? '28 px 下限' : '28 px floor'}
                 </text>
 
                 {/* Segment 2: 3.0 mm row gap clearance */}
                 <line
-                  x1="256"
-                  y1="119"
-                  x2="256"
-                  y2="145"
+                  x1="442"
+                  y1="83"
+                  x2="442"
+                  y2="109"
                   stroke="#8a8a86"
                   strokeWidth="0.95"
                   markerStart="url(#touch-r-arrow-gray)"
                   markerEnd="url(#touch-r-arrow-gray)"
                 />
-                <text x="268" y="130" className="sp-ergo__svg-dist">
+                <text x="454" y="92" className="sp-ergo__svg-dist">
                   3.0 mm
                 </text>
-                <text x="268" y="144" className="sp-ergo__svg-note">
+                <text x="454" y="108" className="sp-ergo__svg-note">
                   {zh ? '行距缓冲' : 'Row gap'}
                 </text>
               </svg>
@@ -625,9 +587,9 @@ export function SchneiderVisualErgonomicsSpecimen({
       <div className="sp-ergo-tile sp-ergo-tile--wide">
         <div className="sp-ergo-tile__stage">
           <svg
-            viewBox="0 0 800 248"
-            width="800"
-            height="248"
+            viewBox="0 0 640 240"
+            width="640"
+            height="240"
             className="sp-ergo__svg"
           >
             <title>
@@ -672,47 +634,47 @@ export function SchneiderVisualErgonomicsSpecimen({
               </marker>
             </defs>
 
-            {/* 16′ ISO floor cone: apex (92, 108) -> screen plane x = 516, y = 48..168 (span 120 u) */}
+            {/* 16′ ISO floor cone: apex (60, 104) -> screen plane x = 388, y = 44..164 (span 120 u) */}
             <polygon
-              points="92,108 516,48 516,168"
+              points="60,104 388,44 388,164"
               fill="rgba(255, 103, 13, 0.055)"
             />
             <line
-              x1="92"
-              y1="108"
-              x2="516"
-              y2="48"
+              x1="60"
+              y1="104"
+              x2="388"
+              y2="44"
               stroke="#ff670d"
               strokeWidth="1.05"
             />
             <line
-              x1="92"
-              y1="108"
-              x2="516"
-              y2="168"
+              x1="60"
+              y1="104"
+              x2="388"
+              y2="164"
               stroke="#ff670d"
               strokeWidth="1.05"
             />
 
-            {/* 7′ linear-scaled cone: exact 7/16 span -> y = 81.75..134.25 (span 52.5 u) */}
+            {/* 7′ linear-scaled cone: exact 7/16 span -> y = 77.75..130.25 (span 52.5 u) */}
             <polygon
-              points="92,108 516,81.75 516,134.25"
+              points="60,104 388,77.75 388,130.25"
               fill="rgba(220, 38, 38, 0.085)"
             />
             <line
-              x1="92"
-              y1="108"
-              x2="516"
-              y2="81.75"
+              x1="60"
+              y1="104"
+              x2="388"
+              y2="77.75"
               stroke="#dc2626"
               strokeWidth="0.95"
               strokeDasharray="3.5 2.5"
             />
             <line
-              x1="92"
-              y1="108"
-              x2="516"
-              y2="134.25"
+              x1="60"
+              y1="104"
+              x2="388"
+              y2="130.25"
               stroke="#dc2626"
               strokeWidth="0.95"
               strokeDasharray="3.5 2.5"
@@ -720,10 +682,10 @@ export function SchneiderVisualErgonomicsSpecimen({
 
             {/* Center optical datum axis */}
             <line
-              x1="92"
-              y1="108"
-              x2="516"
-              y2="108"
+              x1="60"
+              y1="104"
+              x2="388"
+              y2="104"
               stroke="#ccccc7"
               strokeWidth="0.85"
               strokeDasharray="2 3"
@@ -731,37 +693,37 @@ export function SchneiderVisualErgonomicsSpecimen({
 
             {/* Concentric angle arcs */}
             <path
-              d="M 250.4 85.6 A 160 160 0 0 1 250.4 130.4"
+              d="M 189.8 80.2 A 132 132 0 0 1 189.8 127.8"
               fill="none"
               stroke="#ff670d"
               strokeWidth="1"
             />
-            <text x="259" y="78" className="sp-ergo__svg-accent">
+            <text x="198" y="72" className="sp-ergo__svg-accent">
               16′
             </text>
 
             <path
-              d="M 341.5 92.5 A 250 250 0 0 1 341.5 123.5"
+              d="M 271.3 87.1 A 212 212 0 0 1 271.3 120.9"
               fill="none"
               stroke="#dc2626"
               strokeWidth="0.95"
             />
-            <text x="350" y="103" className="sp-ergo__svg-fail">
+            <text x="280" y="100" className="sp-ergo__svg-fail">
               7′
             </text>
 
             {/* Minimalist architectural side-view eye */}
             <path
-              d="M 48 108 C 58 96, 76 96, 88 108 C 76 120, 58 120, 48 108 Z"
+              d="M 16 104 C 26 92, 44 92, 56 104 C 44 116, 26 116, 16 104 Z"
               fill="#ffffff"
               stroke="#171717"
               strokeWidth="1.25"
             />
-            <circle cx="76" cy="108" r="3.6" fill="#171717" />
+            <circle cx="44" cy="104" r="3.6" fill="#171717" />
 
             {/* 4.3" HMI screen cross-section plane */}
             <text
-              x="518"
+              x="388"
               y="18"
               textAnchor="middle"
               className="sp-ergo__svg-note"
@@ -769,143 +731,143 @@ export function SchneiderVisualErgonomicsSpecimen({
               {zh ? '4.3″ 屏面' : '4.3″ panel'}
             </text>
             <line
-              x1="516"
+              x1="388"
               y1="28"
-              x2="516"
-              y2="188"
+              x2="388"
+              y2="184"
               stroke="#171717"
               strokeWidth="1.5"
             />
             <line
-              x1="520"
+              x1="392"
               y1="28"
-              x2="520"
-              y2="188"
+              x2="392"
+              y2="184"
               stroke="#cfcfca"
               strokeWidth="0.9"
             />
 
             {/* Projected glyph height bars on active surface */}
             <line
-              x1="516"
-              y1="48"
-              x2="516"
-              y2="168"
+              x1="388"
+              y1="44"
+              x2="388"
+              y2="164"
               stroke="#ff670d"
               strokeWidth="3.2"
             />
             <line
-              x1="516"
-              y1="81.75"
-              x2="516"
-              y2="134.25"
+              x1="388"
+              y1="77.75"
+              x2="388"
+              y2="130.25"
               stroke="#dc2626"
               strokeWidth="3.2"
             />
 
             {/* Nested CAD Bracket 1 (Inner): 1.0 mm · 5.25 px · 7′ */}
             <line
-              x1="524"
-              y1="81.75"
-              x2="560"
-              y2="81.75"
+              x1="396"
+              y1="77.75"
+              x2="422"
+              y2="77.75"
               stroke="#dc2626"
               strokeOpacity="0.45"
               strokeWidth="0.75"
             />
             <line
-              x1="524"
-              y1="134.25"
-              x2="560"
-              y2="134.25"
+              x1="396"
+              y1="130.25"
+              x2="422"
+              y2="130.25"
               stroke="#dc2626"
               strokeOpacity="0.45"
               strokeWidth="0.75"
             />
             <line
-              x1="556"
-              y1="82.25"
-              x2="556"
-              y2="133.75"
+              x1="418"
+              y1="78.25"
+              x2="418"
+              y2="129.75"
               stroke="#dc2626"
               strokeWidth="0.95"
               markerStart="url(#vision-arrow-red)"
               markerEnd="url(#vision-arrow-red)"
             />
-            <text x="566" y="104" className="sp-ergo__svg-fail">
+            <text x="428" y="99" className="sp-ergo__svg-fail">
               1.0 mm
             </text>
-            <text x="566" y="118" className="sp-ergo__svg-note">
+            <text x="428" y="116" className="sp-ergo__svg-note">
               5.25 px · 7′
             </text>
 
             {/* Nested CAD Bracket 2 (Outer): 2.2 mm · 11 px · 15–17′ */}
             <line
-              x1="524"
-              y1="48"
-              x2="672"
-              y2="48"
+              x1="396"
+              y1="44"
+              x2="532"
+              y2="44"
               stroke="#ff670d"
               strokeOpacity="0.45"
               strokeWidth="0.75"
             />
             <line
-              x1="524"
-              y1="168"
-              x2="672"
-              y2="168"
+              x1="396"
+              y1="164"
+              x2="532"
+              y2="164"
               stroke="#ff670d"
               strokeOpacity="0.45"
               strokeWidth="0.75"
             />
             <line
-              x1="668"
-              y1="48.5"
-              x2="668"
-              y2="167.5"
+              x1="528"
+              y1="44.5"
+              x2="528"
+              y2="163.5"
               stroke="#ff670d"
               strokeWidth="0.95"
               markerStart="url(#vision-arrow-orange)"
               markerEnd="url(#vision-arrow-orange)"
             />
-            <text x="678" y="104" className="sp-ergo__svg-accent">
+            <text x="538" y="99" className="sp-ergo__svg-accent">
               2.2 mm
             </text>
-            <text x="678" y="118" className="sp-ergo__svg-note">
+            <text x="538" y="116" className="sp-ergo__svg-note">
               11 px · 15–17′
             </text>
 
             {/* Bottom Viewing Distance CAD Dimension */}
             <line
-              x1="92"
-              y1="120"
-              x2="92"
-              y2="226"
+              x1="60"
+              y1="116"
+              x2="60"
+              y2="222"
               stroke="#d4d4cf"
               strokeWidth="0.75"
             />
             <line
-              x1="516"
-              y1="194"
-              x2="516"
-              y2="226"
+              x1="388"
+              y1="190"
+              x2="388"
+              y2="222"
               stroke="#d4d4cf"
               strokeWidth="0.75"
             />
             <line
-              x1="92.5"
-              y1="220"
-              x2="515.5"
-              y2="220"
+              x1="60.5"
+              y1="216"
+              x2="387.5"
+              y2="216"
               stroke="#8f8f8b"
               strokeWidth="0.95"
               markerStart="url(#vision-arrow-gray)"
               markerEnd="url(#vision-arrow-gray)"
             />
-            <rect x="236" y="210" width="136" height="20" fill="#f7f7f7" />
+            <rect x="150" y="205" width="148" height="22" fill="#f7f7f7" />
             <text
-              x="304"
-              y="223.5"
+              x="224"
+              y="220"
               textAnchor="middle"
               className="sp-ergo__svg-dist"
             >
@@ -984,12 +946,6 @@ export function SchneiderScaleFloorSpecimen({
 
       {/* Band 2: Full-width proportional 6-screen nested wireframe */}
       <div className="sp-floor__blueprint">
-        <div className="sp-floor__blueprint-meta">
-          <span className="sp-mono sp-floor__blueprint-area">
-            {zh ? `面积 ${current.areaPct}` : `${current.areaPct} area`}
-          </span>
-        </div>
-
         <svg
           viewBox="0 0 760 398"
           width="760"
@@ -1135,6 +1091,18 @@ export function SchneiderScaleFloorSpecimen({
             height="5"
             fill="#ff670d"
           />
+
+          {/* Centered area readout inside the active orange screen box */}
+          <text
+            x={x0 + curW / 2}
+            y={y0 + curH / 2}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="sp-floor__area-label"
+            pointerEvents="none"
+          >
+            {zh ? `面积 ${current.areaPct}` : `${current.areaPct} area`}
+          </text>
         </svg>
       </div>
 
@@ -1142,10 +1110,6 @@ export function SchneiderScaleFloorSpecimen({
       <div className="sp-floor__compare">
         {/* Left column: Linear proportional scaling */}
         <div className={`sp-floor__cell ${naiveFails ? 'is-fail' : ''}`}>
-          <span className="sp-floor__cell-title">
-            {zh ? '等比缩放' : 'Linear scaling'}
-          </span>
-
           <div className="sp-floor__stage">
             <div className="sp-floor__specimen-row">
               <div
@@ -1226,14 +1190,14 @@ export function SchneiderScaleFloorSpecimen({
               </div>
             </div>
           </div>
+
+          <span className="sp-floor__cell-title">
+            {zh ? '等比缩放' : 'Linear scaling'}
+          </span>
         </div>
 
         {/* Right column: Semantic density tier */}
         <div className="sp-floor__cell is-pass">
-          <span className="sp-floor__cell-title">
-            {zh ? `分档密度 · ${current.tier}` : `Density · ${current.tier}`}
-          </span>
-
           <div className="sp-floor__stage">
             <div className="sp-floor__specimen-row">
               <div
@@ -1309,6 +1273,10 @@ export function SchneiderScaleFloorSpecimen({
               </div>
             </div>
           </div>
+
+          <span className="sp-floor__cell-title">
+            {zh ? `分档密度 · ${current.tier}` : `Density · ${current.tier}`}
+          </span>
         </div>
       </div>
     </div>
@@ -1317,9 +1285,44 @@ export function SchneiderScaleFloorSpecimen({
 
 /* =====================================================================
    Specimen 02 — Minimalist 6-Panel Structural Subtraction Plate (Tabs)
-   Single 0px-radius #f7f7f7 matte gray slab holding only the flush
-   6-panel Tabs and the real prototype screen in relative scale.
+   Frameless 3-row interactive hairline ledger linked two-way with the
+   full-bleed 6-panel Tabs & proportional prototype screen underneath.
    ===================================================================== */
+const SCALE_CUT_STEPS: readonly {
+  panelIndex: number;
+  resolution: string;
+  action: Record<HomeLanguage, string>;
+  reason: Record<HomeLanguage, string>;
+}[] = [
+  {
+    panelIndex: 3,
+    resolution: '1024 × 600',
+    action: { zh: '3 列收为 2 列', en: '3 Columns → 2' },
+    reason: {
+      zh: '宁可多排一行，也不截断卡片里的 IP 地址与状态摘要',
+      en: 'Adds one row rather than truncating IP addresses or status copy',
+    },
+  },
+  {
+    panelIndex: 4,
+    resolution: '800 × 480',
+    action: { zh: '顶栏剥离文字', en: 'Icon-Only Header' },
+    reason: {
+      zh: 'ETH / Wi-Fi / 4G / VPN 只留图标，保住时钟与侧栏文字',
+      en: 'Header status chips drop labels to protect the clock and sidebar',
+    },
+  },
+  {
+    panelIndex: 5,
+    resolution: '480 × 272',
+    action: { zh: '侧栏收成图标轨', en: '48 px Icon Rail' },
+    reason: {
+      zh: '退至 48 px（占 10% 宽），把 90% 宽度留给 8 张配置卡',
+      en: 'Collapses to 48 px (10% width), leaving 90% for all eight cards',
+    },
+  },
+];
+
 export function SchneiderScaleCutsSpecimen({
   language,
 }: {
@@ -1331,61 +1334,94 @@ export function SchneiderScaleCutsSpecimen({
   const current = SCHNEIDER_PANELS[activeIdx];
 
   return (
-    <div className="sp-cuts">
-      {/* Integrated 6-panel tabs directly inside the matte gray slab */}
-      <div
-        className="sp-cuts__rail"
-        role="tablist"
-        aria-label={
-          zh
-            ? '按分辨率切换查看结构减法'
-            : 'Switch panel resolution to inspect cuts'
-        }
+    <div className="sp-cuts-wrap">
+      {/* Frameless 3-row Swiss ledger linked directly to the 6-panel canvas */}
+      <ul
+        className="sp-cuts-ledger"
+        aria-label={zh ? '三次结构减法节点' : 'Three structural cut thresholds'}
       >
-        {SCHNEIDER_PANELS.map((panel, index) => {
-          const active = index === activeIdx;
+        {SCALE_CUT_STEPS.map((step) => {
+          const isActive = activeIdx === step.panelIndex;
           return (
-            <button
-              key={panel.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={`sp-cuts__tab ${active ? 'is-active' : ''}`}
-              onClick={() => setActiveIdx(index)}
-            >
-              <span>{panel.label}</span>
-              {panel.isCut ? (
-                <span className="sp-cuts__tab-dot" aria-hidden="true" />
-              ) : null}
-            </button>
+            <li key={step.resolution}>
+              <button
+                type="button"
+                className={`sp-cuts-ledger__row ${isActive ? 'is-active' : ''}`}
+                aria-pressed={isActive}
+                onClick={() => setActiveIdx(step.panelIndex)}
+              >
+                <span className="sp-cuts-ledger__res">
+                  <span className="sp-cuts-ledger__dot" aria-hidden="true" />
+                  <span>{step.resolution}</span>
+                </span>
+                <span className="sp-cuts-ledger__reason">
+                  {step.reason[language]}
+                </span>
+                <span className="sp-cuts-ledger__action">
+                  {step.action[language]}
+                </span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
-      {/* Real prototype screen inside the same matte gray surface */}
-      <div className="sp-cuts__viewport">
-        {current.id !== '1920x1080' ? (
-          <div className="sp-cuts__ghost" aria-hidden="true">
-            <span>1920 × 1080 · 100%</span>
-          </div>
-        ) : null}
-
+      <div className="sp-cuts">
+        {/* Integrated 6-panel tabs directly inside the matte gray slab */}
         <div
-          className="sp-cuts__frame"
-          style={{
-            width: `${current.relWidthPct}%`,
-          }}
+          className="sp-cuts__rail"
+          role="tablist"
+          aria-label={
+            zh
+              ? '按分辨率切换查看结构减法'
+              : 'Switch panel resolution to inspect cuts'
+          }
         >
-          <Image
-            key={current.image}
-            src={current.image}
-            alt={`Schneider Electric HMI at ${current.label}`}
-            width={current.width}
-            height={current.height}
-            sizes="(max-width: 960px) 100vw, 820px"
-            className="sp-cuts__img"
-            unoptimized
-          />
+          {SCHNEIDER_PANELS.map((panel, index) => {
+            const active = index === activeIdx;
+            return (
+              <button
+                key={panel.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`sp-cuts__tab ${active ? 'is-active' : ''}`}
+                onClick={() => setActiveIdx(index)}
+              >
+                <span>{panel.label}</span>
+                {panel.isCut ? (
+                  <span className="sp-cuts__tab-dot" aria-hidden="true" />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Real prototype screen inside the same matte gray surface */}
+        <div className="sp-cuts__viewport">
+          {current.id !== '1920x1080' ? (
+            <div className="sp-cuts__ghost" aria-hidden="true">
+              <span>1920 × 1080 · 100%</span>
+            </div>
+          ) : null}
+
+          <div
+            className="sp-cuts__frame"
+            style={{
+              width: `${current.relWidthPct}%`,
+            }}
+          >
+            <Image
+              key={current.image}
+              src={current.image}
+              alt={`Schneider Electric HMI at ${current.label}`}
+              width={current.width}
+              height={current.height}
+              sizes="(max-width: 960px) 100vw, 820px"
+              className="sp-cuts__img"
+              unoptimized
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -1437,19 +1473,12 @@ export function SchneiderContrastSpecimen({
 
   return (
     <div className="sp-ergo-wrap">
-      <div className="sp-ergo-pair">
-        {/* Left tile: Daylight #FFFFFF surface */}
+      <div className="sp-ergo-pair sp-ergo-pair--stack sp-contrast-stack">
+        {/* Top row: Daylight #FFFFFF surface */}
         <div className="sp-ergo-tile sp-contrast-tile">
           <div className="sp-contrast__body">
-            {/* Row 1: Naive bright green on white -> fails */}
+            {/* Left sample: Naive bright green on white -> fails */}
             <div className="sp-contrast__row">
-              <div className="sp-contrast__row-head">
-                <span className="sp-contrast__tag">
-                  {zh ? '直接套用亮绿' : 'Naive bright green'}
-                </span>
-                <ContrastStatusMark pass={false} />
-              </div>
-
               <div className="sp-contrast__sample is-light">
                 <span
                   className="sp-contrast__sample-text"
@@ -1458,17 +1487,17 @@ export function SchneiderContrastSpecimen({
                   ● 192.168.1.100 · Active
                 </span>
               </div>
+
+              <div className="sp-contrast__row-head">
+                <ContrastStatusMark pass={false} />
+                <span className="sp-contrast__tag">
+                  {zh ? '直接套用亮绿' : 'Naive bright green'}
+                </span>
+              </div>
             </div>
 
-            {/* Row 2: Swapped deep green on white -> passes */}
+            {/* Right sample: Swapped deep green on white -> passes */}
             <div className="sp-contrast__row">
-              <div className="sp-contrast__row-head">
-                <span className="sp-contrast__tag is-pass">
-                  {zh ? '白班压为深绿' : 'Daylight deep green'}
-                </span>
-                <ContrastStatusMark pass />
-              </div>
-
               <div className="sp-contrast__sample is-light">
                 <span
                   className="sp-contrast__sample-text"
@@ -1480,22 +1509,22 @@ export function SchneiderContrastSpecimen({
                   To Run Mode
                 </span>
               </div>
+
+              <div className="sp-contrast__row-head">
+                <ContrastStatusMark pass />
+                <span className="sp-contrast__tag is-pass">
+                  {zh ? '白班压为深绿' : 'Daylight deep green'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Right tile: Night #181E21 surface */}
+        {/* Bottom row: Night #181E21 surface */}
         <div className="sp-ergo-tile sp-contrast-tile">
           <div className="sp-contrast__body">
-            {/* Row 1: Naive deep green on dark -> fails */}
+            {/* Left sample: Naive deep green on dark -> fails */}
             <div className="sp-contrast__row">
-              <div className="sp-contrast__row-head">
-                <span className="sp-contrast__tag">
-                  {zh ? '直接沿用深绿' : 'Naive deep green'}
-                </span>
-                <ContrastStatusMark pass={false} />
-              </div>
-
               <div className="sp-contrast__sample is-dark">
                 <span
                   className="sp-contrast__sample-text"
@@ -1504,17 +1533,17 @@ export function SchneiderContrastSpecimen({
                   ● 192.168.1.100 · Active
                 </span>
               </div>
+
+              <div className="sp-contrast__row-head">
+                <ContrastStatusMark pass={false} />
+                <span className="sp-contrast__tag">
+                  {zh ? '直接沿用深绿' : 'Naive deep green'}
+                </span>
+              </div>
             </div>
 
-            {/* Row 2: Swapped bright green on dark + deep ink button label -> passes */}
+            {/* Right sample: Swapped bright green on dark + deep ink button label -> passes */}
             <div className="sp-contrast__row">
-              <div className="sp-contrast__row-head">
-                <span className="sp-contrast__tag is-pass">
-                  {zh ? '夜班提亮为亮绿' : 'Night bright green'}
-                </span>
-                <ContrastStatusMark pass />
-              </div>
-
               <div className="sp-contrast__sample is-dark">
                 <span
                   className="sp-contrast__sample-text"
@@ -1524,6 +1553,13 @@ export function SchneiderContrastSpecimen({
                 </span>
                 <span className="sp-contrast__chip is-night-btn">
                   To Run Mode
+                </span>
+              </div>
+
+              <div className="sp-contrast__row-head">
+                <ContrastStatusMark pass />
+                <span className="sp-contrast__tag is-pass">
+                  {zh ? '夜班提亮为亮绿' : 'Night bright green'}
                 </span>
               </div>
             </div>
@@ -1671,6 +1707,636 @@ export function SchneiderGuardrailsSpecimen({
           className={`sp-light__img sp-light__img--overlay ${isKeypad ? 'is-visible' : ''}`}
           unoptimized
         />
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   Specimen 05A — Design System: OpenBridge-Style 050–600 Color Ramps
+   Clean, label-free 5-column × 7-step primitive color matrix for both
+   Day (Light) and Night (Dark) Schneider HMI themes, paired directly
+   with the matching 050–600 WCAG 2.1 & APCA contrast steps benchmark.
+   ===================================================================== */
+const COLOR_RAMP_STEPS = [
+  '050',
+  '100',
+  '200',
+  '300',
+  '400',
+  '500',
+  '600',
+] as const;
+
+type ColorRampColumnSpec = {
+  id: string;
+  label: Record<HomeLanguage, string>;
+  base: string;
+  steps: readonly [string, string, string, string, string, string, string];
+};
+
+const SCHNEIDER_COLOR_RAMPS: Record<
+  'light' | 'dark',
+  readonly ColorRampColumnSpec[]
+> = {
+  light: [
+    {
+      id: 'neutral',
+      label: { zh: '中性', en: 'Neutral' },
+      base: '#525B61',
+      steps: [
+        '#EEF0F2',
+        '#DDE2E6',
+        '#C1C9CE',
+        '#8C98A0',
+        '#636A6E',
+        '#525B61',
+        '#0B0E10',
+      ],
+    },
+    {
+      id: 'brand',
+      label: { zh: '品牌', en: 'Brand' },
+      base: '#008029',
+      steps: [
+        '#E5F6EA',
+        '#B6E8C6',
+        '#8FD9A5',
+        '#3DCD58',
+        '#008029',
+        '#006821',
+        '#004717',
+      ],
+    },
+    {
+      id: 'info',
+      label: { zh: '信息', en: 'Info' },
+      base: '#007DB8',
+      steps: [
+        '#E1F4FD',
+        '#B5E3FA',
+        '#85CCF2',
+        '#2EA3DC',
+        '#007DB8',
+        '#005C8A',
+        '#003D5C',
+      ],
+    },
+    {
+      id: 'warning',
+      label: { zh: '警告', en: 'Warning' },
+      base: '#B45309',
+      steps: [
+        '#FEF6E4',
+        '#F8DFAC',
+        '#E7BE6A',
+        '#D48A18',
+        '#B45309',
+        '#8A3F07',
+        '#5C2904',
+      ],
+    },
+    {
+      id: 'error',
+      label: { zh: '故障', en: 'Error' },
+      base: '#C81E11',
+      steps: [
+        '#FDE8E6',
+        '#F6C2BD',
+        '#ED9C95',
+        '#E05246',
+        '#C81E11',
+        '#99160C',
+        '#660E08',
+      ],
+    },
+  ],
+  dark: [
+    {
+      id: 'neutral',
+      label: { zh: '中性', en: 'Neutral' },
+      base: '#9AA7AE',
+      steps: [
+        '#090B0C',
+        '#242E34',
+        '#3A464E',
+        '#556570',
+        '#7B8A93',
+        '#9AA7AE',
+        '#E4EAED',
+      ],
+    },
+    {
+      id: 'brand',
+      label: { zh: '品牌', en: 'Brand' },
+      base: '#3DCD58',
+      steps: [
+        '#112D1B',
+        '#1C4B2D',
+        '#297042',
+        '#008029',
+        '#3DCD58',
+        '#52DB6C',
+        '#A6F0B4',
+      ],
+    },
+    {
+      id: 'info',
+      label: { zh: '信息', en: 'Info' },
+      base: '#38BDF8',
+      steps: [
+        '#112B38',
+        '#1C465C',
+        '#286382',
+        '#1B82B5',
+        '#38BDF8',
+        '#7DD3FC',
+        '#BAE6FD',
+      ],
+    },
+    {
+      id: 'warning',
+      label: { zh: '警告', en: 'Warning' },
+      base: '#FBBF24',
+      steps: [
+        '#2E2411',
+        '#4F3C18',
+        '#785B22',
+        '#B5811C',
+        '#FBBF24',
+        '#FCD34D',
+        '#FEF08A',
+      ],
+    },
+    {
+      id: 'error',
+      label: { zh: '故障', en: 'Error' },
+      base: '#F87171',
+      steps: [
+        '#361716',
+        '#5A2422',
+        '#823532',
+        '#C24A46',
+        '#F87171',
+        '#FCA5A5',
+        '#FECACA',
+      ],
+    },
+  ],
+};
+
+const CONTRAST_STEPS: readonly {
+  token: string;
+  wcag: string;
+  apca: string;
+  lightHex: string;
+  darkHex: string;
+  description: Record<HomeLanguage, string>;
+}[] = [
+  {
+    token: '050',
+    wcag: '1.1:1',
+    apca: '0',
+    lightHex: '#EEF0F2',
+    darkHex: '#090B0C',
+    description: {
+      zh: '底面与轻染色 · 画布与卡片分层',
+      en: 'Tints and backgrounds · canvas / card split',
+    },
+  },
+  {
+    token: '100',
+    wcag: '1.25:1',
+    apca: '15',
+    lightHex: '#DDE2E6',
+    darkHex: '#242E34',
+    description: {
+      zh: '分割线与结构细线',
+      en: 'Dividers and structural lines',
+    },
+  },
+  {
+    token: '200',
+    wcag: '1.5:1',
+    apca: '30',
+    lightHex: '#C1C9CE',
+    darkHex: '#3A464E',
+    description: {
+      zh: '禁用文字与不可操作控件底线',
+      en: 'Min for disabled text & inactive controls',
+    },
+  },
+  {
+    token: '300',
+    wcag: '3:1',
+    apca: '45',
+    lightHex: '#8C98A0',
+    darkHex: '#556570',
+    description: {
+      zh: '非文本元素底线 · 边框、图标与控件轮廓',
+      en: 'Min for non-text elements · borders & icons',
+    },
+  },
+  {
+    token: '400',
+    wcag: '4.5:1',
+    apca: '60',
+    lightHex: '#008029',
+    darkHex: '#3DCD58',
+    description: {
+      zh: '正文与告警色底线 · 绿 / 蓝 / 黄 / 红达标',
+      en: 'Min for body text & semantic alerts',
+    },
+  },
+  {
+    token: '500',
+    wcag: '7:1',
+    apca: '75',
+    lightHex: '#525B61',
+    darkHex: '#9AA7AE',
+    description: {
+      zh: '推荐正文阅读对比度 · 次级说明文字',
+      en: 'Preferred for body text · secondary copy',
+    },
+  },
+  {
+    token: '600',
+    wcag: '10:1',
+    apca: '90',
+    lightHex: '#0B0E10',
+    darkHex: '#E4EAED',
+    description: {
+      zh: '关键文本与主标题 · 高对比快速视认',
+      en: 'Important text · high-contrast headings',
+    },
+  },
+];
+
+export function SchneiderDesignColorSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [hovered, setHovered] = useState<{
+    col: string;
+    step: string;
+    hex: string;
+  } | null>(null);
+  const isDark = theme === 'dark';
+  const columns = SCHNEIDER_COLOR_RAMPS[theme];
+
+  return (
+    <div className="sp-ds-stack">
+      <div className="sp-ds-slab sp-ds-palette" data-theme={theme}>
+        <div
+          className="sp-ds-rail sp-ds-rail--2"
+          role="tablist"
+          aria-label={
+            zh ? '切换白班与夜班色板' : 'Switch day and night palette'
+          }
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isDark}
+            className={`sp-ds-tab ${!isDark ? 'is-active' : ''}`}
+            onClick={() => setTheme('light')}
+          >
+            {zh ? '白班 · 浅色主题' : 'Day · Light Palette'}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isDark}
+            className={`sp-ds-tab ${isDark ? 'is-active' : ''}`}
+            onClick={() => setTheme('dark')}
+          >
+            {zh ? '夜班 · 深色主题' : 'Night · Dark Palette'}
+          </button>
+        </div>
+
+        <div className="sp-ds-ramps" onMouseLeave={() => setHovered(null)}>
+          {/* Base hue squares (clean solid blocks without text clutter) */}
+          <div className="sp-ds-ramps__header">
+            <span className="sp-ds-ramps__corner" aria-hidden="true" />
+            {columns.map((col) => (
+              <div key={col.id} className="sp-ds-ramps__col-head">
+                <span className="sp-ds-ramps__col-label">
+                  {col.label[language]}
+                </span>
+                <span
+                  className="sp-ds-ramps__base"
+                  style={{ backgroundColor: col.base }}
+                  title={`${col.label[language]} · ${col.base}`}
+                  aria-label={`${col.label[language]} ${col.base}`}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* 050–600 vertical primitive ramps aligned with WCAG/APCA steps */}
+          <div className="sp-ds-ramps__matrix">
+            <div className="sp-ds-ramps__steps" aria-hidden="true">
+              {COLOR_RAMP_STEPS.map((step) => (
+                <span key={step} className="sp-ds-ramps__step-label">
+                  {step}
+                </span>
+              ))}
+            </div>
+
+            {columns.map((col) => (
+              <div key={col.id} className="sp-ds-ramps__col">
+                {col.steps.map((hex, stepIdx) => {
+                  const step = COLOR_RAMP_STEPS[stepIdx];
+                  const isActive =
+                    hovered?.col === col.label[language] &&
+                    hovered?.step === step;
+                  return (
+                    <button
+                      key={step}
+                      type="button"
+                      className={`sp-ds-ramps__cell ${isActive ? 'is-active' : ''}`}
+                      style={{ backgroundColor: hex }}
+                      title={`${col.label[language]} ${step} · ${hex}`}
+                      aria-label={`${col.label[language]} ${step} ${hex}`}
+                      onMouseEnter={() =>
+                        setHovered({ col: col.label[language], step, hex })
+                      }
+                      onFocus={() =>
+                        setHovered({ col: col.label[language], step, hex })
+                      }
+                      onBlur={() => setHovered(null)}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+
+          <div className="sp-ds-ramps__footer" aria-live="polite">
+            {hovered ? (
+              <>
+                <span
+                  className="sp-ds-ramps__footer-dot"
+                  style={{ backgroundColor: hovered.hex }}
+                  aria-hidden="true"
+                />
+                <span>
+                  {hovered.col} {hovered.step} · {hovered.hex}
+                </span>
+              </>
+            ) : (
+              <span>
+                {zh
+                  ? '050–600 七档对比度色阶 · 悬停查看色值'
+                  : '050–600 contrast ramps · hover any swatch for hex'}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* WCAG 2.1 & APCA contrast steps table (OpenBridge-style benchmark) */}
+      <div className="sp-ds-contrast">
+        <div className="sp-ds-contrast__head" aria-hidden="true">
+          <span>{zh ? '色阶' : 'Token'}</span>
+          <span className="is-num">WCAG</span>
+          <span className="is-num">APCA</span>
+          <span className="is-right">
+            {zh ? '对比度基准与用途' : 'Description'}
+          </span>
+        </div>
+
+        <ul
+          className="sp-ds-contrast__list"
+          aria-label={
+            zh
+              ? 'WCAG 2.1 与 APCA 对比度阶梯标准'
+              : 'WCAG 2.1 and APCA contrast steps'
+          }
+        >
+          {CONTRAST_STEPS.map((step) => {
+            const swatchHex = isDark ? step.darkHex : step.lightHex;
+            return (
+              <li key={step.token} className="sp-ds-contrast__row">
+                <span className="sp-ds-contrast__token">
+                  <span
+                    className="sp-ds-contrast__dot"
+                    style={{ backgroundColor: swatchHex }}
+                    aria-hidden="true"
+                  />
+                  <span>{step.token}</span>
+                </span>
+                <span className="sp-ds-contrast__num">{step.wcag}</span>
+                <span className="sp-ds-contrast__num">{step.apca}</span>
+                <span className="sp-ds-contrast__desc">
+                  {step.description[language]}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   Specimen 05B — Design System: Frameless HMI Type Scale Ledger
+   Clean white-sheet hairline list matching the WCAG/APCA contrast table
+   above: five semantic HMI roles from 32 px down to the 11 px floor.
+   ===================================================================== */
+const SCHNEIDER_TYPE_STYLES: readonly {
+  id: string;
+  sample: string;
+  previewPx: number;
+  weight: number;
+  weightLabel: string;
+  name: Record<HomeLanguage, string>;
+  sizeRange: string;
+  note?: Record<HomeLanguage, string>;
+  accentNote?: boolean;
+  tabular?: boolean;
+}[] = [
+  {
+    id: 'brand-header',
+    sample: 'Aa',
+    previewPx: 24,
+    weight: 600,
+    weightLabel: 'Semibold 600',
+    name: { zh: '品牌顶栏', en: 'Brand Header' },
+    sizeRange: '32 → 13.5 px',
+  },
+  {
+    id: 'page-title',
+    sample: 'Aa',
+    previewPx: 20,
+    weight: 600,
+    weightLabel: 'Semibold 600',
+    name: { zh: '页面标题', en: 'Page Title' },
+    sizeRange: '25 → 12.5 px',
+  },
+  {
+    id: 'status-clock',
+    sample: '12:11',
+    previewPx: 18,
+    weight: 500,
+    weightLabel: 'Medium 500',
+    name: { zh: '顶栏时钟', en: 'Status Clock' },
+    sizeRange: '24 → 12 px',
+    note: { zh: '等宽', en: 'Tabular' },
+    tabular: true,
+  },
+  {
+    id: 'action-button',
+    sample: 'Aa',
+    previewPx: 16,
+    weight: 500,
+    weightLabel: 'Medium 500',
+    name: { zh: '操作按钮', en: 'Button' },
+    sizeRange: '21 → 11 px',
+  },
+  {
+    id: 'body-copy',
+    sample: 'Aa',
+    previewPx: 14,
+    weight: 400,
+    weightLabel: 'Regular 400',
+    name: { zh: '正文与卡片', en: 'Body & Cards' },
+    sizeRange: '21 → 11 px',
+    note: { zh: '底线', en: 'Floor' },
+    accentNote: true,
+  },
+];
+
+export function SchneiderDesignTypeSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  return (
+    <div className="sp-ds-type">
+      <div className="sp-ds-type__head" aria-hidden="true">
+        <span>{zh ? '样本' : 'Sample'}</span>
+        <span>{zh ? '文字层级' : 'Style'}</span>
+        <span className="is-right">{zh ? '字重' : 'Weight'}</span>
+        <span className="is-right">{zh ? '字号' : 'Size'}</span>
+      </div>
+
+      <ul
+        className="sp-ds-type__list"
+        aria-label={zh ? '工业 HMI 文字层级规范' : 'Industrial HMI type scale'}
+      >
+        {SCHNEIDER_TYPE_STYLES.map((style) => (
+          <li key={style.id} className="sp-ds-type__row">
+            <span
+              className="sp-ds-type__glyph"
+              style={{
+                fontSize: `${style.previewPx}px`,
+                fontWeight: style.weight,
+                fontVariantNumeric: style.tabular ? 'tabular-nums' : undefined,
+              }}
+            >
+              {style.sample}
+            </span>
+
+            <span className="sp-ds-type__name">{style.name[language]}</span>
+
+            <span className="sp-ds-type__weight">{style.weightLabel}</span>
+
+            <span className="sp-ds-type__size">
+              <span>{style.sizeRange}</span>
+              {style.note ? (
+                <span
+                  className={`sp-ds-type__note ${style.accentNote ? 'is-accent' : ''}`}
+                >
+                  {' · '}
+                  {style.note[language]}
+                </span>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* =====================================================================
+   Specimen 05C — Design System: 33 Custom Industrial HMI SVG Icons
+   Single flat #f7f7f7 11 × 3 monochrome icon specimen grid loaded
+   directly from the running Schneider prototype's real SVG asset folder.
+   ===================================================================== */
+const SCHNEIDER_ICON_ASSETS: readonly {
+  file: string;
+  label: Record<HomeLanguage, string>;
+}[] = [
+  // Row 1: Primary domains & connectivity (11)
+  { file: 'offline', label: { zh: '离线配置', en: 'Offline' } },
+  { file: 'system', label: { zh: '系统域', en: 'System' } },
+  { file: 'diagnostics', label: { zh: '诊断域', en: 'Diagnostics' } },
+  { file: 'network', label: { zh: '网络配置', en: 'Network' } },
+  { file: 'wifi', label: { zh: 'Wi-Fi', en: 'Wi-Fi' } },
+  { file: 'wireless', label: { zh: '无线通信', en: 'Wireless' } },
+  { file: 'vpn', label: { zh: 'VPN 隧道', en: 'VPN' } },
+  { file: 'webgate', label: { zh: 'Web Gate', en: 'Web Gate' } },
+  { file: 'secure-connect', label: { zh: '安全连接', en: 'Secure Connect' } },
+  { file: 'io', label: { zh: 'IO 驱动', en: 'IO Manager' } },
+  { file: 'com', label: { zh: '串口通信', en: 'COM Port' } },
+  // Row 2: Hardware, settings & inspection (11)
+  { file: 'setting', label: { zh: '系统设置', en: 'Settings' } },
+  { file: 'selftest', label: { zh: '硬件自检', en: 'Self Test' } },
+  { file: 'touch-panel', label: { zh: '触控屏', en: 'Touch Panel' } },
+  { file: 'calibration', label: { zh: '触控校准', en: 'Calibration' } },
+  { file: 'brightness', label: { zh: '背光亮度', en: 'Brightness' } },
+  { file: 'datetime', label: { zh: '日期时间', en: 'Date & Time' } },
+  { file: 'language', label: { zh: '界面语言', en: 'Language' } },
+  { file: 'memory', label: { zh: '存储内存', en: 'Memory' } },
+  { file: 'variables', label: { zh: '系统变量', en: 'Variables' } },
+  { file: 'statistics', label: { zh: '运行统计', en: 'Statistics' } },
+  { file: 'ver-info', label: { zh: '版本信息', en: 'Version Info' } },
+  // Row 3: Theme, status & controls (11)
+  { file: 'sun', label: { zh: '白班模式', en: 'Day Mode' } },
+  { file: 'moon', label: { zh: '夜班模式', en: 'Night Mode' } },
+  { file: 'ok', label: { zh: '通过 / 正常', en: 'OK / Pass' } },
+  { file: 'ng', label: { zh: '异常 / 失败', en: 'NG / Fail' } },
+  { file: 'info', label: { zh: '提示信息', en: 'Info' } },
+  { file: 'eye', label: { zh: '显示明文', en: 'Reveal' } },
+  { file: 'save', label: { zh: '保存配置', en: 'Save' } },
+  { file: 'plus', label: { zh: '新增条目', en: 'Add' } },
+  { file: 'return', label: { zh: '返回上级', en: 'Return' } },
+  { file: 'chevron', label: { zh: '展开箭头', en: 'Chevron' } },
+  { file: 'close', label: { zh: '关闭弹窗', en: 'Close' } },
+];
+
+export function SchneiderDesignIconsSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  return (
+    <div className="sp-ds-slab sp-ds-icons">
+      <div className="sp-ds-icons__grid">
+        {SCHNEIDER_ICON_ASSETS.map((icon) => (
+          <div
+            key={icon.file}
+            className="sp-ds-icons__cell"
+            title={`${icon.file}.svg · ${icon.label[language]}`}
+          >
+            <Image
+              src={`/prototypes/schneider-electric/vendor/assets/icons/${icon.file}.svg`}
+              alt={icon.label[language]}
+              width={20}
+              height={20}
+              unoptimized
+              className="sp-ds-icons__glyph"
+            />
+          </div>
+        ))}
       </div>
     </div>
   );

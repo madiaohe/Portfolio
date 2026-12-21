@@ -155,7 +155,7 @@ export function ProjectControls({
           aria-label={zh ? '关闭控制台' : 'Close controls'}
           onClick={dismiss}
         >
-          <X size={16} strokeWidth={1.6} aria-hidden="true" />
+          <X size={14} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </header>
       <div className="project-controls__body">
@@ -213,7 +213,11 @@ export function ProjectControls({
                     checked={scenario === item.value}
                     onChange={() => onScenarioChange(item.value)}
                   />
-                  <span>
+                  <span
+                    className="project-controls__scene-indicator"
+                    aria-hidden="true"
+                  />
+                  <span className="project-controls__scene-copy">
                     <span className="project-controls__scene-title">
                       {item.label[zh ? 'zh' : 'en']}
                     </span>
@@ -265,8 +269,8 @@ export function ProjectControls({
           className="project-controls__restart"
           onClick={onRestart}
         >
-          <RotateCcw size={16} strokeWidth={1.6} aria-hidden="true" />
-          {zh ? '重新开始' : 'Restart demo'}
+          <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
+          <span>{zh ? '重新开始' : 'Restart demo'}</span>
         </button>
         {Boolean(controls.credentials?.length) && (
           <div className="project-controls__passwords">

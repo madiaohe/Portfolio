@@ -5,116 +5,93 @@
   z-index: 90;
   margin: 0;
   padding: 0;
-  width: min(
-    calc(var(--space-5xl) * 2 + var(--space-3xl)),
-    calc(100vw - var(--space-lg))
-  );
+  width: min(268px, calc(100vw - var(--space-lg)));
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--card);
+  border: 1px solid rgb(0 0 0 / 8%);
+  border-radius: var(--space-xs);
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   color: var(--foreground);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 4%),
-    0 10px 28px rgb(0 0 0 / 6%);
+    0 8px 24px rgb(0 0 0 / 8%),
+    0 20px 44px rgb(0 0 0 / 6%);
+  transform-origin: bottom center;
 }
 .project-controls[open] {
   display: flex;
   flex-direction: column;
+  animation: project-controls-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .project-controls[hidden] {
   display: none;
 }
+@keyframes project-controls-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Header ──────────────────────────────────────────────────────────── */
 .project-controls__header {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm) var(--space-2xs);
+  gap: var(--space-2xs);
+  padding: 10px 10px 10px 14px;
+  border-bottom: 1px solid var(--border);
 }
+.project-controls__header h2 {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  color: var(--prose);
+}
+.project-controls__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--ring);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.project-controls__close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+/* ── Scrollable Body & Sections ──────────────────────────────────────── */
 .project-controls__body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.project-controls__header h2 {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--leading-heading);
-}
-.project-controls__close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 var(--space-lg);
-  width: var(--space-lg);
-  height: var(--space-lg);
-  border-radius: var(--radius-md);
-  color: var(--muted-foreground);
-  cursor: pointer;
-}
-.project-controls__close:hover {
-  background: var(--muted);
-  color: var(--foreground);
+.project-controls__section {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 0;
 }
 .project-controls__section + .project-controls__section {
-  padding-top: var(--space-xs);
   border-top: 1px solid var(--border);
-}
-.project-controls__scenes {
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-2xs) var(--space-sm) var(--space-xs);
-  border: 0;
-}
-.project-controls__scene-list {
-  display: grid;
-  gap: var(--space-2xs);
-}
-.project-controls__scene {
-  display: grid;
-  grid-template-columns: var(--space-sm) 1fr;
-  align-items: start;
-  gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-xs);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-.project-controls__scene:hover,
-.project-controls__scene:has(input:checked) {
-  background: var(--muted);
-}
-.project-controls__scene:has(input:checked) {
-  border-color: var(--muted-foreground);
-}
-.project-controls__scene input {
-  width: var(--space-sm);
-  height: var(--space-sm);
-  margin: var(--space-3xs) 0 0;
-  accent-color: var(--foreground);
-  cursor: pointer;
-}
-.project-controls__scene-title,
-.project-controls__scene-description {
-  display: block;
-  line-height: var(--leading-meta);
-}
-.project-controls__scene-title {
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-}
-.project-controls__scene-description {
-  margin-top: var(--space-3xs);
-  font-size: var(--text-caption);
-  color: var(--muted-foreground);
-}
-.project-controls__resolutions {
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-2xs) var(--space-sm) var(--space-xs);
-  border: 0;
 }
 .project-controls__group-label {
   display: block;
@@ -122,39 +99,55 @@
   width: 100%;
   margin: 0 0 var(--space-2xs);
   padding: 0;
-  font-size: var(--text-caption);
+  font-size: 12px;
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-meta);
-  color: var(--muted-foreground);
+  line-height: 16px;
+  color: var(--ring);
 }
 .project-controls__group-label + * {
   clear: both;
 }
+
+/* ── Recessed Segmented Well (Terminals & Resolutions) ───────────────── */
 .project-controls__resolution-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2xs);
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-xl);
+  background: var(--muted);
 }
 .project-controls__resolution {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: calc(var(--space-xl) - var(--space-3xs));
-  padding: var(--space-2xs) var(--space-xs);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
 }
 .project-controls__resolution:hover {
-  background: var(--muted);
-  color: var(--foreground);
+  background: rgb(0 0 0 / 3.5%);
+  color: var(--prose);
 }
 .project-controls__resolution:has(input:checked) {
-  border-color: var(--muted-foreground);
-  background: var(--muted);
+  background: var(--card);
   color: var(--foreground);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 0 0 1px rgb(0 0 0 / 4%);
+}
+.project-controls__resolution:has(input:checked)
+  .project-controls__resolution-label {
+  font-weight: var(--font-weight-semibold);
 }
 .project-controls__resolution input {
   position: absolute;
@@ -164,34 +157,118 @@
   cursor: pointer;
 }
 .project-controls__resolution-label {
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-meta);
+  font-size: 12px;
+  font-weight: var(--font-weight-normal);
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* ── Frameless Scenario List ─────────────────────────────────────────── */
+.project-controls__scene-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.project-controls__scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2xs);
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.project-controls__scene:hover {
+  background: var(--secondary);
+}
+.project-controls__scene:has(input:checked) {
+  background: var(--muted);
+}
+.project-controls__scene input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.project-controls__scene-indicator {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.project-controls__scene:hover .project-controls__scene-indicator {
+  border-color: var(--ring);
+}
+.project-controls__scene:has(input:checked) .project-controls__scene-indicator {
+  border-color: var(--prose);
+  background: var(--prose);
+  box-shadow: inset 0 0 0 3px var(--card);
+}
+.project-controls__scene-copy {
+  min-width: 0;
+}
+.project-controls__scene-title,
+.project-controls__scene-description {
+  display: block;
+}
+.project-controls__scene-title {
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  line-height: 18px;
+  color: var(--prose);
+}
+.project-controls__scene:has(input:checked) .project-controls__scene-title {
+  font-weight: var(--font-weight-semibold);
+  color: var(--foreground);
+}
+.project-controls__scene-description {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted-foreground);
+}
+
+/* ── Quiet Ghost Footer ──────────────────────────────────────────────── */
 .project-controls__footer {
   flex-shrink: 0;
-  padding: var(--space-xs) var(--space-sm);
+  padding: 6px;
   border-top: 1px solid var(--border);
 }
 .project-controls__restart {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2xs);
+  gap: 6px;
   width: 100%;
-  min-height: calc(var(--space-xl) + var(--space-3xs));
-  padding: var(--space-2xs) var(--space-xs);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  font-size: var(--text-meta);
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-meta);
+  line-height: 16px;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 .project-controls__restart:hover {
   background: var(--muted);
+  color: var(--foreground);
 }
 .project-controls__passwords {
   display: flex;
@@ -199,24 +276,35 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2xs);
-  margin-top: var(--space-sm);
-  font-size: var(--text-caption);
-  line-height: var(--leading-meta);
+  margin-top: 6px;
+  padding: 8px 8px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 16px;
   color: var(--muted-foreground);
 }
 .project-controls__passwords code {
   margin-left: var(--space-3xs);
   font: inherit;
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
   color: var(--foreground);
 }
+
+/* ── Keyboard Focus ──────────────────────────────────────────────────── */
 .project-controls button:focus-visible,
 .project-controls__scene:has(input:focus-visible),
 .project-controls__resolution:has(input:focus-visible) {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .project-controls__scene input:focus-visible,
 .project-controls__resolution input:focus-visible {
   outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-controls[open] {
+    animation: none;
+  }
 }

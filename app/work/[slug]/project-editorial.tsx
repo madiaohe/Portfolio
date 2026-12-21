@@ -31,6 +31,9 @@ import {
 } from './renbo-specimens';
 import {
   SchneiderContrastSpecimen,
+  SchneiderDesignColorSpecimen,
+  SchneiderDesignIconsSpecimen,
+  SchneiderDesignTypeSpecimen,
   SchneiderGuardrailsSpecimen,
   SchneiderLightPolaritySpecimen,
   SchneiderScaleCutsSpecimen,
@@ -195,6 +198,12 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <SchneiderLightPolaritySpecimen language={language} />;
     case 'schneider-guardrails':
       return <SchneiderGuardrailsSpecimen language={language} />;
+    case 'schneider-ds-color':
+      return <SchneiderDesignColorSpecimen language={language} />;
+    case 'schneider-ds-type':
+      return <SchneiderDesignTypeSpecimen language={language} />;
+    case 'schneider-ds-icons':
+      return <SchneiderDesignIconsSpecimen language={language} />;
     case 'filtra-resistance-loop':
       return <FiltraResistanceLoopSpecimen language={language} />;
     case 'filtra-lifetime-math':
@@ -244,19 +253,27 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
     project.description?.[language] ??
     null;
 
-  // Unified ruler stations: overview + chapters (numeric prefix stripped).
-  const rulerStations = useMemo<RulerStation[]>(
-    () => [
-      { id: 'overview', label: zh ? '概览' : 'Overview' },
-      ...chapters.map((chapter) => ({
-        id: chapter.id,
-        label: (
-          chapter.shortTitle?.[language] ?? chapter.heading[language]
-        ).replace(/^\d+\s*[·•.-]\s*/, ''),
-      })),
-    ],
-    [chapters, language, zh],
+  const hasExplicitOverview = useMemo(
+    () => chapters.some((chapter) => chapter.id === 'overview'),
+    [chapters],
   );
+
+  // Unified ruler stations: overview + chapters (numeric prefix stripped).
+  const rulerStations = useMemo<RulerStation[]>(() => {
+    const chapterStations = chapters.map((chapter) => ({
+      id: chapter.id,
+      label: (
+        chapter.shortTitle?.[language] ?? chapter.heading[language]
+      ).replace(/^\d+\s*[·•.-]\s*/, ''),
+    }));
+    if (hasExplicitOverview) {
+      return chapterStations;
+    }
+    return [
+      { id: 'overview', label: zh ? '概览' : 'Overview' },
+      ...chapterStations,
+    ];
+  }, [chapters, hasExplicitOverview, language, zh]);
 
   const compactTocTickCount =
     rulerStations.length > 1
@@ -267,9 +284,13 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
     (compactTocTickCount - 1) * COMPACT_TOC_TICK_PITCH + 1,
   );
 
-  const [rulerMetrics, setRulerMetrics] = useState<RulerMetrics>(() =>
-    buildUniformRulerMetrics(1 + (project.chapters?.length ?? 0), 900),
-  );
+  const [rulerMetrics, setRulerMetrics] = useState<RulerMetrics>(() => {
+    const initialChapters = project.chapters ?? [];
+    const initialCount = initialChapters.some((ch) => ch.id === 'overview')
+      ? initialChapters.length
+      : 1 + initialChapters.length;
+    return buildUniformRulerMetrics(initialCount, 900);
+  });
   const rulerHeightRef = useRef(rulerMetrics.height);
   const stationAnchorsRef = useRef<number[]>([]);
   const syncScrollRef = useRef<(() => void) | null>(null);
@@ -457,7 +478,7 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
 
       // Sync active section with the exact chapter anchor line (plus small tolerance)
       // so the highlighted title flips in unison as the scanline reaches its major tick.
-      let currentId = 'overview';
+      let currentId = rulerStations[0]?.id ?? 'overview';
       if (anchors.length === rulerStations.length) {
         for (let i = 1; i < anchors.length; i += 1) {
           if (stageScrollY >= anchors[i] - RULER_ACTIVE_TOLERANCE_PX) {
@@ -581,7 +602,7 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
     ).matches;
     const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
 
-    if (id === 'overview') {
+    if (id === 'overview' && rulerStations[0]?.id === 'overview') {
       window.scrollTo({ top: 0, behavior });
       return;
     }
@@ -679,9 +700,23 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
       </figure>
     ) : null;
 
+  const placardItems = editorial?.placard ?? [];
+  const identityName =
+    placardItems.length > 0 ? placardItems[0].text[language] : null;
+  const identityYear =
+    placardItems.length > 0
+      ? placardItems[placardItems.length - 1].text[language]
+      : null;
+  const identityTags =
+    placardItems.length > 2
+      ? placardItems.slice(1, -1).map((item) => item.text[language])
+      : placardItems.length === 2
+        ? [placardItems[0].text[language]]
+        : [];
+
   return (
     <div
-      className="editorial-page"
+      className={`editorial-page${useCompactToc ? ' editorial-page--compact' : ''}`}
       data-editorial-sheet="true"
       lang={zh ? 'zh-CN' : 'en'}
     >
@@ -798,44 +833,104 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
         {/* Centered crisp white editorial paper sheet */}
         <div className="editorial-sheet-wrap">
           <main id="main-content" className="editorial-sheet">
-            {/* 1. Three-row letterhead placard: Row 1 top-right logo, Row 2 left title, Row 3 5-line metadata flush with logo's left edge */}
-            <header id="overview" className="editorial-placard">
-              <div className="editorial-placard__grid">
-                {project.logo ? (
-                  <div className="editorial-placard__logo-row">
-                    <Image
-                      src={project.logo.src}
-                      alt={project.logo.alt}
-                      width={200}
-                      height={40}
-                      priority
-                      unoptimized
-                      className="editorial-placard__logo"
-                    />
+            {/* 1. Opening header: prototype-first compact flow (pilot) or classic 3-row letterhead */}
+            <header
+              id={hasExplicitOverview ? 'top' : 'overview'}
+              className="editorial-placard"
+            >
+              {useCompactToc ? (
+                <>
+                  {renderPrototypePlate(true)}
+                  {renderCoverPlate()}
+
+                  <div className="editorial-lead">
+                    <h1 className="editorial-placard__title">
+                      {project.title[language]}
+                    </h1>
+
+                    {openingText ? (
+                      <p className="editorial-placard__opening">
+                        {renderEditorialText(openingText)}
+                      </p>
+                    ) : null}
                   </div>
-                ) : null}
 
-                <h1 className="editorial-placard__title">
-                  {project.title[language]}
-                </h1>
+                  {project.logo || identityTags.length > 0 || identityYear ? (
+                    <div className="editorial-identity">
+                      <div className="editorial-identity__brand">
+                        {project.logo ? (
+                          <Image
+                            src={project.logo.src}
+                            alt={project.logo.alt}
+                            width={200}
+                            height={40}
+                            priority
+                            unoptimized
+                            className="editorial-identity__logo"
+                          />
+                        ) : identityName ? (
+                          <span className="editorial-identity__name">
+                            {identityName}
+                          </span>
+                        ) : null}
+                      </div>
+                      {identityTags.length > 0 || identityYear ? (
+                        <ul className="editorial-identity__list">
+                          {identityTags.map((tag, idx) => (
+                            <li key={idx} className="editorial-identity__meta">
+                              {tag}
+                            </li>
+                          ))}
+                          {identityYear ? (
+                            <li className="editorial-identity__year">
+                              {identityYear}
+                            </li>
+                          ) : null}
+                        </ul>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <div className="editorial-placard__grid">
+                    {project.logo ? (
+                      <div className="editorial-placard__logo-row">
+                        <Image
+                          src={project.logo.src}
+                          alt={project.logo.alt}
+                          width={200}
+                          height={40}
+                          priority
+                          unoptimized
+                          className="editorial-placard__logo"
+                        />
+                      </div>
+                    ) : null}
 
-                {editorial?.placard && editorial.placard.length > 0 ? (
-                  <ul className="editorial-placard__meta">
-                    {editorial.placard.map((item, idx) => (
-                      <li key={idx}>{item.text[language]}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
+                    <h1 className="editorial-placard__title">
+                      {project.title[language]}
+                    </h1>
 
-              {openingText ? (
-                <p className="editorial-placard__opening">
-                  {renderEditorialText(openingText)}
-                </p>
-              ) : null}
+                    {editorial?.placard && editorial.placard.length > 0 ? (
+                      <ul className="editorial-placard__meta">
+                        {editorial.placard.map((item, idx) => (
+                          <li key={idx}>{item.text[language]}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
 
-              {renderPrototypePlate(true)}
-              {renderCoverPlate()}
+                  {openingText ? (
+                    <p className="editorial-placard__opening">
+                      {renderEditorialText(openingText)}
+                    </p>
+                  ) : null}
+
+                  {renderPrototypePlate(true)}
+                  {renderCoverPlate()}
+                </>
+              )}
             </header>
 
             {/* 2. Chapters with interactive specimens & tight prose */}
@@ -1053,6 +1148,50 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                           ))}
                         </div>
                       );
+                    case 'ledger': {
+                      const hasMeta = Boolean(
+                        block.columns?.meta ||
+                        block.items.some((item) => item.meta),
+                      );
+                      return (
+                        <div
+                          key={index}
+                          className={`editorial-ledger${hasMeta ? ' has-meta' : ''}`}
+                        >
+                          {block.columns ? (
+                            <div
+                              className="editorial-ledger__head"
+                              aria-hidden="true"
+                            >
+                              <span>{block.columns.label[language]}</span>
+                              <span>{block.columns.detail[language]}</span>
+                              {hasMeta ? (
+                                <span className="is-right">
+                                  {block.columns.meta?.[language] ?? ''}
+                                </span>
+                              ) : null}
+                            </div>
+                          ) : null}
+                          <ul className="editorial-ledger__list">
+                            {block.items.map((item, idx) => (
+                              <li key={idx} className="editorial-ledger__row">
+                                <span className="editorial-ledger__label">
+                                  {item.label[language]}
+                                </span>
+                                <span className="editorial-ledger__detail">
+                                  {item.detail[language]}
+                                </span>
+                                {hasMeta ? (
+                                  <span className="editorial-ledger__meta">
+                                    {item.meta?.[language] ?? ''}
+                                  </span>
+                                ) : null}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    }
                     case 'verification':
                       return (
                         <div key={index} className="editorial-verification">

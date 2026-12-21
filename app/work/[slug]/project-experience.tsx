@@ -186,6 +186,8 @@ export function ProjectExperience({
     return () => window.removeEventListener('popstate', onPopState, true);
   }, [slug]);
 
+  const prototypeLanguage = prototype.defaultLanguage ?? language;
+
   function send(type: string, value: string) {
     frameRef.current?.contentWindow?.postMessage(
       { channel: 'portfolio-prototype', type, value },
@@ -193,7 +195,7 @@ export function ProjectExperience({
     );
   }
   useEffect(() => {
-    function post(type: string, value: string = language) {
+    function post(type: string, value: string = prototypeLanguage) {
       frameRef.current?.contentWindow?.postMessage(
         { channel: 'portfolio-prototype', type, value },
         window.location.origin,
@@ -252,7 +254,7 @@ export function ProjectExperience({
     post('initialize');
     post('language');
     return () => window.removeEventListener('message', onMessage);
-  }, [controlsEnabled, language]);
+  }, [controlsEnabled, prototypeLanguage]);
 
   useEffect(() => {
     if (!rootRef.current) return;
@@ -339,8 +341,8 @@ export function ProjectExperience({
               allow={prototype.allow ?? 'fullscreen'}
               onLoad={() => {
                 setLoaded(true);
-                send('initialize', language);
-                send('language', language);
+                send('initialize', prototypeLanguage);
+                send('language', prototypeLanguage);
                 if (rootRef.current)
                   send(
                     'background',

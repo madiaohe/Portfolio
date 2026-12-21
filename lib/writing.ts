@@ -24,6 +24,9 @@ export type EditorialSpecimenId =
   | 'schneider-contrast'
   | 'schneider-light-polarity'
   | 'schneider-guardrails'
+  | 'schneider-ds-color'
+  | 'schneider-ds-type'
+  | 'schneider-ds-icons'
   | 'filtra-resistance-loop'
   | 'filtra-lifetime-math'
   | 'filtra-commit-chain'
@@ -121,6 +124,20 @@ export type ShowcaseBlock =
       type: 'verification';
       verified: { title: LocalizedText; items: LocalizedText[] };
       open: { title: LocalizedText; items: LocalizedText[] };
+    }
+  | {
+      /** Frameless white-sheet hairline ledger (e.g. prototype limitations or hardware checklist). */
+      type: 'ledger';
+      columns?: {
+        label: LocalizedText;
+        detail: LocalizedText;
+        meta?: LocalizedText;
+      };
+      items: {
+        label: LocalizedText;
+        detail: LocalizedText;
+        meta?: LocalizedText;
+      }[];
     }
   | { type: 'gallery' };
 

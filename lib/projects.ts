@@ -53,6 +53,8 @@ export type ProjectPrototype = {
   ctaLabel?: LocalizedText;
   /** Quiet one-line interaction hint rendered beneath the prototype plate. */
   hint?: LocalizedText;
+  /** Optional fixed initial language sent to the embedded prototype instead of mirroring the site language. */
+  defaultLanguage?: 'zh' | 'en';
   allow?: string;
   controls?: ProjectPrototypeControls | false;
 };
@@ -1155,14 +1157,15 @@ export const projects: Project[] = [
         },
       ],
       opening: {
-        zh: '施耐德工业触摸屏的底层配置系统——供现场工程师完成网络、IO 驱动、硬件自检与诊断。核心挑战是用==同一套交互秩序覆盖 4.3 寸到 21 寸的 6 种工业屏==，让跨机台调试始终保持一致直觉。',
-        en: 'The system configuration interface for Schneider Electric industrial touch panels—covering networking, IO drivers, hardware self-tests, and diagnostics. Its core challenge is holding ==one interaction order across six panels from 4.3″ to 21″== so field commissioning stays consistent on every machine.',
+        zh: '统一施耐德工业触摸屏的底层配置系统，让不同尺寸机台上的现场调试始终清晰可控。',
+        en: 'Unifying Schneider Electric’s industrial HMI setup for clear, predictable commissioning across every panel size.',
       },
     },
     prototype: {
       src: '/prototypes/schneider-electric/index.html',
       width: 1920,
       height: 1080,
+      defaultLanguage: 'en',
       previewImage: '/media/prototypes/schneider-electric.png',
       ctaLabel: {
         zh: '运行 6 屏仿真原型',
@@ -1223,6 +1226,20 @@ export const projects: Project[] = [
     },
     chapters: [
       {
+        id: 'overview',
+        shortTitle: { zh: '概述', en: 'Overview' },
+        heading: { zh: '概述', en: 'Overview' },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '施耐德工业触摸屏的底层配置系统——供现场工程师完成网络、IO 驱动、硬件自检与诊断。核心挑战是用同一套交互秩序覆盖 4.3 寸到 21 寸的 6 种工业屏，让跨机台调试始终保持一致直觉。',
+              en: 'The system configuration interface for Schneider Electric industrial touch panels—covering networking, IO drivers, hardware self-tests, and diagnostics. Its core challenge is holding one interaction order across six panels from 4.3″ to 21″ so field commissioning stays consistent on every machine.',
+            },
+          },
+        ],
+      },
+      {
         id: 'two-dead-ends',
         eyebrow: { zh: '01 · 物理边界', en: '01 · PHYSICAL BOUNDARY' },
         shortTitle: { zh: '物理底线', en: 'Scale Floor' },
@@ -1232,43 +1249,10 @@ export const projects: Project[] = [
         },
         blocks: [
           {
-            type: 'metrics',
-            items: [
-              {
-                value: { zh: '6 种', en: '6' },
-                label: {
-                  zh: '4.3″ 机柜门到 21″ 中控屏',
-                  en: 'Panels from 4.3″ to 21″',
-                },
-              },
-              {
-                value: { zh: '16×', en: '16×' },
-                label: {
-                  zh: '最大与最小屏像素面积差',
-                  en: 'Pixel area span',
-                },
-              },
-              {
-                value: { zh: '28 px', en: '28 px' },
-                label: {
-                  zh: '戴手套独立落指的控件底线',
-                  en: 'Gloved touch target floor',
-                },
-              },
-              {
-                value: { zh: '11 px', en: '11 px' },
-                label: {
-                  zh: '机柜近距视认的最小字号',
-                  en: 'Close-range legibility floor',
-                },
-              },
-            ],
-          },
-          {
             type: 'paragraph',
             text: {
-              zh: '面对 16 倍的面积跨度，等比缩放会把 4.3 寸屏按钮压成 15 px，==戴防护手套根本点不准==；分屏各画一套，则会破坏跨机台的肌肉记忆。',
-              en: 'Across a 16× area drop, uniform scaling shrinks 4.3″ buttons to 15 px—==impossible to tap with work gloves==—while bespoke layouts break spatial memory between machines.',
+              zh: '面对 16 倍的面积跨度，等比缩放会把 4.3 寸屏按钮压成 15 px，戴防护手套根本点不准；分屏各画一套，则会破坏跨机台的肌肉记忆。',
+              en: 'Across a 16× area drop, uniform scaling shrinks 4.3″ buttons to 15 px—impossible to tap with work gloves—while bespoke layouts break spatial memory between machines.',
             },
           },
           {
@@ -1289,8 +1273,8 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '因此系统将==位置与尺寸解耦==：三大功能域和入口位置全屏锁死，字号、控件与留白收拢为 5 档密度，触达 28 px / 11 px 物理底线即停。',
-              en: 'The system therefore ==decouples layout position from control density==: three primary domains stay locked while five density tiers tighten down to the 28 px and 11 px floors.',
+              zh: '因此系统将位置与尺寸解耦：三大功能域和入口位置全屏锁死，字号、控件与留白收拢为 5 档密度，触达 28 px / 11 px 物理底线即停。',
+              en: 'The system therefore decouples layout position from control density: three primary domains stay locked while five density tiers tighten down to the 28 px and 11 px floors.',
             },
           },
           {
@@ -1316,77 +1300,14 @@ export const projects: Project[] = [
             },
           },
           {
-            type: 'points',
-            columns: 3,
-            items: [
-              {
-                code: '01 · 1024 × 600',
-                title: { zh: '3 列收为 2 列', en: '3 Columns → 2' },
-                body: {
-                  zh: '宁可多排一行，也绝不截断卡片里的 IP 地址与状态摘要。',
-                  en: 'Adds one row rather than truncating IP addresses or status summaries.',
-                },
-              },
-              {
-                code: '02 · 800 × 480',
-                title: { zh: '顶栏剥离文字', en: 'Icon-Only Top Chips' },
-                body: {
-                  zh: 'ETH / Wi-Fi / 4G / VPN 率先只留图标，保住右侧时钟与左侧导航文字。',
-                  en: 'Top-bar status chips drop labels first to protect the clock and sidebar text.',
-                },
-              },
-              {
-                code: '03 · 480 × 272',
-                title: { zh: '侧栏收成图标轨', en: '48 px Icon Rail' },
-                body: {
-                  zh: '左侧栏收至 48 px（占 10% 宽），把 90% 横向空间留给 8 张配置卡。',
-                  en: 'Sidebar collapses to a 48 px rail (10% width), leaving 90% for the card grid.',
-                },
-              },
-            ],
-          },
-          {
             type: 'specimen',
             id: 'schneider-scale-cuts',
           },
         ],
       },
       {
-        id: 'day-night-light',
-        eyebrow: { zh: '03 · 日夜光线', en: '03 · DAY & NIGHT' },
-        shortTitle: { zh: '日夜光线', en: 'Day & Night' },
-        heading: {
-          zh: '日夜光线：深色不能直接反色',
-          en: 'Day & Night: Why Dark Mode Cannot Simply Invert',
-        },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '白班高棚灯需要浅底抗反光，夜班暗室需要深底防刺眼。但同一组绿色在浅底和深底的感知对比截然相反，机械套用会导致状态小字发虚或糊进背景。',
-              en: 'Daytime high-bay lamps require bright anti-glare surfaces, while night shifts demand dark chrome. Reusing one green across polarities either washes out on white or sinks into dark cards.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'schneider-contrast',
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '因此两套主题刻意==对调亮绿（#3DCD58）与深绿（#008029）的角色==：夜班压暗大面积品牌条、提亮小字与指示条，让红色断连告警始终稳居第一视觉焦点。',
-              en: 'Both themes therefore ==swap bright green (#3DCD58) and deep green (#008029)==: night mode dims large header chrome while lifting small statuses, keeping red fault alerts dominant.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'schneider-light-polarity',
-          },
-        ],
-      },
-      {
         id: 'field-guardrails',
-        eyebrow: { zh: '04 · 现场防错', en: '04 · GUARDRAILS' },
+        eyebrow: { zh: '03 · 现场防错', en: '03 · GUARDRAILS' },
         shortTitle: { zh: '现场防错', en: 'Guardrails' },
         heading: {
           zh: '现场防错：把误操作拦在提交前',
@@ -1434,63 +1355,140 @@ export const projects: Project[] = [
         ],
       },
       {
-        id: 'verify-and-limits',
-        eyebrow: { zh: '05 · 实机验真与边界', en: '05 · PROTOTYPE & LIMITS' },
-        shortTitle: { zh: '原型与边界', en: 'Limits' },
+        id: 'day-night-light',
+        eyebrow: { zh: '04 · 日夜光线', en: '04 · DAY & NIGHT' },
+        shortTitle: { zh: '日夜光线', en: 'Day & Night' },
         heading: {
-          zh: '原型与边界',
-          en: 'Prototype & Limits',
+          zh: '日夜光线：深色不能直接反色',
+          en: 'Day & Night: Why Dark Mode Cannot Simply Invert',
         },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '上述每一条规则都已跑在开篇的 6 屏仿真原型中；但浏览器不是车间现场，涉及真实触感、强光反光与总线延迟的问题仍须上真机实测。',
-              en: 'Every rule above runs live in the 6-panel prototype at the top, while tactile response, workshop glare, and fieldbus latency stay open for real hardware testing.',
+              zh: '白班高棚灯需要浅底抗反光，夜班暗室需要深底防刺眼。但同一组绿色在浅底和深底的感知对比截然相反，机械套用会导致状态小字发虚或糊进背景。',
+              en: 'Daytime high-bay lamps require bright anti-glare surfaces, while night shifts demand dark chrome. Reusing one green across polarities either washes out on white or sinks into dark cards.',
             },
           },
           {
-            type: 'verification',
-            verified: {
-              title: {
-                zh: '原型里已经验证',
-                en: 'Checked in Prototype',
-              },
-              items: [
-                {
-                  zh: '6 种分辨率、5 档密度全部守住 28 px / 11 px 底线，三次结构减法切换不跳动。',
-                  en: 'Five density tiers hold the 28 px / 11 px floors across six panels with zero layout shift.',
-                },
-                {
-                  zh: '日夜主题对调亮绿与深绿角色后，对比度达标且红色故障卡稳居第一权重。',
-                  en: 'Swapped day/night greens maintain contrast while keeping red fault alerts dominant.',
-                },
-                {
-                  zh: '三大主域导航、未保存离页三选一拦截与 0–255 专用数字键盘完整可交互。',
-                  en: 'Three-domain navigation, unsaved-edit gate, and 0–255 numeric keypad run live.',
-                },
-              ],
+            type: 'specimen',
+            id: 'schneider-contrast',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '因此两套主题刻意对调亮绿（#3DCD58）与深绿（#008029）的角色：夜班压暗大面积品牌条、提亮小字与指示条，让红色断连告警始终稳居第一视觉焦点。',
+              en: 'Both themes therefore swap bright green (#3DCD58) and deep green (#008029): night mode dims large header chrome while lifting small statuses, keeping red fault alerts dominant.',
             },
-            open: {
-              title: {
-                zh: '必须上真机验证',
-                en: 'Needs Real Hardware',
-              },
-              items: [
-                {
-                  zh: '4.3 寸电阻屏戴厚工业手套点按 28 px 控件的真实误触率。',
-                  en: 'Real mis-tap rate on 28 px targets with heavy gloves on a 4.3″ resistive panel.',
-                },
-                {
-                  zh: '高棚灯直射下浅色界面搭配不同防眩膜面板的实际可读性。',
-                  en: 'Light-theme glare legibility under direct high-bay lighting and anti-glare films.',
-                },
-                {
-                  zh: '接入真实 PLC 与 Modbus 总线后的轮询延迟与断线重连节拍。',
-                  en: 'Polling latency and reconnection cadence on a live PLC and Modbus fieldbus.',
-                },
-              ],
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-light-polarity',
+          },
+        ],
+      },
+      {
+        id: 'design-system',
+        eyebrow: { zh: '05 · 设计系统', en: '05 · DESIGN SYSTEM' },
+        shortTitle: { zh: '设计系统', en: 'Design System' },
+        heading: {
+          zh: '设计系统：色彩、字阶与工业图标',
+          en: 'Design System: Color, Type & Industrial Icons',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '整套色彩围绕白班浅底与夜班深底双极性定义，并按 WCAG 2.1 与 APCA 感知对比度建立 7 档阶梯，保证边框、禁用态、状态色与主文本在不同光照下各司其职。',
+              en: 'The palette is built for both daylight and night polarities, anchored to seven WCAG 2.1 and APCA contrast rungs so borders, disabled states, alerts, and primary copy hold clear hierarchy under any shop lighting.',
             },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-ds-color',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '文字层级收拢为 5 个语义角色并随 5 档密度联动收缩：从 21 寸屏的 32 px 品牌标题一路收紧至 4.3 寸屏，正文在最小屏硬性止步于 11 px 视认底线。',
+              en: 'Typography narrows to five semantic roles linked to five density tiers—tightening from a 32 px brand header on 21″ consoles down to an 11 px legibility floor for body copy on 4.3″ doors.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-ds-type',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '33 枚定制工业图标覆盖网络、IO、自检、安全连接与触控校准，采用统一几何轮廓与等宽视窗，跨 6 种分辨率在 12–24 px 间按档缩放而不糊边。',
+              en: 'Thirty-three custom industrial icons span networking, IO, self-tests, security, and calibration on uniform geometric grids, scaling cleanly from 24 px down to 12 px across all six panels.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'schneider-ds-icons',
+          },
+        ],
+      },
+      {
+        id: 'verify-and-limits',
+        eyebrow: { zh: '06 · 原型的局限', en: '06 · LIMITATIONS' },
+        shortTitle: { zh: '原型的局限', en: 'Limitations' },
+        heading: {
+          zh: '原型的局限',
+          en: 'Prototype Limitations',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '开篇原型已能交互验证 6 种屏幕的密度切换、日夜主题与现场防错；但浏览器不是车间现场，涉及真实触感、强光反射与总线通信的环节仍须上真机实测。',
+              en: 'The prototype at the top already runs the six-panel density rules, day/night themes, and guardrails live—but a browser is not a factory floor, leaving tactile input, harsh glare, and fieldbus timing to hardware testing.',
+            },
+          },
+          {
+            type: 'ledger',
+            columns: {
+              label: { zh: '维度', en: 'Dimension' },
+              detail: { zh: '须上真机实测', en: 'Requires Hardware Test' },
+              meta: { zh: '测试环境', en: 'Target Setup' },
+            },
+            items: [
+              {
+                label: { zh: '触控误触', en: 'Touch' },
+                detail: {
+                  zh: '戴厚工业手套点按 28 px 控件的真实误触率',
+                  en: 'Real mis-tap rate on 28 px targets with work gloves',
+                },
+                meta: {
+                  zh: '4.3″ 电阻屏 · 厚手套',
+                  en: '4.3″ Resistive · Gloves',
+                },
+              },
+              {
+                label: { zh: '强光眩光', en: 'Glare' },
+                detail: {
+                  zh: '浅色界面叠加不同防眩膜面板的实际可读性',
+                  en: 'Light-theme legibility across anti-glare panel films',
+                },
+                meta: {
+                  zh: '高棚灯直射 · 防眩膜',
+                  en: 'High-Bay · Anti-Glare',
+                },
+              },
+              {
+                label: { zh: '总线延迟', en: 'Fieldbus' },
+                detail: {
+                  zh: '接入真实设备后的轮询延迟与断线重连节拍',
+                  en: 'Live polling latency and reconnection cadence',
+                },
+                meta: {
+                  zh: '真实 PLC · Modbus',
+                  en: 'Live PLC · Modbus',
+                },
+              },
+            ],
           },
         ],
       },

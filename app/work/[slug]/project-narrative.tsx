@@ -399,6 +399,22 @@ export function ProjectNarrative({ project }: { project: PublishedProject }) {
                             ) : null}
                           </figure>
                         );
+                      case 'ledger':
+                        return (
+                          <ul
+                            key={index}
+                            className="narrative-exhibit narrative-verification__list"
+                          >
+                            {block.items.map((entry, idx) => (
+                              <li key={idx}>
+                                <strong>{entry.label[language]}</strong>
+                                {' — '}
+                                {entry.detail[language]}
+                                {entry.meta ? ` (${entry.meta[language]})` : ''}
+                              </li>
+                            ))}
+                          </ul>
+                        );
                       case 'verification':
                         return (
                           <div
