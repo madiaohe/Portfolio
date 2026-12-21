@@ -23,106 +23,14 @@ import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import '../../work/[slug]/project-editorial.css';
 import './writing-editorial.css';
 
-const RULER_TICK_PITCH = 7.2;
-const RULER_MIN_TICK_PITCH = 6.4;
-const RULER_MAX_TICK_PITCH = 8.5;
-const RULER_SUBDIVISION_STEPS = [10, 5, 4, 3, 2, 1] as const;
-const RULER_DEFAULT_HEIGHT = 360;
-const RULER_DEFAULT_TICKS = 51;
-const RULER_MIN_HEIGHT = 252;
-const RULER_MAX_HEIGHT = 520;
-const RULER_MAX_VH_RATIO = 0.6;
-const RULER_STATION_COMFORT_GAP = 44;
-const RULER_DENSE_GAP_THRESHOLD_PX = 24;
 const RULER_CHAPTER_ANCHOR_TOP = 96;
 const RULER_ACTIVE_TOLERANCE_PX = 28;
-const RULER_TOP_LOCK_Y = 72;
-const RULER_DOWN_DELTA = 12;
-const RULER_UP_DELTA = 18;
-const RULER_IDLE_MS = 3000;
-const RULER_BOTTOM_GUARD = 24;
+const COMPACT_TOC_SUBDIVISIONS = 5; // 5 equal intervals = 4 minor ticks per section segment
+const COMPACT_TOC_TICK_PITCH = 7; // exact 7 px pitch between every adjacent tick (35 px per section)
 
 interface RulerStation {
   id: string;
   label: string;
-}
-
-interface RulerMetrics {
-  height: number;
-  tickCount: number;
-  stationTicks: number[];
-  dense: boolean;
-}
-
-function buildUniformRulerMetrics(
-  stationCount: number,
-  viewportHeight: number,
-): RulerMetrics {
-  if (stationCount <= 1) {
-    return {
-      height: RULER_DEFAULT_HEIGHT,
-      tickCount: RULER_DEFAULT_TICKS,
-      stationTicks: stationCount === 1 ? [0] : [],
-      dense: false,
-    };
-  }
-
-  const segments = stationCount - 1;
-  const maxHeight = Math.max(
-    RULER_MIN_HEIGHT,
-    Math.min(RULER_MAX_HEIGHT, Math.floor(viewportHeight * RULER_MAX_VH_RATIO)),
-  );
-
-  let subdivisions: number =
-    RULER_SUBDIVISION_STEPS[RULER_SUBDIVISION_STEPS.length - 1];
-  for (const candidate of RULER_SUBDIVISION_STEPS) {
-    if (segments * candidate * RULER_MIN_TICK_PITCH <= maxHeight) {
-      subdivisions = candidate;
-      break;
-    }
-  }
-
-  const intervals = segments * subdivisions;
-  const preferredHeight = Math.max(
-    intervals * RULER_TICK_PITCH,
-    Math.min(
-      segments * RULER_STATION_COMFORT_GAP,
-      intervals * RULER_MAX_TICK_PITCH,
-    ),
-  );
-  const height = Math.round(
-    Math.max(
-      Math.min(RULER_MIN_HEIGHT, intervals * RULER_MAX_TICK_PITCH),
-      Math.min(maxHeight, preferredHeight),
-    ),
-  );
-  const stationTicks = Array.from(
-    { length: stationCount },
-    (_, index) => index * subdivisions,
-  );
-  const stationGapPx = height / segments;
-
-  return {
-    height,
-    tickCount: intervals + 1,
-    stationTicks,
-    dense: stationGapPx < RULER_DENSE_GAP_THRESHOLD_PX,
-  };
-}
-
-function isSameRulerMetrics(a: RulerMetrics, b: RulerMetrics): boolean {
-  if (
-    a.height !== b.height ||
-    a.tickCount !== b.tickCount ||
-    a.dense !== b.dense ||
-    a.stationTicks.length !== b.stationTicks.length
-  ) {
-    return false;
-  }
-  for (let i = 0; i < a.stationTicks.length; i += 1) {
-    if (a.stationTicks[i] !== b.stationTicks[i]) return false;
-  }
-  return true;
 }
 
 function renderBalancedColonTitle(title: string) {
@@ -233,20 +141,19 @@ export function WritingArticle({
     ];
   }, [article.blocks, bodyHeadings, language, markdownBody, zh]);
 
-  const [activeSectionId, setActiveSectionId] = useState<string>('overview');
-  const [rulerLabelsVisible, setRulerLabelsVisible] = useState(true);
-  const [rulerMetrics, setRulerMetrics] = useState<RulerMetrics>(() =>
-    buildUniformRulerMetrics(rulerStations.length, 900),
+  const compactTocTickCount =
+    rulerStations.length > 1
+      ? (rulerStations.length - 1) * COMPACT_TOC_SUBDIVISIONS + 1
+      : rulerStations.length;
+  const compactTocHeight = Math.max(
+    1,
+    (compactTocTickCount - 1) * COMPACT_TOC_TICK_PITCH + 1,
   );
 
+  const [activeSectionId, setActiveSectionId] = useState<string>('overview');
+
   const stageRef = useRef<HTMLDivElement>(null);
-  const chromeRef = useRef<HTMLDivElement>(null);
-  const rulerRef = useRef<HTMLElement>(null);
-  const scanlineRef = useRef<HTMLDivElement>(null);
-  const rulerIdleTimerRef = useRef<number | null>(null);
-  const rulerHoverRef = useRef(false);
-  const rulerFocusRef = useRef(false);
-  const rulerHeightRef = useRef(rulerMetrics.height);
+  const tocListRef = useRef<HTMLDivElement>(null);
   const stationAnchorsRef = useRef<number[]>([]);
   const syncScrollRef = useRef<(() => void) | null>(null);
 
@@ -254,7 +161,7 @@ export function WritingArticle({
     document.title = `${article.title[articleLanguage]} — Xu Xianyu`;
   }, [article.title, articleLanguage]);
 
-  // Measure uniform equal-interval ruler geometry & real heading anchors inside stage.
+  // Measure real heading anchors inside stage so the micro-ruler caret locks onto every section tick.
   useEffect(() => {
     let measureRaf = 0;
 
@@ -288,12 +195,6 @@ export function WritingArticle({
         anchors.push(Math.max(prev, clamped));
       }
       stationAnchorsRef.current = anchors;
-
-      const nextMetrics = buildUniformRulerMetrics(rulerStations.length, vh);
-      rulerHeightRef.current = nextMetrics.height;
-      setRulerMetrics((prev) =>
-        isSameRulerMetrics(prev, nextMetrics) ? prev : nextMetrics,
-      );
       syncScrollRef.current?.();
     };
 
@@ -329,39 +230,9 @@ export function WritingArticle({
     };
   }, [rulerStations]);
 
-  // Piecewise-linear rAF scroll sync for left equal-interval ruler & Braun scanline.
+  // Piecewise-linear rAF scroll sync for the equal-pitch compact micro-ruler directory.
   useEffect(() => {
     let rafId = 0;
-    let lastY = Math.max(0, window.scrollY);
-    let accumDelta = 0;
-
-    const clearRulerIdleTimer = () => {
-      if (rulerIdleTimerRef.current !== null) {
-        window.clearTimeout(rulerIdleTimerRef.current);
-        rulerIdleTimerRef.current = null;
-      }
-    };
-
-    const scheduleRulerIdleHide = () => {
-      clearRulerIdleTimer();
-      if (
-        rulerHoverRef.current ||
-        rulerFocusRef.current ||
-        window.scrollY <= RULER_TOP_LOCK_Y
-      ) {
-        return;
-      }
-      rulerIdleTimerRef.current = window.setTimeout(() => {
-        rulerIdleTimerRef.current = null;
-        if (
-          !rulerHoverRef.current &&
-          !rulerFocusRef.current &&
-          window.scrollY > RULER_TOP_LOCK_Y
-        ) {
-          setRulerLabelsVisible(false);
-        }
-      }, RULER_IDLE_MS);
-    };
 
     const update = () => {
       rafId = 0;
@@ -405,16 +276,10 @@ export function WritingArticle({
         }
       }
 
-      const chromeEl = chromeRef.current;
-      const chromeHeight = chromeEl?.clientHeight || vh;
-      const rulerHeight = rulerHeightRef.current;
-      const rulerTop = chromeHeight / 2 - rulerHeight / 2;
-      const scanY = rulerTop + progress * rulerHeight;
-
-      if (scanlineRef.current) {
-        scanlineRef.current.style.setProperty(
-          '--editorial-scan-y',
-          `${scanY.toFixed(1)}px`,
+      if (tocListRef.current) {
+        tocListRef.current.style.setProperty(
+          '--editorial-toc-progress',
+          progress.toFixed(4),
         );
       }
 
@@ -430,89 +295,18 @@ export function WritingArticle({
         currentId = rulerStations[rulerStations.length - 1].id;
       }
       setActiveSectionId((prev) => (prev === currentId ? prev : currentId));
-
-      const delta = y - lastY;
-      lastY = y;
-
-      if (y <= RULER_TOP_LOCK_Y) {
-        accumDelta = 0;
-        clearRulerIdleTimer();
-        setRulerLabelsVisible(true);
-        return;
-      }
-
-      if (delta === 0) return;
-
-      if (delta < 0 && y >= docMaxScroll - RULER_BOTTOM_GUARD) {
-        return;
-      }
-
-      if ((delta > 0 && accumDelta < 0) || (delta < 0 && accumDelta > 0)) {
-        accumDelta = 0;
-      }
-      accumDelta += delta;
-
-      if (accumDelta >= RULER_DOWN_DELTA) {
-        accumDelta = 0;
-        clearRulerIdleTimer();
-        if (!rulerHoverRef.current && !rulerFocusRef.current) {
-          setRulerLabelsVisible(false);
-        }
-      } else if (accumDelta <= -RULER_UP_DELTA) {
-        accumDelta = 0;
-        setRulerLabelsVisible(true);
-        scheduleRulerIdleHide();
-      }
     };
 
     const onScroll = () => {
       if (!rafId) rafId = window.requestAnimationFrame(update);
     };
 
-    const onRulerEnter = () => {
-      rulerHoverRef.current = true;
-      clearRulerIdleTimer();
-      setRulerLabelsVisible(true);
-    };
-
-    const onRulerLeave = () => {
-      rulerHoverRef.current = false;
-      scheduleRulerIdleHide();
-    };
-
-    const onRulerFocusIn = () => {
-      rulerFocusRef.current = true;
-      clearRulerIdleTimer();
-      setRulerLabelsVisible(true);
-    };
-
-    const onRulerFocusOut = (event: FocusEvent) => {
-      const nav = rulerRef.current;
-      if (nav && nav.contains(event.relatedTarget as Node | null)) return;
-      rulerFocusRef.current = false;
-      scheduleRulerIdleHide();
-    };
-
-    const navEl = rulerRef.current;
-    navEl?.addEventListener('mouseenter', onRulerEnter);
-    navEl?.addEventListener('mouseleave', onRulerLeave);
-    navEl?.addEventListener('focusin', onRulerFocusIn);
-    navEl?.addEventListener('focusout', onRulerFocusOut);
-
     syncScrollRef.current = update;
     update();
-    if (window.scrollY > RULER_TOP_LOCK_Y) {
-      scheduleRulerIdleHide();
-    }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       syncScrollRef.current = null;
-      clearRulerIdleTimer();
-      navEl?.removeEventListener('mouseenter', onRulerEnter);
-      navEl?.removeEventListener('mouseleave', onRulerLeave);
-      navEl?.removeEventListener('focusin', onRulerFocusIn);
-      navEl?.removeEventListener('focusout', onRulerFocusOut);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -549,17 +343,6 @@ export function WritingArticle({
     window.scrollTo({ top: clampedTop, behavior });
   };
 
-  const majorTickMap = useMemo(() => {
-    const map = new Map<number, RulerStation>();
-    rulerStations.forEach((station, index) => {
-      const tickIndex = rulerMetrics.stationTicks[index];
-      if (typeof tickIndex === 'number') {
-        map.set(tickIndex, station);
-      }
-    });
-    return map;
-  }, [rulerMetrics.stationTicks, rulerStations]);
-
   const currentIndex = publishedWritingArticles.findIndex(
     (entry) => entry.slug === article.slug,
   );
@@ -586,53 +369,61 @@ export function WritingArticle({
       data-editorial-sheet="true"
       lang={articleLanguage === 'zh' ? 'zh-CN' : 'en'}
     >
-      {/* Foreground detail stage: desk + white sheet + stage-scoped sticky ruler & scanline */}
+      {/* Foreground detail stage: desk + white sheet + equal-pitch micro-ruler directory */}
       <div ref={stageRef} className="editorial-stage">
-        <div className="editorial-chrome-track" aria-hidden="false">
-          <div ref={chromeRef} className="editorial-chrome">
-            <nav
-              ref={rulerRef}
-              className="editorial-ruler"
-              style={{ height: `${rulerMetrics.height}px` }}
-              data-labels-visible={rulerLabelsVisible ? 'true' : 'false'}
-              data-dense={rulerMetrics.dense ? 'true' : 'false'}
-              aria-label={zh ? '文章章节刻度导航' : 'Article ruler navigation'}
+        <div className="editorial-toc-track" aria-hidden="false">
+          <nav
+            className="editorial-toc"
+            aria-label={zh ? '文章章节刻度目录' : 'Article ruler directory'}
+          >
+            <div
+              ref={tocListRef}
+              className="editorial-toc__list"
+              style={{ height: `${compactTocHeight}px` }}
             >
-              {Array.from(
-                { length: rulerMetrics.tickCount },
-                (_, tickIndex) => {
-                  const major = majorTickMap.get(tickIndex);
-                  const isActive = major ? major.id === activeSectionId : false;
-                  return (
-                    <div
-                      key={tickIndex}
-                      className={`editorial-ruler__tick-row ${major ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
-                    >
+              <span className="editorial-toc__caret" aria-hidden="true" />
+              {Array.from({ length: compactTocTickCount }, (_, tickIndex) => {
+                const isMajor = tickIndex % COMPACT_TOC_SUBDIVISIONS === 0;
+                const station = isMajor
+                  ? rulerStations[tickIndex / COMPACT_TOC_SUBDIVISIONS]
+                  : undefined;
+                const isActive = station
+                  ? station.id === activeSectionId
+                  : false;
+                return (
+                  <div
+                    key={tickIndex}
+                    className={`editorial-toc__tick-row ${station ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
+                  >
+                    {station ? (
+                      <button
+                        type="button"
+                        className={`editorial-toc__item ${isActive ? 'is-active' : ''}`}
+                        aria-current={isActive ? 'location' : undefined}
+                        title={station.label}
+                        onClick={() => scrollToSection(station.id)}
+                      >
+                        <span
+                          className="editorial-toc__tick-slot"
+                          aria-hidden="true"
+                        >
+                          <span className="editorial-toc__tick" />
+                        </span>
+                        <span className="editorial-toc__label">
+                          {station.label}
+                        </span>
+                      </button>
+                    ) : (
                       <span
-                        className="editorial-ruler__tick"
+                        className="editorial-toc__minor-tick"
                         aria-hidden="true"
                       />
-                      {major ? (
-                        <button
-                          type="button"
-                          className="editorial-ruler__jump"
-                          onClick={() => scrollToSection(major.id)}
-                        >
-                          <span className="editorial-ruler__jump-text">
-                            {major.label}
-                          </span>
-                        </button>
-                      ) : null}
-                    </div>
-                  );
-                },
-              )}
-            </nav>
-
-            <div ref={scanlineRef} className="editorial-scanline">
-              <span className="editorial-scanline__caret" aria-hidden="true" />
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          </nav>
         </div>
 
         {/* Centered crisp white editorial paper sheet */}

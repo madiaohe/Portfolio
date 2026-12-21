@@ -4,13 +4,6 @@
    refined long-form Markdown typography, tables, quotes, and bottom curtain.
    ===================================================================== */
 
-.writing-editorial .editorial-ruler__jump-text {
-  display: inline-block;
-  max-width: 148px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .writing-editorial .editorial-placard__title {
   grid-row: 1;
   max-width: 100%;
