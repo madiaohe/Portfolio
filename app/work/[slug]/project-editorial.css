@@ -256,7 +256,7 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   display: block;
   width: 5px;
   height: 1px;
-  background: rgb(0 0 0 / 14%);
+  background: #d4d4d4;
   pointer-events: none;
 }
 
@@ -272,10 +272,10 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--editorial-subtle);
-  font-size: 13px;
+  color: #8a8a8a;
+  font-size: 12px;
   font-weight: var(--font-weight-normal, 400);
-  line-height: 1.3;
+  line-height: 16px;
   text-align: left;
   cursor: pointer;
   transform: translateY(-50%);
@@ -293,7 +293,7 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   display: block;
   width: 10px;
   height: 1px;
-  background: rgb(0 0 0 / 28%);
+  background: #8a8a8a;
   transition:
     width 180ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms ease;
@@ -305,7 +305,7 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 
 .editorial-toc__item:hover .editorial-toc__tick {
   width: 14px;
-  background: rgb(0 0 0 / 54%);
+  background: #666666;
 }
 
 .editorial-toc__item.is-active {
@@ -853,33 +853,6 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
-}
-
-.editorial-page--compact .editorial-toc__item {
-  color: var(--editorial-subtle);
-  font-size: var(--ed-text-xs);
-  line-height: 16px;
-}
-
-.editorial-page--compact .editorial-toc__item:hover,
-.editorial-page--compact .editorial-toc__item.is-active {
-  color: var(--editorial-ink);
-}
-
-.editorial-page--compact .editorial-toc__minor-tick {
-  background: var(--editorial-line-strong);
-}
-
-.editorial-page--compact .editorial-toc__tick {
-  background: var(--editorial-subtle);
-}
-
-.editorial-page--compact .editorial-toc__item:hover .editorial-toc__tick {
-  background: var(--editorial-muted);
-}
-
-.editorial-page--compact .editorial-toc__item.is-active .editorial-toc__tick {
-  background: var(--editorial-accent);
 }
 
 .editorial-page--compact .editorial-sheet {

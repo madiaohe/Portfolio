@@ -241,8 +241,13 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
   const rulerHoverRef = useRef(false);
   const rulerFocusRef = useRef(false);
 
-  // Pilot the compact always-visible micro-ruler TOC + back link on Schneider first.
-  const useCompactToc = project.slug === 'schneider-electric';
+  // Keep the full compact reading-column pilot scoped to Schneider for now.
+  const useCompactLayout = project.slug === 'schneider-electric';
+  // Enable the equal-pitch micro-ruler left directory on Schneider and the two CAMERICH pavilions.
+  const useCompactToc =
+    useCompactLayout ||
+    project.slug === 'camerich-interaction' ||
+    project.slug === 'camerich-bamboo-field';
 
   const nextSlide = getNextHeroSlide(project.slug);
   const chapters = useMemo(() => project.chapters ?? [], [project.chapters]);
@@ -716,7 +721,7 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
 
   return (
     <div
-      className={`editorial-page${useCompactToc ? ' editorial-page--compact' : ''}`}
+      className={`editorial-page${useCompactLayout ? ' editorial-page--compact' : ''}`}
       data-editorial-sheet="true"
       lang={zh ? 'zh-CN' : 'en'}
     >
@@ -838,7 +843,7 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
               id={hasExplicitOverview ? 'top' : 'overview'}
               className="editorial-placard"
             >
-              {useCompactToc ? (
+              {useCompactLayout ? (
                 <>
                   {renderPrototypePlate(true)}
                   {renderCoverPlate()}

@@ -64,8 +64,8 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     image: '/media/home/hero-renbo.jpg',
     objectPosition: '50% 50%',
     alt: {
-      zh: '黑曜底高密度生成艺术流体丝线：左侧深蓝回旋涡流间点缀闪烁琥珀金砂微粒，向右舒展为澄亮流动的钴蓝与冰青波纹',
-      en: 'A dense algorithmic curl-noise flow field on velvety obsidian black, with metallic amber-gold micro-particles swirling in left-hand eddies and clearing into luminous cobalt and cyan wave streamlines to the right',
+      zh: '纯净浅灰影棚中斜向露出一角的阳极氧化银灰铝合金 7 寸工业触控屏，左侧边框嵌入柔和绿光状态灯条，屏幕内清晰呈现仁博深蓝顶栏、高对比安全黄压差告警横幅与分段弧表界面',
+      en: 'A diagonal corner macro of a CNC-milled anodized silver-aluminum 7-inch industrial touchscreen HMI emerging against a serene light-gray studio backdrop, with a recessed vertical green status LED bar and Renbo’s navy header, safety-yellow Stage 3 ΔP banner, and segmented arc gauges on screen',
     },
     category: {
       zh: '工业触控 HMI',
@@ -92,8 +92,8 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     image: '/media/home/hero-schneider.jpg',
     objectPosition: '50% 50%',
     alt: {
-      zh: '数字艺术风格派平面光屏构成：利落纯黑正交线切分高饱和翠绿、亮绿、炽烈朱红、太阳黄、纯白与正中深黑矩形',
-      en: 'A luminous digital De Stijl orthogonal light-panel composition dividing electric emerald green, bright green, blazing vermilion red, solar yellow, crisp white, and a central obsidian-black rectangle',
+      zh: '纯净浅灰无影棚中央悬臂支撑的深灰阳极氧化铝合金工业触摸屏终端，底部斜面配有红黄急停按钮与两枚精密金属旋钮，屏幕上清晰呈现施耐德多分辨率 HMI 浅色配置界面',
+      en: 'A suspended dark-anodized aluminum industrial HMI touchscreen console on a brushed articulated swing arm centered in a cool light-gray studio, with a red-and-yellow emergency stop button, twin machined rotary knobs, and Schneider Electric’s light-mode configuration interface on screen',
     },
     category: {
       zh: '多分辨率系统',
