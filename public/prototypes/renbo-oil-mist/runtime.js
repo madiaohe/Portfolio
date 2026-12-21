@@ -91,6 +91,7 @@
     remoteBlocked:['远程模式下请通过远程指令启动','Use remote control to start in remote mode','遠隔モードでは遠隔側から起動してください'],startBlocked:['故障未解除，无法启动','Clear the fault before starting','異常を解除してから起動してください'],
     calibrated:['校准设定已保存','Calibration setting saved','校正値を保存しました'],alarmRestored:['异常已解除，可执行报警复位','Condition cleared. Alarm can now be reset.','異常解除済み・リセット可能'],
     runningNormal:['设备运行正常','System running normally','装置は正常運転中です'],
+    minDpRequired:['至少需保留 1 路压差通道开启','At least one ΔP channel must remain enabled','差圧チャンネルは最低1系統を有効にしてください'],
   };
   const iconPaths = {
     home:'<path fill="currentColor" stroke="none" d="M2 10.4 11.1 2.8a1.4 1.4 0 0 1 1.8 0l9.1 7.6v2.4h-2.3v8.7h-5.3v-6.6H9.6v6.6H4.3v-8.7H2z"/>',
@@ -139,6 +140,8 @@
     {title:'displayAndSensor',items:[['levelSensor','levelSensor'],['logo','brandLogo'],['version','versionLabel']]},
   ];
   const levelSensorOptions=[['discrete','discrete'],['analog','analog']];
+  const dpChannels=['dp1','dp2','dp3','dp4'];
+  const enabledDpCount=()=>dpChannels.filter(key=>state.features[key]).length;
   const calibrationChannels=['inlet','dp1','dp2','dp3','dp4'];
   const calibrationPoints={zero:{reference:0,demoSample:12},span:{reference:3000,demoSample:2988}};
   const settingsTabKeys={user:['threshold','controlSettings'],factory:['features','tuning','calibration','sessionSettings']};
@@ -868,7 +871,12 @@
         if(key.startsWith('feature:')){
           const feature=key.slice(8);
           if(!Object.hasOwn(state.features,feature))return;
-          state.features[feature]=value==='true';
+          const nextEnabled=value==='true';
+          if(!nextEnabled&&dpChannels.includes(feature)&&state.features[feature]&&enabledDpCount()<=1){
+            toast('minDpRequired');
+            return;
+          }
+          state.features[feature]=nextEnabled;
           if(feature==='pump')state.pumpRunning=state.features.pump&&state.running;
           if(calibrationChannels.includes(feature)||feature==='vfd')state.calibrationResults={};
         }else if(key==='levelSensor'&&levelSensorOptions.some(([option])=>option===value))state.levelSensor=value;

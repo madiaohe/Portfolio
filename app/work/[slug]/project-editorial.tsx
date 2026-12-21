@@ -25,9 +25,8 @@ import {
 } from './filtra-specimens';
 import {
   RenboAlarmMatrixSpecimen,
-  RenboAsymmetricControlSpecimen,
-  RenboCanvasAnatomySpecimen,
-  RenboGuardrailsSpecimen,
+  RenboReadingHonestySpecimen,
+  RenboSkuConfigSpecimen,
 } from './renbo-specimens';
 import {
   SchneiderContrastSpecimen,
@@ -214,14 +213,12 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <FiltraFourTerminalsSpecimen language={language} />;
     case 'filtra-console-guardrails':
       return <FiltraConsoleGuardrailsSpecimen language={language} />;
-    case 'renbo-canvas-anatomy':
-      return <RenboCanvasAnatomySpecimen language={language} />;
+    case 'renbo-sku-config':
+      return <RenboSkuConfigSpecimen language={language} />;
     case 'renbo-alarm-matrix':
       return <RenboAlarmMatrixSpecimen language={language} />;
-    case 'renbo-asymmetric-control':
-      return <RenboAsymmetricControlSpecimen language={language} />;
-    case 'renbo-guardrails':
-      return <RenboGuardrailsSpecimen language={language} />;
+    case 'renbo-reading-honesty':
+      return <RenboReadingHonestySpecimen language={language} />;
   }
 }
 
@@ -241,9 +238,10 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
   const rulerHoverRef = useRef(false);
   const rulerFocusRef = useRef(false);
 
-  // Keep the full compact reading-column pilot scoped to Schneider for now.
-  const useCompactLayout = project.slug === 'schneider-electric';
-  // Enable the equal-pitch micro-ruler left directory on Schneider and the two CAMERICH pavilions.
+  // Enable the compact prototype-first reading column on migrated interactive case studies.
+  const useCompactLayout =
+    project.slug === 'schneider-electric' || project.slug === 'renbo-oil-mist';
+  // Enable the equal-pitch micro-ruler left directory on compact case studies and CAMERICH pavilions.
   const useCompactToc =
     useCompactLayout ||
     project.slug === 'camerich-interaction' ||

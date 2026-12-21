@@ -32,10 +32,9 @@ export type EditorialSpecimenId =
   | 'filtra-commit-chain'
   | 'filtra-four-terminals'
   | 'filtra-console-guardrails'
-  | 'renbo-canvas-anatomy'
+  | 'renbo-sku-config'
   | 'renbo-alarm-matrix'
-  | 'renbo-asymmetric-control'
-  | 'renbo-guardrails';
+  | 'renbo-reading-honesty';
 
 export type ProjectEditorialMeta = {
   /** MAD-style vertical metadata lines rendered beneath the project title without key labels. */

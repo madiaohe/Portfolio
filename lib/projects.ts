@@ -620,25 +620,20 @@ export const projects: Project[] = [
     },
     title: { zh: '油雾过滤控制系统', en: 'Oil Mist Control System' },
     description: {
-      zh: '这是面向机加工车间油雾过滤设备的 800 × 480 固定横屏控制界面——把四级滤芯压差、入口负压、风机频率、回液泵流态、报警处置与分级参数收进同一套深蓝框架与浅灰展板之中。项目重构的核心，是在 7 寸物理屏幅内用严格的像素网格、解耦的色彩角色、非对称启停防误触与两级权限防线，让车间操作员看一眼就知道此刻设备是否健康、能不能继续跑、下一步该做什么。',
-      en: 'A fixed 800 × 480 touchscreen HMI for industrial oil-mist filtration units in CNC workshops—bringing four-stage differential pressure, inlet vacuum, motor frequency, return-pump flow, alarm handling, and tiered parameters into one navy-framed canvas. Rebuilt around a strict 7-inch pixel budget, decoupled color semantics, asymmetric start/stop ergonomics, and two-tier access guardrails, the interface answers three floor questions at a glance: is it healthy, can it keep running, and what needs action next.',
+      zh: '过去面对不同选配的油雾过滤设备，工程师需要分别编写多套程序并到现场调整。新方案将配置直接放进 HMI：按机型在屏幕中开关硬件模块即可完成配置与交付，同时让车间日常操作保持直观的一键启停。',
+      en: 'Previously, different oil-mist machine options required maintaining separate programs and on-site tweaks. Moving hardware configuration directly into the HMI lets engineers toggle modules right on the touchscreen for delivery while keeping daily floor operation to one-tap start/stop.',
     },
     editorial: {
       placard: [
-        { text: { zh: '仁博 RAINBOW · RCS', en: 'RAINBOW · RCS' } },
-        { text: { zh: '工业触控 HMI', en: 'Industrial Touch HMI' } },
-        {
-          text: {
-            zh: '800 × 480 · 7 寸横屏',
-            en: '800 × 480 · 7-inch Panel',
-          },
-        },
-        { text: { zh: '界面重构与交互原型', en: 'HMI Redesign & Prototype' } },
+        { text: { zh: '仁博环保', en: 'RAINBOW' } },
+        { text: { zh: '工业 HMI', en: 'Industrial HMI' } },
+        { text: { zh: '产品与交互设计', en: 'Product & Interaction' } },
+        { text: { zh: '交互原型', en: 'Interactive Prototype' } },
         { text: { zh: '2026', en: '2026' } },
       ],
       opening: {
-        zh: '这是面向机加工车间油雾过滤设备的 800 × 480 固定横屏控制界面——把四级滤芯压差、入口负压、风机频率、回液泵流态、报警处置与分级参数收进同一套深蓝框架与浅灰展板之中。项目重构的核心，是在 7 寸物理屏幅内用严格的像素网格、解耦的色彩角色、非对称启停防误触与两级权限防线，让车间操作员看一眼就知道此刻设备是否健康、能不能继续跑、下一步该做什么。',
-        en: 'A fixed 800 × 480 touchscreen HMI for industrial oil-mist filtration units in CNC workshops—bringing four-stage differential pressure, inlet vacuum, motor frequency, return-pump flow, alarm handling, and tiered parameters into one navy-framed canvas. Rebuilt around a strict 7-inch pixel budget, decoupled color semantics, asymmetric start/stop ergonomics, and two-tier access guardrails, the interface answers three floor questions at a glance: is it healthy, can it keep running, and what needs action next.',
+        zh: '面向油雾过滤设备的工业触摸屏系统，让一线启停直观省心，也让厂家工程师按不同机型灵活配置与调试。',
+        en: 'An industrial HMI for oil-mist filtration units—keeping daily start/stop effortless for operators while letting factory engineers configure and calibrate across machine models.',
       },
     },
     prototype: {
@@ -647,70 +642,86 @@ export const projects: Project[] = [
       height: 480,
       previewImage: '/media/prototypes/renbo-oil-mist.png',
       ctaLabel: {
-        zh: '运行 800 × 480 交互原型',
-        en: 'Launch 800 × 480 Prototype',
+        zh: '运行交互原型',
+        en: 'Launch Prototype',
       },
-      controls: {
-        resetMode: 'reload',
-      },
+      controls: false,
     },
     facts: {
       date: { zh: '2026 年 10 月', en: 'October 2026' },
       type: [
         { zh: '工业 HMI', en: 'Industrial HMI' },
-        { zh: '800 × 480 固定触控屏', en: '800 × 480 fixed touchscreen' },
+        { zh: '产品与交互设计', en: 'Product & interaction design' },
         { zh: '交互原型', en: 'Interactive prototype' },
       ],
     },
     chapters: [
       {
-        id: 'space-architecture',
-        shortTitle: { zh: '800×480 构图', en: '800×480 Grid' },
-        heading: {
-          zh: '800 × 480 的固定画幅：把整台设备压进一屏不滚屏',
-          en: 'A Fixed 800 × 480 Canvas: Fitting the Whole Machine on One Screen',
-        },
+        id: 'overview',
+        shortTitle: { zh: '概述', en: 'Overview' },
+        heading: { zh: '概述', en: 'Overview' },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '7 寸工业触控屏只有 800 × 480 px 有效像素——既不能靠滚动条把关键运行状态藏到屏外，也不能把高频巡检拆进多层二级菜单。因此整屏先做纵向三段硬切片：顶部 52 px 深蓝顶栏（#0B1F3A）固定承载品牌、内嵌式 36 px 报警摘要槽、中/英/日三语与手自动模式及系统时钟；中部 372 px 浅灰展板（#EAF0F5）留给纯白业务卡片；底部 56 px 深蓝导航栏左侧排布 4 个 96 × 56 px 主入口，最右侧用 25 px 间隙与 1 px 暗线把本次运行时长与 48 × 48 px 圆形主启停键物理隔离，杜绝切页时手滑误停设备。',
-              en: 'A 7-inch industrial panel offers exactly 800 × 480 pixels—no room to bury telemetry below a scroll fold, and no tolerance for multi-level menu diving during floor rounds. The canvas locks into three rigid horizontal bands: a 52 px navy header (#0B1F3A) holding brand mark, a nested 36 px alarm slot, language/mode toggles, and clock; a 372 px cool-gray stage (#EAF0F5) for crisp white cards; and a 56 px navy bottom bar placing four 96 × 56 px destinations on the left while isolating the run timer and 48 × 48 px circular command button on the far right behind a 25 px divider gap.',
+              zh: '过去面对不同选配的油雾过滤设备，工程师要为各类机型分别编写多套程序，再到现场逐台调整。新方案把配置直接放进 HMI：不同机型只需在屏幕里按选配开关硬件模块，就能完成配置与交付，同时让车间日常操作保持直观的一键启停。',
+              en: 'Previously, supporting different oil-mist machine options meant engineers had to write separate programs for each configuration and adjust them again on site. Moving configuration directly into the HMI lets engineers toggle installed hardware modules right on the touchscreen to finish setup and delivery—while keeping daily floor operation to clear status and one-tap start/stop.',
             },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '主界面 784 × 356 px 工作区按 512 px : 264 px（约 2 : 1）非对称切分：左侧 2 × 2 网格把四级滤芯压差放在第一视区，每路使用 20 段圆角半圆弧表配 40 px 等宽大读数，滤芯饱和趋势一眼扫清；右侧三等分纵列按物理特性各自匹配最直觉的表达——入口压力用 −2000 ~ +2000 Pa 中零双向 12 段条区分负压吸风与正压异常，运行频率用 0–60 Hz 单向条呈现负载，回液泵则直接画成集油槽、泵体、管路流向与液面涟漪的动态流态图。全站文字收束为严格的 6 档字号（12 / 16 / 24 / 32 / 40 / 48 px）与 2 档字重（400 / 700），所有实时数值启用等宽数字且单位一律降为 12 px 常规体，彻底消除跳数抖动。',
-              en: 'Inside the 784 × 356 px overview stage, an asymmetric 512 px : 264 px split gives two-thirds of the canvas to a 2 × 2 matrix of four differential-pressure stages—each rendered as a 20-segment arc gauge around a 40 px tabular numeral so filter loading reads in a single sweep. The three equal right-hand cards match each signal’s physics: a center-zero −2000 to +2000 Pa bidirectional bar for inlet vacuum, a 0–60 Hz linear bar for motor frequency, and a live schematic of sump drops, pipe flow, and oil ripples for the return pump. Typography stays disciplined at six sizes (12 / 16 / 24 / 32 / 40 / 48 px) and two weights (400 / 700) with tabular numerals throughout.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'renbo-canvas-anatomy',
           },
         ],
       },
       {
-        id: 'color-semantics',
-        shortTitle: { zh: '色彩与语义', en: 'Color Roles' },
+        id: 'hardware-sku',
+        shortTitle: { zh: '机型配置', en: 'Configuration' },
         heading: {
-          zh: '为什么横幅用高饱和警示黄，而仪表与启停键必须解耦色盘',
-          en: 'Why the Banner Uses Safety Yellow While Gauges and Commands Decouple',
+          zh: '机型配置：为什么原地置灰，而不是动态重排',
+          en: 'Machine Setup: Why Cards Dim in Place Instead of Reflowing',
         },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '传统设备界面最容易失控的根源，是把一套红黄绿复用在所有地方——运行绿直接拿去画启动键、故障红直接拿去画停止键、荧光黄直接铺满告警卡片。结果整块屏幕到处都在叫，操作员反而分不清“正在运行的正常按钮”和“必须立刻停机的严重故障”。重构后的色彩系统（colors.css v0.5）强制把表面角色拆开，即便某些视觉接近也保持语义独立，互不牵连。',
-              en: 'Legacy equipment HMIs frequently break down by recycling one red-yellow-green palette everywhere—painting start buttons in status green, stop buttons in fault red, and entire cards in neon yellow until every surface shouts at once. The redesigned color specification (colors.css v0.5) decouples every functional role so header alarms, telemetry gauges, and physical commands never compete or bleed into each other.',
+              zh: '首页满配时显示 7 个模块（4 路压差、入口压力、运行频率与回液泵），最少配置时仅剩 1 路压差；即便限制压差至少保留 1 路，按各模块开关组合算下来仍有 90 种不同排布。再加上触摸屏选用不支持自动布局的 MCGS TPC7032Ni，若随配置动态重排，既难以实现，又会退回维护几十套画面的老路。',
+              en: 'A full-spec unit displays 7 overview modules (four ΔP stages, inlet pressure, motor frequency, and return pump), while a base model shows only 1 ΔP stage—yielding 90 valid module combinations even with at least one ΔP channel locked on. Compounded by the MCGS TPC7032Ni touchscreen’s fixed-coordinate runtime without auto-layout, reflowing screens per configuration would bring back the very multi-screen maintenance problem we set out to eliminate.',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '最关键的解耦发生在顶栏报警条与四级压差卡片之间：嵌入深蓝顶栏的 36 px 报警条肩负全屏任意页面下的第一打断职责，因此预警采用高明度工业安全黄 #FFD633 配极深棕墨 #241800，故障停机采用高饱和红 #E02020 配纯白字 #FFFFFF，并在文案内直接写明「可继续运行」或「设备已停机」的行动口径；但落到白色卡片内的压差弧表时，预警克制降饱和为暖琥珀 #C18D37 配 #FFFDF8 浅底，需换滤芯升级为 #CA414B 暗红弧块，既让异常路在四宫格中一眼跳出，又守住白底深蓝读数 #203D60 的清晰度。同时底栏命令键独立于设备状态色——运行态绿 #18845E 与启动键 #238264 分开，故障红 #E02020 与常规停止键 #C94753 分开。',
-              en: 'The sharpest separation sits between the header banner and the gauge cards. Nested in the navy header, the 36 px alarm strip must break through from any screen—using high-visibility safety yellow (#FFD633) with deep ink (#241800) for warnings, and vivid red (#E02020) with white text for fault stops, while explicitly stating “Operation permitted” or “System stopped.” Down on the white gauge cards, warnings step down to muted amber (#C18D37 on #FFFDF8) and filter-replacement escalates to #CA414B, isolating the affected stage without ruining contrast on the #203D60 readout. Command buttons remain independent too: status green (#18845E) separates from Start (#238264), and fault red (#E02020) separates from normal Stop (#C94753).',
+              zh: '因此方案采用「原地置灰不重排」：工程师在设置中关闭未装模块后，首页对应卡片原地变灰留位，既贴合固定坐标屏的硬件特性，也保住跨机台查看的位置直觉；停用变频会同步关闭频率与入口压，且 1–4 级压差强制至少保留 1 路。',
+              en: 'The solution is to keep every slot fixed and dim disabled modules in place. Turning off an uninstalled module grays out its card without shifting neighbors—fitting the panel’s absolute layout while preserving spatial memory across units. Disabling VFD cascades to frequency and inlet pressure, and an interlock keeps at least one ΔP channel active.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'renbo-sku-config',
+          },
+        ],
+      },
+      {
+        id: 'status-and-color',
+        shortTitle: { zh: '状态与色彩', en: 'States & Color' },
+        heading: {
+          zh: '状态与色彩：无数据不伪装成 0，报警与卡片各用其色',
+          en: 'States & Color: Never Fake Missing Data as Zero, Keep Alert Roles Separate',
+        },
+        blocks: [
+          {
+            type: 'paragraph',
+            text: {
+              zh: '首页卡片既要让工人看清工况，也要帮工程师排障。因此把正常读数、停机时的真实 0 Pa、传感器断线无数据，以及配置里关闭的通道彻底分开呈现，绝不把断线或未安装显示成 0。',
+              en: 'Overview cards serve both floor operators and service engineers. Normal readings, static 0 Pa at rest, disconnected sensors, and disabled channels each render distinctly—so a loose wire or uninstalled sensor is never mistaken for zero pressure.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'renbo-reading-honesty',
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '顶栏报警、压差仪表与底栏启停各用独立配色：高明度安全黄（#FFD633）与停机红（#E02020）只留在顶栏做跨页提醒，卡片改用克制的琥珀与暗红保证数字清晰，常规停止键也与故障红区隔开。',
+              en: 'Header alerts, gauge cards, and power controls each keep their own palette: bright safety yellow (#FFD633) and fault red (#E02020) stay in the top banner for cross-screen alerts, cards use muted amber and crimson to keep numbers readable, and the routine Stop key stays visually distinct from fault red.',
             },
           },
           {
@@ -720,117 +731,15 @@ export const projects: Project[] = [
         ],
       },
       {
-        id: 'control-ergonomics',
-        shortTitle: { zh: '启停与反馈', en: 'Start & Stop' },
-        heading: {
-          zh: '停机一键直达、启动二次确认：面向现场风险的非对称交互',
-          en: 'One-Tap Stop, Confirmed Start: Asymmetric Controls for Floor Risk',
-        },
+        id: 'design-reflection',
+        shortTitle: { zh: '设计反思', en: 'Reflection' },
+        heading: { zh: '设计反思', en: 'Reflection' },
         blocks: [
           {
             type: 'paragraph',
             text: {
-              zh: '在机加工车间里，停机和启动承担的风险完全不对称。设备运行时一旦出现漏油、异响或异常工况，停机动作必须零延迟——按下底栏最右侧红底方块键立即进入 700 ms 平滑停机退潮，绝不弹出确认窗拖慢反应；反之，设备静止时极可能有人正在检修风道或拆装滤芯，误启动后果严重得多，因此点击绿底三角「启动」必须经过模态二次确认（对话框打开后默认聚焦在安全的「取消」键，且背后界面锁定为 inert 防误触）。当存在未复位故障或处于「远程控制」模式时，启动键物理置灰禁用并明确提示阻塞原因。',
-              en: 'On a CNC shop floor, stopping and starting carry asymmetric risk. When oil leaks or abnormal vibration appear while running, stopping must have zero friction—tapping the red square button initiates a 700 ms spin-down immediately with no modal delay. Starting an idle unit, however, risks injuring someone servicing filters or ducts; tapping the green Start button therefore requires modal confirmation with focus defaulting safely to Cancel while the background UI becomes inert. Under latched faults or remote-control mode, Start locks visually disabled with an explicit reason.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '为避免操作员按下启动后怀疑“到底有没有反应”，系统在 1,200 ms 启动序列里编排了克制的物理扫表自检：0–450 ms 四路弧表满量程上扫，450–800 ms 回零（期间数字读数始终守住 0，绝不虚报假值），800–1,200 ms 再由 0 平滑爬升至真实工作压差、入口负压与运行频率；开启系统减少动态效果时自动跳过扫表直达稳态。同样讲求诚实的还有报警闭环与读数表达：报警复位前校验底层故障/超限条件是否仍在，条件未解除则拦截复位并提示排查；清除历史记录时强制保留当前仍激活的报警；监测读数把「真实 0 Pa」「断线无数据（—）」「通道未启用（灰底）」彻底拆成三种视觉形态，杜绝把传感器断线误看成 0 压差。',
-              en: 'To confirm command execution without visual noise, the 1,200 ms startup sequence runs a deterministic self-check sweep: arcs climb to full scale over 0–450 ms, return to zero by 800 ms (keeping numeric readouts strictly at 0 so no false readings flash), and settle smoothly onto live working values by 1,200 ms—automatically skipped under prefers-reduced-motion. The same honesty governs alarms and telemetry: Reset blocks whenever the underlying fault condition persists, clearing history preserves active alarms, and displays separate true zero (0 Pa) from missing signal (— · No data) and disabled channels so a disconnected sensor never masquerades as zero pressure.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'renbo-asymmetric-control',
-          },
-        ],
-      },
-      {
-        id: 'tiered-settings',
-        shortTitle: { zh: '权限与防错', en: 'Tiered Guardrails' },
-        heading: {
-          zh: '一线调得顺手，厂家配得安全：参数防错与限时权限',
-          en: 'Fast for Operators, Guarded for Engineers: Validation & Expiring Access',
-        },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '工业设备最容易出事故的页面往往是设置页——如果把压差报警线、PID 调节和传感器校准堆在同一级菜单里，一线操作工想改个延时停机就可能误动底层标定。因此设置页用左侧 168 px 导航把权限划成两层：用户参数免登录直达，只放四级压差两段阈值（① 预警线 / ② 换芯线，底部常驻三段色带图例）与运行控制（就地/远程、启停延时、入口压力设定）；高级参数须经密码门禁（演示密码 8888）进入，收纳 3 页功能开关（含液位传感器开关量/模拟量、品牌 Logo、版本号）、PID 控制调节（KP / TI / KD / TD 与压差量程）、5 通道两点校准以及登录会话设置。',
-              en: 'Settings screens are where floor mistakes turn expensive if daily parameters sit beside factory calibration. A 168 px left rail splits Settings into two clean tiers: User parameters open directly for daily operations—four-stage dual thresholds (① Warning / ② Replace, paired with a permanent three-band legend) and operation control (local/remote source, start/stop delays, inlet target)—while Advanced settings sit behind PIN 8888 for OEM engineers, organizing 3-page feature toggles, PID tuning (KP / TI / KD / TD and gauge span), 5-channel two-point calibration, and session timeout rules.',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '在交互层，系统把四道硬护栏直接焊进输入与流程：第一，修改任意一级压差的 ① 或 ② 阈值时，专用大键位数字键盘下方实时显示关联边界（如「必须小于设定值 2」），若输入 ① ≥ ② 当场标红拦截写入；第二，压力校准页所有 0 Pa / 3000 Pa 校准按钮默认锁定禁用，必须先点击「读取初始值」拉取当前基线后才逐行解锁，防止滑手覆写标定；第三，高级参数会话默认 2 分钟自动失效（支持 1–60 分钟固定时长或无操作超时），且只要离开设置页切回监控或主界面立即自动登出，避免工程师走开留下未锁后台；第四，界面原生支持中文、English、日本語三语切换，长词组在定宽卡片与表格内保持不溢出、不截断关键语义。',
-              en: 'Four hard guardrails live directly in the interaction layer. First, editing any stage threshold opens a wide-key numeric keypad showing the coupled limit in real time and rejects any ① ≥ ② inversion on submit. Second, all 0 Pa and 3000 Pa calibration actions start disabled until the engineer explicitly clicks Read Initial Values to inspect current baselines. Third, factory sessions expire automatically after 2 minutes by default (configurable from 1 to 60 minutes as fixed or idle timeout) and revoke immediately upon leaving Settings. Fourth, native Chinese, English, and Japanese trilingual layouts keep fixed-width cards and tables legible across export machine tools without clipping.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'renbo-guardrails',
-          },
-        ],
-      },
-      {
-        id: 'prototype-limits',
-        shortTitle: { zh: '原型与边界', en: 'Limits' },
-        heading: {
-          zh: '在 800 × 480 原型里验真，也划清真机与现场的边界',
-          en: 'Verified in the 800 × 480 Prototype, and Clear About Field Limits',
-        },
-        blocks: [
-          {
-            type: 'paragraph',
-            text: {
-              zh: '上面四章拆解的每一项视觉、色彩、动效与防错规则，都已经完整跑在开篇的 800 × 480 可交互原型中。打开原型默认进入「三级压差偏高」运行报警态：可以直接点击顶部黄色报警条跳进报警页查看记录并尝试复位，点击右下角红键停机再体验绿键二次确认与 1,200 ms 扫表启动，进入设置页测试 ① < ② 阈值拦截或用演示密码 8888 解锁高级参数与两步校准，也可以在右上角实时切换中 / 英 / 日三语。与此同时，纯前端模拟并不等同于接通 PLC 的车间真机，涉及面板防油触控与真实电气联锁的部分仍须上机实测。',
-              en: 'Every layout, color-decoupling, motion, and validation rule above runs live in the 800 × 480 prototype at the top. It opens in a Stage 3 high-ΔP warning state: click the yellow header banner to inspect Alarms and test Reset, tap Stop and confirm Restart to watch the 1,200 ms arc sweep, open Settings to test ① < ② validation or enter demo PIN 8888 for Advanced features and two-step calibration, and switch live across Chinese, English, and Japanese in the header. At the same time, frontend simulation is not a live PLC cabinet, and hardware-coupled behavior still requires workshop validation.',
-            },
-          },
-          {
-            type: 'verification',
-            verified: {
-              title: {
-                zh: '原型里已经验证',
-                en: 'Verified in the prototype',
-              },
-              items: [
-                {
-                  zh: '800 × 480 固定画幅信息密度与三语弹性：顶栏 52 px、内容区 372 px、底栏 56 px 零滚屏排布，四级压差弧表、双向入口负压条、动态回液泵与中/英/日三语切换无溢出。',
-                  en: '800 × 480 fixed-canvas density & trilingual resilience: 52 / 372 / 56 px zero-scroll bands, 20-segment arc gauges, bidirectional inlet bar, live pump schematic, and ZH/EN/JA switching with zero overflow.',
-                },
-                {
-                  zh: '非对称启停与色彩语义解耦：停机一键直达（700 ms 退潮）、启动二次确认（1,200 ms 扫表自检）、故障/远程联锁禁启，以及横幅、卡片、命令按钮三套独立色盘。',
-                  en: 'Asymmetric commands & decoupled color roles: instant 700 ms stop, confirmed 1,200 ms sweep start, fault/remote interlock blocking, and independent banner, gauge, and command palettes.',
-                },
-                {
-                  zh: '两级权限与四重防错闭环：压差双阈值 ① < ② 实时拦截、校准页「先读初值再解锁」、高级参数会话超时与切页自动登出，以及「正常 / 真实零值 / 无数据 / 未启用」四态隔离。',
-                  en: 'Two-tier access & four guardrails: live ① < ② threshold validation, read-before-calibrate lock, auto-expiring & exit-revoked factory sessions, and four-state telemetry honesty.',
-                },
-              ],
-            },
-            open: {
-              title: {
-                zh: '必须上真机与车间验证',
-                en: 'Must be tested on shop-floor hardware',
-              },
-              items: [
-                {
-                  zh: '7 寸实机防油触控与反光可读性：机加工切削液油雾附着屏幕、操作员戴防油手套点按 44–48 px 软键盘与 36 px 顶栏圆钮时的真实误触率与可读对比度。',
-                  en: '7-inch physical touch & oil-mist glare: real mis-tap rate with oil-resistant gloves on 44–48 px keypad targets and 36 px header buttons under workshop lighting and coolant film.',
-                },
-                {
-                  zh: '真实 PLC 联锁与压差防抖：接入实机风机变频器与 4 路压差变送器后，启停延时倒计时、气流脉动下的压差采样滤波，以及断电/通讯中断后的故障锁存策略。',
-                  en: 'Live PLC interlocks & sensor filtering: real VFD start/stop delay timers, airflow-pulsation damping on differential pressure channels, and power-loss / bus-drop fault latching.',
-                },
-                {
-                  zh: '生产级权限与寄存器标定：演示密码 8888 替换为可配置厂家口令、两点压力校准系数写入底层寄存器后的精度复测，以及 2 分钟超时时长在实机调试中的最佳阈值。',
-                  en: 'Production credentials & register calibration: replacing demo PIN 8888 with configurable factory passwords, verifying 0/3000 Pa calibration accuracy in PLC registers, and tuning the 2-minute session timeout.',
-                },
-              ],
+              zh: '设备的使用从来不止于终端用户，负责配置、调试与维护的工程师同样是系统的使用者。过往标榜的「以人为本」，往往只围绕最末端的商业可见用户展开，却对其他使用者视而不见——这并非真正的人本，只是披着「以人为本」外衣的逐利行为。唯有站在系统全局看待每一个触达设备的人，设计才算真正回到以人为本本身。',
+              en: 'A machine is never used by end operators alone—the engineers who configure, commission, and maintain it are real users of the system too. Much of what has been called “human-centered design” focuses exclusively on the most commercially visible end user while ignoring everyone else in the chain. That is not human-centeredness; it is profit-seeking dressed in human-centered clothing. Only by looking at every person who touches the system as a whole does design return to what human-centered truly means.',
             },
           },
         ],

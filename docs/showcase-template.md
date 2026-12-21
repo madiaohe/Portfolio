@@ -1,4 +1,35 @@
-# Showcase 页面模版
+# Showcase 与 Editorial 页面模版
+
+## Editorial 深度案例详情页方法（标杆：`schneider-electric`）
+
+交互原型类深度项目统一将 `layout` 设为 `'editorial'`，并复用 `app/work/[slug]/project-editorial.tsx` 的紧凑阅读列（`.editorial-page--compact`）与左侧等距微刻度目录（`.editorial-toc`）。
+
+### 1. 页面动线与章节骨架
+
+- **作品先行**：首屏直接展示满幅无内边距的交互原型预览（`8px` 圆角），下方紧接 `24px` 标题、**一句话精准价值主张**（桌面端 1 行内），以及细分割线下的「左 Logo · 右垂直排列元数据标签与年份」。
+- **左侧等距微刻度目录**：常驻显示，顶边与白色画布平齐（`96px`），下滑隐藏顶栏时平滑升至 `36px`；章节间固定 5 等分（4 条 `7px` 等距短刻度），橙色微指针随章节锚点连续滑动，文字统一 `12px`。
+- **章节推进顺序**：
+  1. `overview`（概述）：目录第 1 项，用 2–3 句交代产品定位与核心挑战。
+  2. 核心约束与设计解法（2–4 章）：按因果递进展开，避免平铺功能清单。
+  3. 设计系统 / 设计规范（按需）：基于原型真实 Token 呈现色彩、字阶、图标等底层秩序。
+  4. `prototype-limits`（原型的局限）：以无框细线账本（`type: 'ledger'`）列出须上真机实测的边界，不再使用厚重的双列灰底 `verification` 卡片。
+
+### 2. 字体、中性色与叙事节奏
+
+- **4px 字号层级（≥ 12px 底线）**：收敛在 `12 / 16 / 20 / 24 / 32 px`，页面 UI 与图示内所有标注一律不低于 `12px`：
+  - `H1`：`24px / 32px` Semibold（`600`）
+  - `H2`：`16px / 24px` Semibold（`600`）
+  - 正文：`16px / 28px` Regular（`400`，取消过轻 antialiased）
+  - 目录 / 图注 / 标签 / 账本表格：`12px / 16–20px`
+- **纯无彩中性色阶**：画布与层级仅使用 `#ffffff` / `#f7f7f7` / `#ededed` / `#e5e5e5` / `#d4d4d4` / `#8a8a8a` / `#666666` / `#262626` / `#171717`，高饱和色仅留给原型实景与极少量指示提示。
+- **短句配图示**：每小段聚焦一个设计决策，控制在 **2 行以内（约 45–65 字）**，随后直接衔接交互图示或真机图版，避免大段连续文字墙。
+
+### 3. 图示、表格与原型规范
+
+- **扁平单层、去卡片套娃**：灰底展板（`#f7f7f7`）统一 `8px` 圆角，内嵌图版/画框 `4px` 圆角；灰底容器内不再嵌套白底小卡片；复杂双图优先纵向舒展堆叠，避免硬挤双列。
+- **Tab 与标题**：顶部切换 Tab 贴边铺满不留外边距；图示标题居中放在图正下方，去掉多余分割线。
+- **无框细线列表**：对比度表、字阶表、局限账本（`type: 'ledger'`）统一使用白底 `1px` 底线列表（行内 `padding: 16px 0`、`line-height: 20px`，末列右对齐贴边）。
+- **原型默认语言**：若原型内部对中英文切换存在混语风险，在 `prototype.defaultLanguage` 锁定初始语言；支持完整双语切换的原型跟随站点语言。
 
 ## Markdown 写作
 
@@ -27,9 +58,10 @@
 ## Showcase 数据
 
 Showcase 是图片主导的项目 / 写作详情模版，复用 `components/blocks/showcase-page.tsx`
-与 `app/showcase.css`。数据里把 `layout` 设为 `'showcase'` 即可套用；当前参考实现是
-`lib/projects.ts` 的 `schneider-electric` 条目，新项目照它的结构填数据即可。
-需要「交互 / 说明」双视图的项目，使用 [交互项目模板](project-template.md)。
+与 `app/showcase.css`。数据里把 `layout` 设为 `'showcase'` 即可套用；草稿案例可参考
+`lib/projects.ts` 的 `shaanxibeiren-hmi` 条目，新项目照它的结构填数据即可。
+深度交互原型项目优先采用上方 **Editorial 深度案例详情页方法**（`layout: 'editorial'`）；
+需要独立「交互 / 说明」双视图的项目，使用 [交互项目模板](project-template.md)。
 
 ## 数据契约（`Project` / `PublishedWritingArticle`）
 
