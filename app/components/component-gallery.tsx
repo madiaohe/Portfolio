@@ -25,6 +25,10 @@ import {
 } from '@/components/blocks/coexist-intro';
 import { ProjectControls } from '@/components/blocks/project-controls';
 import { CoexistMark } from '@/components/ui/coexist-mark';
+import {
+  EditorialPlate,
+  type EditorialPlatePadding,
+} from '@/components/ui/editorial-plate';
 import { PromptInput } from '@/components/ui/prompt-input';
 import { FloatingButton } from '@/components/ui/floating-button';
 import { CapsuleInput } from '@/components/ui/capsule-input';
@@ -967,6 +971,33 @@ const SECTIONS: GallerySection[] = [
     ),
   },
   {
+    id: 'editorial-plate',
+    en: 'Editorial Plate',
+    zh: '灰底展板',
+    description: {
+      en: 'Flat single-layer matte grey surface (#f7f7f7, 8px radius, 1px hairline ring) with 4px-scale padding presets, optional header/footer strips, and a centered caption beneath.',
+      zh: '扁平单层灰底展板（#f7f7f7、8px 圆角、1px 细边），内置四档 4px 网格内边距、居中/铺满对齐、可选头尾细线栏与下方居中图注，用于案例详情页图示与配图。',
+    },
+    render: (zh) => (
+      <section
+        id="editorial-plate"
+        className="gallery-section"
+        aria-label="Editorial Plate"
+      >
+        <div className="gallery-demo editorial-plate-demo ui-scope">
+          <EditorialPlateDemo zh={zh} />
+        </div>
+        <pre>
+          <code>
+            {
+              '<EditorialPlate\n  padding="generous"\n  align="center"\n  caption="图注居中置于展板正下方"\n>\n  {visual}\n</EditorialPlate>'
+            }
+          </code>
+        </pre>
+      </section>
+    ),
+  },
+  {
     id: 'coexist-mark',
     en: 'Coexist Mark',
     zh: 'Coexist 图形标',
@@ -1476,6 +1507,184 @@ function ScrollAutoplayDemo({ zh }: { zh: boolean }) {
         zh ? '滚动下方区域播放图片' : 'Scroll this area to play the images'
       }
     />
+  );
+}
+
+const PLATE_PADDING_OPTIONS: readonly EditorialPlatePadding[] = [
+  'generous',
+  'default',
+  'compact',
+];
+
+function EditorialPlateDemo({ zh }: { zh: boolean }) {
+  const [mode, setMode] = useState<'object' | 'diagram'>('object');
+  const [padding, setPadding] = useState<EditorialPlatePadding>('generous');
+  const [showHeader, setShowHeader] = useState(false);
+  const [showCaption, setShowCaption] = useState(true);
+
+  const switchMode = (next: 'object' | 'diagram') => {
+    setMode(next);
+    setPadding(next === 'object' ? 'generous' : 'default');
+  };
+
+  return (
+    <div className="editorial-plate-demo__stack">
+      <div className="editorial-plate-demo__controls">
+        <div className="editorial-plate-demo__group">
+          <button
+            type="button"
+            className="editorial-plate-demo__btn"
+            aria-pressed={mode === 'object'}
+            onClick={() => switchMode('object')}
+          >
+            {zh ? '居中图形' : 'Centered object'}
+          </button>
+          <button
+            type="button"
+            className="editorial-plate-demo__btn"
+            aria-pressed={mode === 'diagram'}
+            onClick={() => switchMode('diagram')}
+          >
+            {zh ? '满宽图示' : 'Full-width diagram'}
+          </button>
+        </div>
+
+        <div className="editorial-plate-demo__group">
+          {PLATE_PADDING_OPTIONS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              className="editorial-plate-demo__btn"
+              aria-pressed={padding === preset}
+              onClick={() => setPadding(preset)}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+
+        <div className="editorial-plate-demo__group">
+          <button
+            type="button"
+            className="editorial-plate-demo__btn"
+            aria-pressed={showHeader}
+            onClick={() => setShowHeader((v) => !v)}
+          >
+            {zh ? '顶部细线栏' : 'Header strip'}
+          </button>
+          <button
+            type="button"
+            className="editorial-plate-demo__btn"
+            aria-pressed={showCaption}
+            onClick={() => setShowCaption((v) => !v)}
+          >
+            {zh ? '居中图注' : 'Caption'}
+          </button>
+        </div>
+      </div>
+
+      <div className="editorial-plate-demo__canvas">
+        <EditorialPlate
+          as="figure"
+          padding={padding}
+          align={mode === 'object' ? 'center' : 'stretch'}
+          header={
+            showHeader ? (
+              <div className="editorial-plate-demo__strip">
+                <span>{zh ? '物理锚点' : 'Physical anchor'}</span>
+                <strong>85 L/min · 100 → 300 Pa</strong>
+              </div>
+            ) : undefined
+          }
+          caption={
+            showCaption
+              ? zh
+                ? '图注居中置于展板正下方 · 扁平单层无嵌套白卡'
+                : 'Centered caption beneath a flat single-layer matte surface'
+              : undefined
+          }
+        >
+          {mode === 'object' ? (
+            <svg
+              viewBox="0 0 80 88"
+              width="64"
+              height="70"
+              fill="none"
+              aria-label={zh ? '居中锁具示意' : 'Centered padlock specimen'}
+            >
+              <path
+                d="M27 40V24A13 13 0 0 1 53 24V40"
+                stroke="#525252"
+                strokeWidth="5.5"
+                strokeLinecap="butt"
+              />
+              <rect
+                x="14"
+                y="38"
+                width="52"
+                height="38"
+                rx="6"
+                fill="#171717"
+              />
+              <circle cx="40" cy="54" r="4" fill="#f7f7f7" />
+              <rect
+                x="38"
+                y="55.5"
+                width="4"
+                height="10"
+                rx="2"
+                fill="#f7f7f7"
+              />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 560 112"
+              className="editorial-plate-demo__diagram"
+              aria-label={zh ? '三段流程示意图' : 'Three-stage flow diagram'}
+            >
+              {[
+                { x: 12, t: zh ? '01 检测采样' : '01 Sample' },
+                { x: 204, t: zh ? '02 落仓确认' : '02 Confirm Drop' },
+                { x: 396, t: zh ? '03 取走扣额' : '03 Claim & Bind' },
+              ].map((step, i) => (
+                <g key={step.t}>
+                  <rect
+                    x={step.x}
+                    y="28"
+                    width="152"
+                    height="56"
+                    rx="4"
+                    fill="transparent"
+                    stroke={i === 2 ? '#171717' : '#d4d4d4'}
+                    strokeWidth="1.2"
+                  />
+                  <text
+                    x={step.x + 76}
+                    y="61"
+                    textAnchor="middle"
+                    fill="#171717"
+                    fontSize="12"
+                    fontWeight={i === 2 ? 600 : 500}
+                  >
+                    {step.t}
+                  </text>
+                  {i < 2 ? (
+                    <line
+                      x1={step.x + 152}
+                      y1="56"
+                      x2={step.x + 192}
+                      y2="56"
+                      stroke="#8a8a8a"
+                      strokeWidth="1.2"
+                    />
+                  ) : null}
+                </g>
+              ))}
+            </svg>
+          )}
+        </EditorialPlate>
+      </div>
+    </div>
   );
 }
 

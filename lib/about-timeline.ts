@@ -110,8 +110,8 @@ export const ABOUT_MILESTONES: readonly AboutMilestone[] = [
     imagePosition: '50% 42%',
     paragraphs: [
       {
-        zh: '在英特费斯（SAVE HMI）独立负责装备制造业人机界面与工业系统设计，面向真实车间与矿山现场梳理设备状态、生产参数与异常处理流程。代表项目涵盖施耐德多分辨率 HMI 配置系统、防尘滤盒全生命周期系统（滤盾）与仁博智能油雾过滤终端。',
-        en: 'Leading industrial HMI and equipment software design at SAVE HMI in Hefei—structuring machine states, production parameters, and fault recovery for live factory and mining floors across Schneider Electric multi-resolution HMI, Filtra’s cartridge lifecycle system, and Renbo oil-mist controls.',
+        zh: '在英特费斯（SAVE HMI）独立负责装备制造业人机界面与工业系统设计，面向真实车间与矿山现场梳理设备状态、生产参数与异常处理流程。代表项目涵盖施耐德多分辨率 HMI 配置系统、煤矿呼吸防护系统（滤盾）与仁博智能油雾过滤终端。',
+        en: 'Leading industrial HMI and equipment software design at SAVE HMI in Hefei—structuring machine states, production parameters, and fault recovery for live factory and mining floors across Schneider Electric multi-resolution HMI, Filtra’s mine respiratory protection system, and Renbo oil-mist controls.',
       },
       {
         zh: '工作重心从界面视觉延伸到领域建模、状态机与软硬协同验证：借助 Figma 与可运行前端原型提前推演极端工况和防错护栏，并配合研发在实机上反复打磨响应流畅度。',
@@ -124,7 +124,10 @@ export const ABOUT_MILESTONES: readonly AboutMilestone[] = [
         href: '/work/schneider-electric',
       },
       {
-        label: { zh: '滤盒全生命周期系统', en: 'Filter Lifecycle System' },
+        label: {
+          zh: '煤矿呼吸防护系统',
+          en: 'Mine Respiratory Protection System',
+        },
         href: '/work/filtra',
       },
     ],

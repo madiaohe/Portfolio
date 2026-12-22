@@ -41,15 +41,15 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     },
     category: {
       zh: '软硬协同系统',
-      en: 'Lifecycle System',
+      en: 'Respiratory System',
     },
     name: {
       zh: '滤盾',
       en: 'Filtra',
     },
     projectTitle: resolveProjectTitle('filtra', {
-      zh: '滤盾 · 滤盒全生命周期系统',
-      en: 'Filtra · Filter Lifecycle System',
+      zh: '滤盾 · 煤矿呼吸防护系统',
+      en: 'Filtra · Mine Respiratory Protection System',
     }),
     tagline: {
       zh: '守护每一次呼吸，回到光里。',

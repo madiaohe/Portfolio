@@ -25,36 +25,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fl-tile {
-  display: flex;
-  flex-direction: column;
-  border-radius: 8px;
-  background: var(--editorial-surface, #f7f7f7);
-  box-shadow: 0 0 0 1px var(--ed-n-100, #ededed);
-  overflow: hidden;
-}
-
-.fl-tile__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px clamp(16px, 2.4vw, 24px) 0;
-}
-
-.fl-tile__tag {
-  color: var(--editorial-muted, #666666);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-}
-
-.fl-tile__stage {
-  padding: clamp(20px, 2.6vw, 28px) clamp(16px, 2.4vw, 24px);
-}
-
-.fl-tile__stage--tight {
-  padding: clamp(16px, 2.2vw, 24px) clamp(16px, 2.4vw, 24px);
+.fl-lock-svg {
+  display: block;
+  width: 64px;
+  height: auto;
 }
 
 .fl-mark {

@@ -19,6 +19,7 @@ import { ProjectPrototypeOverlay } from './project-prototype-overlay';
 import {
   FiltraCommitChainSpecimen,
   FiltraCompositionGrammarSpecimen,
+  FiltraConfidentialityLockSpecimen,
   FiltraConsoleGuardrailsSpecimen,
   FiltraDomainContextSpecimen,
   FiltraFiveLayerArchSpecimen,
@@ -208,6 +209,8 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <SchneiderDesignTypeSpecimen language={language} />;
     case 'schneider-ds-icons':
       return <SchneiderDesignIconsSpecimen language={language} />;
+    case 'filtra-confidentiality-lock':
+      return <FiltraConfidentialityLockSpecimen language={language} />;
     case 'filtra-resistance-loop':
       return <FiltraResistanceLoopSpecimen language={language} />;
     case 'filtra-five-layer-arch':
@@ -882,11 +885,11 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                           <Image
                             src={project.logo.src}
                             alt={project.logo.alt}
-                            width={200}
-                            height={40}
+                            width={project.logo.variant === 'mark' ? 56 : 200}
+                            height={project.logo.variant === 'mark' ? 63 : 40}
                             priority
                             unoptimized
-                            className="editorial-identity__logo"
+                            className={`editorial-identity__logo${project.logo.variant === 'mark' ? ' editorial-identity__logo--mark' : ''}`}
                           />
                         ) : identityName ? (
                           <span className="editorial-identity__name">
@@ -919,11 +922,11 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                         <Image
                           src={project.logo.src}
                           alt={project.logo.alt}
-                          width={200}
-                          height={40}
+                          width={project.logo.variant === 'mark' ? 56 : 200}
+                          height={project.logo.variant === 'mark' ? 63 : 40}
                           priority
                           unoptimized
-                          className="editorial-placard__logo"
+                          className={`editorial-placard__logo${project.logo.variant === 'mark' ? ' editorial-placard__logo--mark' : ''}`}
                         />
                       </div>
                     ) : null}

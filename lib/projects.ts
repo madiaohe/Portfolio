@@ -317,10 +317,11 @@ export const projects: Project[] = [
     logo: {
       src: '/media/filtra-logo.svg',
       alt: 'Filtra logo',
+      variant: 'mark',
     },
     title: {
-      zh: '滤盒全生命周期系统',
-      en: 'Filter Lifecycle System',
+      zh: '煤矿呼吸防护系统',
+      en: 'Mine Respiratory Protection System',
     },
     description: {
       zh: '用客观吸气阻力重构煤矿滤盒测换闭环，从领域模型到四端协同平衡安全与成本。',
@@ -413,6 +414,10 @@ export const projects: Project[] = [
               zh: '出于保密原因，本项目由某信息科技有限公司「滤盒全生命周期管理系统」脱敏改造。原项目由作者主导，已落地工程样机，在第二十届榆林国际煤炭暨高端能源化工产业博览会亮相并广受好评，关联发明专利已通过初审公开（申请公布号 CN122367044A）。',
               en: 'For confidentiality, this case study is an anonymized reconstruction of an industrial Filter Lifecycle Management System led by the author for a technology enterprise. The original system reached engineering prototype validation, received strong reception at the 20th Yulin International Coal & High-End Energy Chemical Industry Expo, and passed preliminary examination for its invention patent (CN122367044A).',
             },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-confidentiality-lock',
           },
           {
             type: 'paragraph',

@@ -1,0 +1,55 @@
+/* =====================================================================
+   EditorialPlate — Matte grey exhibition surface for editorial diagrams,
+   objects, and framed visuals (flat single-layer, 8px radius, 1px ring).
+   ===================================================================== */
+
+.editorial-plate {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.editorial-plate__surface {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-xl, 8px);
+  background: var(--editorial-surface, #f7f7f7);
+  box-shadow: 0 0 0 1px var(--ed-n-100, #ededed);
+  overflow: hidden;
+}
+
+.editorial-plate__stage {
+  min-width: 0;
+}
+
+.editorial-plate__stage[data-padding='default'] {
+  padding: clamp(20px, 2.6vw, 28px) clamp(16px, 2.4vw, 24px);
+}
+
+.editorial-plate__stage[data-padding='compact'] {
+  padding: clamp(16px, 2.2vw, 24px) clamp(16px, 2.4vw, 24px);
+}
+
+.editorial-plate__stage[data-padding='generous'] {
+  padding: clamp(56px, 7.5vw, 84px) clamp(16px, 2.4vw, 24px);
+}
+
+.editorial-plate__stage[data-padding='none'] {
+  padding: 0;
+}
+
+.editorial-plate__stage[data-align='center'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editorial-plate__caption {
+  margin: var(--space-xs, 12px) 0 0;
+  color: var(--editorial-subtle, var(--ring, #8a8a8a));
+  font-size: 12px;
+  font-weight: var(--font-weight-normal, 400);
+  line-height: var(--leading-meta, 20px);
+  text-align: center;
+  text-wrap: pretty;
+}

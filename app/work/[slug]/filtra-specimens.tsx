@@ -2,8 +2,47 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
+import { EditorialPlate } from '@/components/ui/editorial-plate';
 import type { HomeLanguage } from '@/lib/home-copy';
 import './filtra-specimens.css';
+
+/* =====================================================================
+   Specimen 00 · Confidentiality Lock (Overview Anonymization Plate)
+   ===================================================================== */
+export function FiltraConfidentialityLockSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  return (
+    <EditorialPlate padding="generous" align="center">
+      <svg
+        viewBox="0 0 80 88"
+        width="64"
+        height="70"
+        fill="none"
+        className="fl-lock-svg"
+        aria-label={
+          zh
+            ? '保密脱敏图示：居中呈现一把极简金属挂锁'
+            : 'Confidentiality mark: a minimal architectural padlock'
+        }
+      >
+        <path
+          d="M27 40V24A13 13 0 0 1 53 24V40"
+          stroke="#525252"
+          strokeWidth="5.5"
+          strokeLinecap="butt"
+        />
+        <rect x="14" y="38" width="52" height="38" rx="6" fill="#171717" />
+        <circle cx="40" cy="54" r="4" fill="#f7f7f7" />
+        <rect x="38" y="55.5" width="4" height="10" rx="2" fill="#f7f7f7" />
+      </svg>
+    </EditorialPlate>
+  );
+}
 
 /* =====================================================================
    Specimen 01 · Physical Resistance Threshold (300 Pa / 100 Pa / 85 L/min)
@@ -16,206 +55,203 @@ export function FiltraResistanceLoopSpecimen({
   const zh = language === 'zh';
 
   return (
-    <div className="fl-wrap">
-      <div className="fl-tile">
-        <div className="fl-tile__stage">
-          <svg
-            viewBox="0 0 640 248"
-            className="fl-svg"
-            aria-label={
-              zh
-                ? '85 L/min 标定流量吸气阻力曲线对比：固定周期发盒在高尘队换晚致憋气风险，在低尘队换早致余量浪费；以检代换在 300 Pa 判废线精准触发'
-                : '85 L/min breathing resistance curve comparing fixed-cycle replacement against measured 300 Pa threshold exchange across high-dust and low-dust crews'
-            }
-          >
-            {/* Danger band above 300 Pa threshold */}
-            <rect
-              x="76"
-              y="26"
-              width="532"
-              height="52"
-              fill="#b91c1c"
-              fillOpacity="0.06"
-            />
-            <text x="86" y="45" className="fl-svg__fail">
-              {zh
-                ? '高阻憋气区 · 拉下面罩防护归零'
-                : 'High-resistance zone · Mask off = 0%'}
-            </text>
-
-            {/* Axes */}
-            <line
-              x1="76"
-              y1="26"
-              x2="76"
-              y2="204"
-              stroke="#c6c6c2"
-              strokeWidth="1"
-            />
-            <line
-              x1="76"
-              y1="204"
-              x2="608"
-              y2="204"
-              stroke="#c6c6c2"
-              strokeWidth="1"
-            />
-
-            {/* Y-axis labels */}
-            <text x="68" y="82" textAnchor="end" className="fl-svg__accent">
-              300 Pa
-            </text>
-            <text x="68" y="194" textAnchor="end" className="fl-svg__note">
-              100 Pa
-            </text>
-            <line
-              x1="76"
-              y1="190"
-              x2="608"
-              y2="190"
-              stroke="#d4d4d4"
-              strokeWidth="0.8"
-              strokeDasharray="2 3"
-            />
-
-            {/* 300 Pa discard line */}
-            <line
-              x1="76"
-              y1="78"
-              x2="608"
-              y2="78"
-              stroke="#ff670d"
-              strokeWidth="1.25"
-              strokeDasharray="4 3"
-            />
-            <text x="604" y="68" textAnchor="end" className="fl-svg__accent">
-              {zh ? '300 Pa 判废线' : '300 Pa Discard Line'}
-            </text>
-
-            {/* Fixed-cycle vertical line */}
-            <line
-              x1="344"
-              y1="26"
-              x2="344"
-              y2="204"
-              stroke="#8a8a8a"
-              strokeWidth="1"
-              strokeDasharray="3 3"
-            />
-            <text x="344" y="226" textAnchor="middle" className="fl-svg__dist">
-              {zh ? '固定周期发盒（如 7 天）' : 'Fixed cycle (e.g. 7 days)'}
-            </text>
-            <text x="608" y="226" textAnchor="end" className="fl-svg__subtle">
-              {zh ? '井下暴露 →' : 'Exposure →'}
-            </text>
-
-            {/* High-dust curve hits 300 Pa early at x=220 */}
-            <path
-              d="M 76 190 C 138 170, 184 128, 220 78"
-              fill="none"
-              stroke="#171717"
-              strokeWidth="2"
-            />
-            <path
-              d="M 220 78 C 258 54, 298 42, 344 35"
-              fill="none"
-              stroke="#b91c1c"
-              strokeWidth="1.75"
-              strokeDasharray="4 3"
-            />
-            <text x="166" y="130" textAnchor="end" className="fl-svg__dist">
-              {zh ? '高尘采煤队' : 'High-dust crew'}
-            </text>
-
-            {/* Low-dust curve hits 300 Pa late at x=546 */}
-            <path
-              d="M 76 190 C 194 180, 278 164, 344 148 C 424 128, 492 102, 546 78"
-              fill="none"
-              stroke="#666666"
-              strokeWidth="1.75"
-            />
-            <text x="438" y="96" textAnchor="middle" className="fl-svg__note">
-              {zh ? '低尘机电队' : 'Low-dust crew'}
-            </text>
-
-            {/* Caliper 1: Too-late danger gap */}
-            <line
-              x1="220"
-              y1="84"
-              x2="220"
-              y2="104"
-              stroke="#b91c1c"
-              strokeWidth="0.9"
-            />
-            <line
-              x1="220"
-              y1="96"
-              x2="344"
-              y2="96"
-              stroke="#b91c1c"
-              strokeWidth="1"
-            />
-            <polygon points="220,96 227,93 227,99" fill="#b91c1c" />
-            <polygon points="344,96 337,93 337,99" fill="#b91c1c" />
-            <text x="282" y="116" textAnchor="middle" className="fl-svg__fail">
-              {zh ? '换晚 · 憋气风险' : 'Too late · Hazard'}
-            </text>
-
-            {/* Caliper 2: Too-early waste gap */}
-            <line
-              x1="546"
-              y1="84"
-              x2="546"
-              y2="174"
-              stroke="#8a8a8a"
-              strokeWidth="0.9"
-              strokeDasharray="2 2"
-            />
-            <line
-              x1="344"
-              y1="166"
-              x2="546"
-              y2="166"
-              stroke="#666666"
-              strokeWidth="1"
-            />
-            <polygon points="344,166 351,163 351,169" fill="#666666" />
-            <polygon points="546,166 539,163 539,169" fill="#666666" />
-            <text x="445" y="186" textAnchor="middle" className="fl-svg__note">
-              {zh ? '换早 · 余量浪费' : 'Too early · Waste'}
-            </text>
-
-            {/* Threshold trigger points */}
-            <circle
-              cx="220"
-              cy="78"
-              r="5.5"
-              fill="#f7f7f7"
-              stroke="#ff670d"
-              strokeWidth="2"
-            />
-            <circle cx="220" cy="78" r="2" fill="#ff670d" />
-
-            <circle
-              cx="546"
-              cy="78"
-              r="5.5"
-              fill="#f7f7f7"
-              stroke="#ff670d"
-              strokeWidth="2"
-            />
-            <circle cx="546" cy="78" r="2" fill="#ff670d" />
-
-            <circle cx="344" cy="148" r="3.5" fill="#666666" />
-          </svg>
-        </div>
-      </div>
-      <p className="fl-caption">
-        {zh
+    <EditorialPlate
+      caption={
+        zh
           ? '物理判据 · 85 L/min 吸气阻力曲线对比：按 300 Pa 实测阈值精准触发以检代换'
-          : 'Physical Criterion · 85 L/min breathing resistance curves triggering measure-to-replace at 300 Pa'}
-      </p>
-    </div>
+          : 'Physical Criterion · 85 L/min breathing resistance curves triggering measure-to-replace at 300 Pa'
+      }
+    >
+      <svg
+        viewBox="0 0 640 248"
+        className="fl-svg"
+        aria-label={
+          zh
+            ? '85 L/min 标定流量吸气阻力曲线对比：固定周期发盒在高尘队换晚致憋气风险，在低尘队换早致余量浪费；以检代换在 300 Pa 判废线精准触发'
+            : '85 L/min breathing resistance curve comparing fixed-cycle replacement against measured 300 Pa threshold exchange across high-dust and low-dust crews'
+        }
+      >
+        {/* Danger band above 300 Pa threshold */}
+        <rect
+          x="76"
+          y="26"
+          width="532"
+          height="52"
+          fill="#b91c1c"
+          fillOpacity="0.06"
+        />
+        <text x="86" y="45" className="fl-svg__fail">
+          {zh
+            ? '高阻憋气区 · 拉下面罩防护归零'
+            : 'High-resistance zone · Mask off = 0%'}
+        </text>
+
+        {/* Axes */}
+        <line
+          x1="76"
+          y1="26"
+          x2="76"
+          y2="204"
+          stroke="#c6c6c2"
+          strokeWidth="1"
+        />
+        <line
+          x1="76"
+          y1="204"
+          x2="608"
+          y2="204"
+          stroke="#c6c6c2"
+          strokeWidth="1"
+        />
+
+        {/* Y-axis labels */}
+        <text x="68" y="82" textAnchor="end" className="fl-svg__accent">
+          300 Pa
+        </text>
+        <text x="68" y="194" textAnchor="end" className="fl-svg__note">
+          100 Pa
+        </text>
+        <line
+          x1="76"
+          y1="190"
+          x2="608"
+          y2="190"
+          stroke="#d4d4d4"
+          strokeWidth="0.8"
+          strokeDasharray="2 3"
+        />
+
+        {/* 300 Pa discard line */}
+        <line
+          x1="76"
+          y1="78"
+          x2="608"
+          y2="78"
+          stroke="#ff670d"
+          strokeWidth="1.25"
+          strokeDasharray="4 3"
+        />
+        <text x="604" y="68" textAnchor="end" className="fl-svg__accent">
+          {zh ? '300 Pa 判废线' : '300 Pa Discard Line'}
+        </text>
+
+        {/* Fixed-cycle vertical line */}
+        <line
+          x1="344"
+          y1="26"
+          x2="344"
+          y2="204"
+          stroke="#8a8a8a"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+        />
+        <text x="344" y="226" textAnchor="middle" className="fl-svg__dist">
+          {zh ? '固定周期发盒（如 7 天）' : 'Fixed cycle (e.g. 7 days)'}
+        </text>
+        <text x="608" y="226" textAnchor="end" className="fl-svg__subtle">
+          {zh ? '井下暴露 →' : 'Exposure →'}
+        </text>
+
+        {/* High-dust curve hits 300 Pa early at x=220 */}
+        <path
+          d="M 76 190 C 138 170, 184 128, 220 78"
+          fill="none"
+          stroke="#171717"
+          strokeWidth="2"
+        />
+        <path
+          d="M 220 78 C 258 54, 298 42, 344 35"
+          fill="none"
+          stroke="#b91c1c"
+          strokeWidth="1.75"
+          strokeDasharray="4 3"
+        />
+        <text x="166" y="130" textAnchor="end" className="fl-svg__dist">
+          {zh ? '高尘采煤队' : 'High-dust crew'}
+        </text>
+
+        {/* Low-dust curve hits 300 Pa late at x=546 */}
+        <path
+          d="M 76 190 C 194 180, 278 164, 344 148 C 424 128, 492 102, 546 78"
+          fill="none"
+          stroke="#666666"
+          strokeWidth="1.75"
+        />
+        <text x="438" y="96" textAnchor="middle" className="fl-svg__note">
+          {zh ? '低尘机电队' : 'Low-dust crew'}
+        </text>
+
+        {/* Caliper 1: Too-late danger gap */}
+        <line
+          x1="220"
+          y1="84"
+          x2="220"
+          y2="104"
+          stroke="#b91c1c"
+          strokeWidth="0.9"
+        />
+        <line
+          x1="220"
+          y1="96"
+          x2="344"
+          y2="96"
+          stroke="#b91c1c"
+          strokeWidth="1"
+        />
+        <polygon points="220,96 227,93 227,99" fill="#b91c1c" />
+        <polygon points="344,96 337,93 337,99" fill="#b91c1c" />
+        <text x="282" y="116" textAnchor="middle" className="fl-svg__fail">
+          {zh ? '换晚 · 憋气风险' : 'Too late · Hazard'}
+        </text>
+
+        {/* Caliper 2: Too-early waste gap */}
+        <line
+          x1="546"
+          y1="84"
+          x2="546"
+          y2="174"
+          stroke="#8a8a8a"
+          strokeWidth="0.9"
+          strokeDasharray="2 2"
+        />
+        <line
+          x1="344"
+          y1="166"
+          x2="546"
+          y2="166"
+          stroke="#666666"
+          strokeWidth="1"
+        />
+        <polygon points="344,166 351,163 351,169" fill="#666666" />
+        <polygon points="546,166 539,163 539,169" fill="#666666" />
+        <text x="445" y="186" textAnchor="middle" className="fl-svg__note">
+          {zh ? '换早 · 余量浪费' : 'Too early · Waste'}
+        </text>
+
+        {/* Threshold trigger points */}
+        <circle
+          cx="220"
+          cy="78"
+          r="5.5"
+          fill="#f7f7f7"
+          stroke="#ff670d"
+          strokeWidth="2"
+        />
+        <circle cx="220" cy="78" r="2" fill="#ff670d" />
+
+        <circle
+          cx="546"
+          cy="78"
+          r="5.5"
+          fill="#f7f7f7"
+          stroke="#ff670d"
+          strokeWidth="2"
+        />
+        <circle cx="546" cy="78" r="2" fill="#ff670d" />
+
+        <circle cx="344" cy="148" r="3.5" fill="#666666" />
+      </svg>
+    </EditorialPlate>
   );
 }
 
@@ -296,161 +332,158 @@ export function FiltraFiveLayerArchSpecimen({
       ];
 
   return (
-    <div className="fl-wrap">
-      <div className="fl-tile">
-        <div className="fl-tile__stage">
-          <svg
-            viewBox="0 0 640 316"
-            className="fl-svg"
-            aria-label={
-              zh
-                ? '滤盾五层软硬协同全景架构：物品层、设备层、平台层、应用层、运营层及右侧贯穿全局的双向数据回路'
-                : 'Filtra five-layer hardware-software architecture from physical RFID units to operations, linked by a continuous bidirectional data loop'
-            }
-          >
-            {/* Five horizontal architecture layers */}
-            {layers.map((layer, i) => {
-              const y = 14 + i * 58;
-              return (
-                <g key={layer.n}>
-                  <rect
-                    x="12"
-                    y={y}
-                    width="460"
-                    height="46"
-                    rx="4"
-                    fill={layer.core ? '#ededed' : 'transparent'}
-                    stroke={layer.core ? '#171717' : '#d4d4d4'}
-                    strokeWidth={layer.core ? '1.15' : '1'}
-                  />
-                  {layer.core ? (
-                    <rect
-                      x="12"
-                      y={y}
-                      width="3.5"
-                      height="46"
-                      rx="1"
-                      fill="#171717"
-                    />
-                  ) : null}
-                  <text
-                    x="26"
-                    y={y + 28}
-                    className={layer.core ? 'fl-svg__title' : 'fl-svg__dist'}
-                  >
-                    {layer.n} {layer.name}
-                  </text>
-                  <text x={zh ? 102 : 112} y={y + 28} className="fl-svg__note">
-                    {layer.desc}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Right-side vertical Data Loop rail */}
-            <rect
-              x="492"
-              y="14"
-              width="136"
-              height="278"
-              rx="4"
-              fill="transparent"
-              stroke="#ff670d"
-              strokeWidth="1.15"
-              strokeDasharray="4 3"
-            />
-            <text x="560" y="42" textAnchor="middle" className="fl-svg__accent">
-              {zh ? '双向数据回路' : 'Data Feedback Loop'}
-            </text>
-            <line
-              x1="510"
-              y1="54"
-              x2="610"
-              y2="54"
-              stroke="#e5e5e5"
-              strokeWidth="1"
-            />
-
-            {(zh
-              ? [
-                  '实测阻力曲线',
-                  'P25 班次预测',
-                  '防护达标率',
-                  '异常消耗告警',
-                  'VMI 补货预测',
-                  '批次寿命回流',
-                ]
-              : [
-                  'Resistance curve',
-                  'P25 shift life',
-                  'Compliance rate',
-                  'Anomaly alerts',
-                  'VMI restock',
-                  'Batch quality',
-                ]
-            ).map((item, idx) => (
-              <g key={item}>
-                <circle
-                  cx="514"
-                  cy={80 + idx * 34}
-                  r="2.5"
-                  fill={idx === 0 || idx === 2 ? '#ff670d' : '#8a8a8a'}
-                />
-                <text x="526" y={84 + idx * 34} className="fl-svg__dist">
-                  {item}
-                </text>
-              </g>
-            ))}
-
-            {/* Bidirectional connectors between tiers and Data Loop */}
-            <line
-              x1="472"
-              y1="269"
-              x2="490"
-              y2="269"
-              stroke="#ff670d"
-              strokeWidth="1.2"
-            />
-            <polygon points="492,269 485,265.5 485,272.5" fill="#ff670d" />
-
-            <line
-              x1="472"
-              y1="211"
-              x2="490"
-              y2="211"
-              stroke="#ff670d"
-              strokeWidth="1.2"
-            />
-            <polygon points="492,211 485,207.5 485,214.5" fill="#ff670d" />
-
-            <line
-              x1="492"
-              y1="95"
-              x2="474"
-              y2="95"
-              stroke="#171717"
-              strokeWidth="1.2"
-            />
-            <polygon points="472,95 479,91.5 479,98.5" fill="#171717" />
-
-            <line
-              x1="492"
-              y1="37"
-              x2="474"
-              y2="37"
-              stroke="#171717"
-              strokeWidth="1.2"
-            />
-            <polygon points="472,37 479,33.5 479,40.5" fill="#171717" />
-          </svg>
-        </div>
-      </div>
-      <p className="fl-caption">
-        {zh
+    <EditorialPlate
+      caption={
+        zh
           ? '全局全景 · 五层软硬协同架构、MCU/共享核心解耦边界与贯穿全周期的数据回路'
-          : 'System Panorama · Five-layer architecture, MCU & shared-core decoupling, and continuous feedback loop'}
-      </p>
-    </div>
+          : 'System Panorama · Five-layer architecture, MCU & shared-core decoupling, and continuous feedback loop'
+      }
+    >
+      <svg
+        viewBox="0 0 640 316"
+        className="fl-svg"
+        aria-label={
+          zh
+            ? '滤盾五层软硬协同全景架构：物品层、设备层、平台层、应用层、运营层及右侧贯穿全局的双向数据回路'
+            : 'Filtra five-layer hardware-software architecture from physical RFID units to operations, linked by a continuous bidirectional data loop'
+        }
+      >
+        {/* Five horizontal architecture layers */}
+        {layers.map((layer, i) => {
+          const y = 14 + i * 58;
+          return (
+            <g key={layer.n}>
+              <rect
+                x="12"
+                y={y}
+                width="460"
+                height="46"
+                rx="4"
+                fill={layer.core ? '#ededed' : 'transparent'}
+                stroke={layer.core ? '#171717' : '#d4d4d4'}
+                strokeWidth={layer.core ? '1.15' : '1'}
+              />
+              {layer.core ? (
+                <rect
+                  x="12"
+                  y={y}
+                  width="3.5"
+                  height="46"
+                  rx="1"
+                  fill="#171717"
+                />
+              ) : null}
+              <text
+                x="26"
+                y={y + 28}
+                className={layer.core ? 'fl-svg__title' : 'fl-svg__dist'}
+              >
+                {layer.n} {layer.name}
+              </text>
+              <text x={zh ? 102 : 112} y={y + 28} className="fl-svg__note">
+                {layer.desc}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Right-side vertical Data Loop rail */}
+        <rect
+          x="492"
+          y="14"
+          width="136"
+          height="278"
+          rx="4"
+          fill="transparent"
+          stroke="#ff670d"
+          strokeWidth="1.15"
+          strokeDasharray="4 3"
+        />
+        <text x="560" y="42" textAnchor="middle" className="fl-svg__accent">
+          {zh ? '双向数据回路' : 'Data Feedback Loop'}
+        </text>
+        <line
+          x1="510"
+          y1="54"
+          x2="610"
+          y2="54"
+          stroke="#e5e5e5"
+          strokeWidth="1"
+        />
+
+        {(zh
+          ? [
+              '实测阻力曲线',
+              'P25 班次预测',
+              '防护达标率',
+              '异常消耗告警',
+              'VMI 补货预测',
+              '批次寿命回流',
+            ]
+          : [
+              'Resistance curve',
+              'P25 shift life',
+              'Compliance rate',
+              'Anomaly alerts',
+              'VMI restock',
+              'Batch quality',
+            ]
+        ).map((item, idx) => (
+          <g key={item}>
+            <circle
+              cx="514"
+              cy={80 + idx * 34}
+              r="2.5"
+              fill={idx === 0 || idx === 2 ? '#ff670d' : '#8a8a8a'}
+            />
+            <text x="526" y={84 + idx * 34} className="fl-svg__dist">
+              {item}
+            </text>
+          </g>
+        ))}
+
+        {/* Bidirectional connectors between tiers and Data Loop */}
+        <line
+          x1="472"
+          y1="269"
+          x2="490"
+          y2="269"
+          stroke="#ff670d"
+          strokeWidth="1.2"
+        />
+        <polygon points="492,269 485,265.5 485,272.5" fill="#ff670d" />
+
+        <line
+          x1="472"
+          y1="211"
+          x2="490"
+          y2="211"
+          stroke="#ff670d"
+          strokeWidth="1.2"
+        />
+        <polygon points="492,211 485,207.5 485,214.5" fill="#ff670d" />
+
+        <line
+          x1="492"
+          y1="95"
+          x2="474"
+          y2="95"
+          stroke="#171717"
+          strokeWidth="1.2"
+        />
+        <polygon points="472,95 479,91.5 479,98.5" fill="#171717" />
+
+        <line
+          x1="492"
+          y1="37"
+          x2="474"
+          y2="37"
+          stroke="#171717"
+          strokeWidth="1.2"
+        />
+        <polygon points="472,37 479,33.5 479,40.5" fill="#171717" />
+      </svg>
+    </EditorialPlate>
   );
 }
 
@@ -505,183 +538,180 @@ export function FiltraDomainContextSpecimen({
       ];
 
   return (
-    <div className="fl-wrap">
-      <div className="fl-tile">
-        <div className="fl-tile__stage">
-          <svg
-            viewBox="0 0 640 296"
-            className="fl-svg"
-            aria-label={
-              zh
-                ? '领域限界上下文图：支撑域与通用域围绕核心域三联体（检测判定、滤盒履历、额度账本）通过领域事件协作'
-                : 'Domain bounded-context map placing Testing, FilterUnit lifecycle, and Credit Ledger as the core triad surrounded by supporting and generic domains'
-            }
-          >
-            {/* Column headings */}
-            <text x="98" y="20" textAnchor="middle" className="fl-svg__subtle">
-              {zh ? '支撑域 · Supporting' : 'Supporting Domains'}
-            </text>
-            <text x="320" y="20" textAnchor="middle" className="fl-svg__accent">
-              {zh ? '核心域 · Core Domain' : 'Core Domain Triad'}
-            </text>
-            <text x="542" y="20" textAnchor="middle" className="fl-svg__subtle">
-              {zh ? '通用域 · Generic' : 'Generic Domains'}
-            </text>
-
-            {/* Left: Supporting contexts */}
-            {leftContexts.map((c, idx) => {
-              const y = 36 + idx * 62;
-              return (
-                <g key={c.t}>
-                  <rect
-                    x="12"
-                    y={y}
-                    width="172"
-                    height="50"
-                    rx="4"
-                    fill="transparent"
-                    stroke="#d4d4d4"
-                    strokeWidth="1"
-                  />
-                  <text x="24" y={y + 21} className="fl-svg__dist">
-                    {c.t}
-                  </text>
-                  <text x="24" y={y + 39} className="fl-svg__subtle">
-                    {c.s}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Center: Core domain frame */}
-            <rect
-              x="212"
-              y="32"
-              width="216"
-              height="248"
-              rx="4"
-              fill="transparent"
-              stroke="#171717"
-              strokeWidth="1"
-              strokeDasharray="4 3"
-            />
-            {coreContexts.map((c, idx) => {
-              const y = 44 + idx * 78;
-              return (
-                <g key={c.t}>
-                  <rect
-                    x="224"
-                    y={y}
-                    width="192"
-                    height="60"
-                    rx="4"
-                    fill="#ededed"
-                    stroke="#171717"
-                    strokeWidth="1.2"
-                  />
-                  <text
-                    x="320"
-                    y={y + 25}
-                    textAnchor="middle"
-                    className="fl-svg__title"
-                  >
-                    {c.t}
-                  </text>
-                  <text
-                    x="320"
-                    y={y + 45}
-                    textAnchor="middle"
-                    className="fl-svg__note"
-                  >
-                    {c.s}
-                  </text>
-                  {idx < 2 ? (
-                    <>
-                      <line
-                        x1="320"
-                        y1={y + 60}
-                        x2="320"
-                        y2={y + 76}
-                        stroke="#ff670d"
-                        strokeWidth="1.4"
-                      />
-                      <polygon
-                        points={`320,${y + 78} 316.5,${y + 71} 323.5,${y + 71}`}
-                        fill="#ff670d"
-                      />
-                    </>
-                  ) : null}
-                </g>
-              );
-            })}
-
-            {/* Right: Generic contexts */}
-            {rightContexts.map((c, idx) => {
-              const y = 36 + idx * 62;
-              return (
-                <g key={c.t}>
-                  <rect
-                    x="456"
-                    y={y}
-                    width="172"
-                    height="50"
-                    rx="4"
-                    fill="transparent"
-                    stroke="#d4d4d4"
-                    strokeWidth="1"
-                  />
-                  <text x="468" y={y + 21} className="fl-svg__dist">
-                    {c.t}
-                  </text>
-                  <text x="468" y={y + 39} className="fl-svg__subtle">
-                    {c.s}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Event arrows Left -> Core & Core -> Right */}
-            {[74, 152, 230].map((y) => (
-              <g key={`l-${y}`}>
-                <line
-                  x1="184"
-                  y1={y}
-                  x2="210"
-                  y2={y}
-                  stroke="#8a8a8a"
-                  strokeWidth="1.1"
-                />
-                <polygon
-                  points={`212,${y} 206,${y - 3.5} 206,${y + 3.5}`}
-                  fill="#8a8a8a"
-                />
-              </g>
-            ))}
-            {[74, 152, 230].map((y) => (
-              <g key={`r-${y}`}>
-                <line
-                  x1="428"
-                  y1={y}
-                  x2="454"
-                  y2={y}
-                  stroke="#8a8a8a"
-                  strokeWidth="1.1"
-                />
-                <polygon
-                  points={`456,${y} 450,${y - 3.5} 450,${y + 3.5}`}
-                  fill="#8a8a8a"
-                />
-              </g>
-            ))}
-          </svg>
-        </div>
-      </div>
-      <p className="fl-caption">
-        {zh
+    <EditorialPlate
+      caption={
+        zh
           ? '限界上下文 · 检测判定、滤盒履历与额度账本构成区别于传统售货机的唯一核心域'
-          : 'Bounded Contexts · Testing, FilterUnit lifecycle, and Credit Ledger form the system’s core domain'}
-      </p>
-    </div>
+          : 'Bounded Contexts · Testing, FilterUnit lifecycle, and Credit Ledger form the system’s core domain'
+      }
+    >
+      <svg
+        viewBox="0 0 640 296"
+        className="fl-svg"
+        aria-label={
+          zh
+            ? '领域限界上下文图：支撑域与通用域围绕核心域三联体（检测判定、滤盒履历、额度账本）通过领域事件协作'
+            : 'Domain bounded-context map placing Testing, FilterUnit lifecycle, and Credit Ledger as the core triad surrounded by supporting and generic domains'
+        }
+      >
+        {/* Column headings */}
+        <text x="98" y="20" textAnchor="middle" className="fl-svg__subtle">
+          {zh ? '支撑域 · Supporting' : 'Supporting Domains'}
+        </text>
+        <text x="320" y="20" textAnchor="middle" className="fl-svg__accent">
+          {zh ? '核心域 · Core Domain' : 'Core Domain Triad'}
+        </text>
+        <text x="542" y="20" textAnchor="middle" className="fl-svg__subtle">
+          {zh ? '通用域 · Generic' : 'Generic Domains'}
+        </text>
+
+        {/* Left: Supporting contexts */}
+        {leftContexts.map((c, idx) => {
+          const y = 36 + idx * 62;
+          return (
+            <g key={c.t}>
+              <rect
+                x="12"
+                y={y}
+                width="172"
+                height="50"
+                rx="4"
+                fill="transparent"
+                stroke="#d4d4d4"
+                strokeWidth="1"
+              />
+              <text x="24" y={y + 21} className="fl-svg__dist">
+                {c.t}
+              </text>
+              <text x="24" y={y + 39} className="fl-svg__subtle">
+                {c.s}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Center: Core domain frame */}
+        <rect
+          x="212"
+          y="32"
+          width="216"
+          height="248"
+          rx="4"
+          fill="transparent"
+          stroke="#171717"
+          strokeWidth="1"
+          strokeDasharray="4 3"
+        />
+        {coreContexts.map((c, idx) => {
+          const y = 44 + idx * 78;
+          return (
+            <g key={c.t}>
+              <rect
+                x="224"
+                y={y}
+                width="192"
+                height="60"
+                rx="4"
+                fill="#ededed"
+                stroke="#171717"
+                strokeWidth="1.2"
+              />
+              <text
+                x="320"
+                y={y + 25}
+                textAnchor="middle"
+                className="fl-svg__title"
+              >
+                {c.t}
+              </text>
+              <text
+                x="320"
+                y={y + 45}
+                textAnchor="middle"
+                className="fl-svg__note"
+              >
+                {c.s}
+              </text>
+              {idx < 2 ? (
+                <>
+                  <line
+                    x1="320"
+                    y1={y + 60}
+                    x2="320"
+                    y2={y + 76}
+                    stroke="#ff670d"
+                    strokeWidth="1.4"
+                  />
+                  <polygon
+                    points={`320,${y + 78} 316.5,${y + 71} 323.5,${y + 71}`}
+                    fill="#ff670d"
+                  />
+                </>
+              ) : null}
+            </g>
+          );
+        })}
+
+        {/* Right: Generic contexts */}
+        {rightContexts.map((c, idx) => {
+          const y = 36 + idx * 62;
+          return (
+            <g key={c.t}>
+              <rect
+                x="456"
+                y={y}
+                width="172"
+                height="50"
+                rx="4"
+                fill="transparent"
+                stroke="#d4d4d4"
+                strokeWidth="1"
+              />
+              <text x="468" y={y + 21} className="fl-svg__dist">
+                {c.t}
+              </text>
+              <text x="468" y={y + 39} className="fl-svg__subtle">
+                {c.s}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Event arrows Left -> Core & Core -> Right */}
+        {[74, 152, 230].map((y) => (
+          <g key={`l-${y}`}>
+            <line
+              x1="184"
+              y1={y}
+              x2="210"
+              y2={y}
+              stroke="#8a8a8a"
+              strokeWidth="1.1"
+            />
+            <polygon
+              points={`212,${y} 206,${y - 3.5} 206,${y + 3.5}`}
+              fill="#8a8a8a"
+            />
+          </g>
+        ))}
+        {[74, 152, 230].map((y) => (
+          <g key={`r-${y}`}>
+            <line
+              x1="428"
+              y1={y}
+              x2="454"
+              y2={y}
+              stroke="#8a8a8a"
+              strokeWidth="1.1"
+            />
+            <polygon
+              points={`456,${y} 450,${y - 3.5} 450,${y + 3.5}`}
+              fill="#8a8a8a"
+            />
+          </g>
+        ))}
+      </svg>
+    </EditorialPlate>
   );
 }
 
@@ -740,136 +770,9 @@ export function FiltraUnitLifecycleSpecimen({
   const xs = [16, 178, 340, 502];
 
   return (
-    <div className="fl-wrap">
-      <div className="fl-tile">
-        <div className="fl-tile__stage fl-tile__stage--tight">
-          <svg
-            viewBox="0 0 640 226"
-            className="fl-svg"
-            aria-label={
-              zh
-                ? '滤盒实体 8 态生命周期状态机：已登记、在库、在途、在柜、使用中、已判废、已回收、已清运，含合格自循环及退柜、过期、遗失出口'
-                : 'FilterUnit 8-state lifecycle state machine from Registered through In Use, Condemned, Recycled, and Cleared with pass loop and exit branches'
-            }
-          >
-            {/* Row 1: Warehouse & Supply */}
-            {row1.map((st, idx) => {
-              const x = xs[idx];
-              return (
-                <g key={st.k}>
-                  <rect
-                    x={x}
-                    y="14"
-                    width="124"
-                    height="52"
-                    rx="4"
-                    fill="transparent"
-                    stroke="#c8c8c4"
-                    strokeWidth="1"
-                  />
-                  <text x={x + 12} y="34" className="fl-svg__dist">
-                    {st.name}
-                  </text>
-                  <text x={x + 12} y="54" className="fl-svg__subtle">
-                    {st.sub}
-                  </text>
-                  {idx < 3 ? (
-                    <>
-                      <line
-                        x1={x + 124}
-                        y1="40"
-                        x2={xs[idx + 1] - 4}
-                        y2="40"
-                        stroke="#8a8a8a"
-                        strokeWidth="1.15"
-                      />
-                      <polygon
-                        points={`${xs[idx + 1]},40 ${xs[idx + 1] - 6},36.5 ${xs[idx + 1] - 6},43.5`}
-                        fill="#8a8a8a"
-                      />
-                    </>
-                  ) : null}
-                </g>
-              );
-            })}
-
-            {/* Stepped bridge from In Cabinet (04) to In Use (05) */}
-            <path
-              d="M 564 66 L 564 88 L 78 88 L 78 108"
-              fill="none"
-              stroke="#171717"
-              strokeWidth="1.2"
-            />
-            <polygon points="78,112 74.5,105 81.5,105" fill="#171717" />
-            <text x="320" y="83" textAnchor="middle" className="fl-svg__note">
-              {zh
-                ? '发放取走 · 绑定持有人'
-                : 'Dispensed & picked up · Bind holder'}
-            </text>
-
-            {/* Row 2: Active Field Lifecycle */}
-            {row2.map((st, idx) => {
-              const x = xs[idx];
-              return (
-                <g key={st.k}>
-                  <rect
-                    x={x}
-                    y="112"
-                    width="124"
-                    height="52"
-                    rx="4"
-                    fill={st.accent ? '#ededed' : 'transparent'}
-                    stroke={st.accent ? '#ff670d' : '#171717'}
-                    strokeWidth={st.accent ? '1.3' : '1.1'}
-                  />
-                  <text
-                    x={x + 12}
-                    y="132"
-                    className={st.accent ? 'fl-svg__accent' : 'fl-svg__title'}
-                  >
-                    {st.name}
-                  </text>
-                  <text x={x + 12} y="152" className="fl-svg__note">
-                    {st.sub}
-                  </text>
-                  {idx < 3 ? (
-                    <>
-                      <line
-                        x1={x + 124}
-                        y1="138"
-                        x2={xs[idx + 1] - 4}
-                        y2="138"
-                        stroke={idx === 1 ? '#ff670d' : '#171717'}
-                        strokeWidth="1.25"
-                      />
-                      <polygon
-                        points={`${xs[idx + 1]},138 ${xs[idx + 1] - 6},134.5 ${xs[idx + 1] - 6},141.5`}
-                        fill={idx === 1 ? '#ff670d' : '#171717'}
-                      />
-                    </>
-                  ) : null}
-                </g>
-              );
-            })}
-
-            {/* Secondary branches strip at bottom */}
-            <line
-              x1="16"
-              y1="186"
-              x2="626"
-              y2="186"
-              stroke="#e5e5e5"
-              strokeWidth="1"
-              strokeDasharray="3 3"
-            />
-            <text x="16" y="210" className="fl-svg__note">
-              {zh
-                ? '↺ 检测合格不改状态（仅追加记录）  ·  其他出口：在库 → 过期报废  /  使用中 → 遗失  /  在途·在柜 → 退柜回库'
-                : '↺ Passing tests append logs only   ·   Exits: In Stock → Expired  /  In Use → Lost  /  Cabinet → Returned'}
-            </text>
-          </svg>
-        </div>
-
+    <EditorialPlate
+      padding="compact"
+      footer={
         <div className="fl-invariants">
           {invariants.map((rule, idx) => (
             <div key={idx} className="fl-invariant">
@@ -878,13 +781,137 @@ export function FiltraUnitLifecycleSpecimen({
             </div>
           ))}
         </div>
-      </div>
-      <p className="fl-caption">
-        {zh
+      }
+      caption={
+        zh
           ? '滤盒履历状态机与 4 条绝对不变量 · 判废与回收严格分离，仅确认落仓时发放额度'
-          : 'FilterUnit Lifecycle & Four Invariants · Condemnation and confirmed drop stay strictly separated'}
-      </p>
-    </div>
+          : 'FilterUnit Lifecycle & Four Invariants · Condemnation and confirmed drop stay strictly separated'
+      }
+    >
+      <svg
+        viewBox="0 0 640 226"
+        className="fl-svg"
+        aria-label={
+          zh
+            ? '滤盒实体 8 态生命周期状态机：已登记、在库、在途、在柜、使用中、已判废、已回收、已清运，含合格自循环及退柜、过期、遗失出口'
+            : 'FilterUnit 8-state lifecycle state machine from Registered through In Use, Condemned, Recycled, and Cleared with pass loop and exit branches'
+        }
+      >
+        {/* Row 1: Warehouse & Supply */}
+        {row1.map((st, idx) => {
+          const x = xs[idx];
+          return (
+            <g key={st.k}>
+              <rect
+                x={x}
+                y="14"
+                width="124"
+                height="52"
+                rx="4"
+                fill="transparent"
+                stroke="#c8c8c4"
+                strokeWidth="1"
+              />
+              <text x={x + 12} y="34" className="fl-svg__dist">
+                {st.name}
+              </text>
+              <text x={x + 12} y="54" className="fl-svg__subtle">
+                {st.sub}
+              </text>
+              {idx < 3 ? (
+                <>
+                  <line
+                    x1={x + 124}
+                    y1="40"
+                    x2={xs[idx + 1] - 4}
+                    y2="40"
+                    stroke="#8a8a8a"
+                    strokeWidth="1.15"
+                  />
+                  <polygon
+                    points={`${xs[idx + 1]},40 ${xs[idx + 1] - 6},36.5 ${xs[idx + 1] - 6},43.5`}
+                    fill="#8a8a8a"
+                  />
+                </>
+              ) : null}
+            </g>
+          );
+        })}
+
+        {/* Stepped bridge from In Cabinet (04) to In Use (05) */}
+        <path
+          d="M 564 66 L 564 88 L 78 88 L 78 108"
+          fill="none"
+          stroke="#171717"
+          strokeWidth="1.2"
+        />
+        <polygon points="78,112 74.5,105 81.5,105" fill="#171717" />
+        <text x="320" y="83" textAnchor="middle" className="fl-svg__note">
+          {zh ? '发放取走 · 绑定持有人' : 'Dispensed & picked up · Bind holder'}
+        </text>
+
+        {/* Row 2: Active Field Lifecycle */}
+        {row2.map((st, idx) => {
+          const x = xs[idx];
+          return (
+            <g key={st.k}>
+              <rect
+                x={x}
+                y="112"
+                width="124"
+                height="52"
+                rx="4"
+                fill={st.accent ? '#ededed' : 'transparent'}
+                stroke={st.accent ? '#ff670d' : '#171717'}
+                strokeWidth={st.accent ? '1.3' : '1.1'}
+              />
+              <text
+                x={x + 12}
+                y="132"
+                className={st.accent ? 'fl-svg__accent' : 'fl-svg__title'}
+              >
+                {st.name}
+              </text>
+              <text x={x + 12} y="152" className="fl-svg__note">
+                {st.sub}
+              </text>
+              {idx < 3 ? (
+                <>
+                  <line
+                    x1={x + 124}
+                    y1="138"
+                    x2={xs[idx + 1] - 4}
+                    y2="138"
+                    stroke={idx === 1 ? '#ff670d' : '#171717'}
+                    strokeWidth="1.25"
+                  />
+                  <polygon
+                    points={`${xs[idx + 1]},138 ${xs[idx + 1] - 6},134.5 ${xs[idx + 1] - 6},141.5`}
+                    fill={idx === 1 ? '#ff670d' : '#171717'}
+                  />
+                </>
+              ) : null}
+            </g>
+          );
+        })}
+
+        {/* Secondary branches strip at bottom */}
+        <line
+          x1="16"
+          y1="186"
+          x2="626"
+          y2="186"
+          stroke="#e5e5e5"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+        />
+        <text x="16" y="210" className="fl-svg__note">
+          {zh
+            ? '↺ 检测合格不改状态（仅追加记录）  ·  其他出口：在库 → 过期报废  /  使用中 → 遗失  /  在途·在柜 → 退柜回库'
+            : '↺ Passing tests append logs only   ·   Exits: In Stock → Expired  /  In Use → Lost  /  Cabinet → Returned'}
+        </text>
+      </svg>
+    </EditorialPlate>
   );
 }
 
@@ -900,8 +927,8 @@ export function FiltraLifetimeMathSpecimen({
   const zh = language === 'zh';
 
   return (
-    <div className="fl-wrap">
-      <div className="fl-tile">
+    <EditorialPlate
+      header={
         <div className="fl-formula-bar">
           <span className="fl-formula-bar__label">
             {zh ? '物理锚点公式' : 'Physical Anchor Formula'}
@@ -912,189 +939,174 @@ export function FiltraLifetimeMathSpecimen({
               : 'Ventilation Margin = (300 Pa − Measured) ÷ (300 Pa − 100 Pa) × 100%'}
           </span>
         </div>
-
-        <div className="fl-tile__stage">
-          <svg
-            viewBox="0 0 640 306"
-            className="fl-svg"
-            aria-label={
-              zh
-                ? '寿命防污染对照：日历天数分母把请假与井上培训算进时间，将堵塞速度低估为 1/3 并误报还能用 7 天；改用实测通气余量查本区队 P25 保守分位，保守输出约 2 个班'
-                : 'Anti-corruption lifetime comparison: calendar-day division underestimates clogging 3x across off-shift days (falsely promising 7 days), whereas measured margin mapped to crew P25 outputs a safe ~2 shifts'
-            }
-          >
-            {/* ── Upper Band: Anti-pattern (Calendar Days) ── */}
-            <text x="12" y="18" className="fl-svg__fail">
-              {zh
-                ? '✕ 反例 · 日历天数分母（休班与井上培训污染速率）'
-                : '✕ Anti-Pattern · Calendar-Day Denominator (Corrupted by Off-Days)'}
-            </text>
-
-            {/* 3 calendar days */}
-            <rect x="12" y="34" width="106" height="44" rx="4" fill="#171717" />
-            <text x="65" y="61" textAnchor="middle" className="fl-svg__inv">
-              {zh ? 'D1 · 井下班次' : 'D1 · Shift'}
-            </text>
-
-            <rect
-              x="128"
-              y="34"
-              width="106"
-              height="44"
-              rx="4"
-              fill="transparent"
-              stroke="#b8b8b4"
-              strokeWidth="1"
-              strokeDasharray="3 2.5"
-            />
-            <text x="181" y="61" textAnchor="middle" className="fl-svg__subtle">
-              {zh ? 'D2 · 请假休班' : 'D2 · Leave'}
-            </text>
-
-            <rect
-              x="244"
-              y="34"
-              width="106"
-              height="44"
-              rx="4"
-              fill="transparent"
-              stroke="#b8b8b4"
-              strokeWidth="1"
-              strokeDasharray="3 2.5"
-            />
-            <text x="297" y="61" textAnchor="middle" className="fl-svg__subtle">
-              {zh ? 'D3 · 井上培训' : 'D3 · Surface'}
-            </text>
-
-            {/* Connector */}
-            <line
-              x1="362"
-              y1="56"
-              x2="390"
-              y2="56"
-              stroke="#b91c1c"
-              strokeWidth="1.2"
-            />
-            <polygon points="394,56 387,52.5 387,59.5" fill="#b91c1c" />
-
-            {/* Red bordered flat callout */}
-            <rect
-              x="398"
-              y="30"
-              width="230"
-              height="68"
-              rx="4"
-              fill="transparent"
-              stroke="#b91c1c"
-              strokeWidth="1.2"
-            />
-            <text x="412" y="55" className="fl-svg__fail">
-              {zh ? '系统误报：还能用 7 天' : 'False Output: 7 days left'}
-            </text>
-            <text x="412" y="79" className="fl-svg__note">
-              {zh
-                ? '实际下井仅剩约 2 个班即憋气'
-                : 'Actual remaining: ~2 shifts'}
-            </text>
-
-            {/* Full-width caption cleanly below boxes */}
-            <text x="12" y="122" className="fl-svg__note">
-              {zh
-                ? '错误算法：消耗 30% ÷ 3 天 = 10%/天（堵塞速度被低估成真实的 1/3）'
-                : 'Flawed math: 30% lost ÷ 3 days = 10%/day (clogging speed underestimated 3×)'}
-            </text>
-
-            {/* Hairline Divider */}
-            <line
-              x1="12"
-              y1="144"
-              x2="628"
-              y2="144"
-              stroke="#e5e5e5"
-              strokeWidth="1"
-            />
-
-            {/* ── Lower Band: Solution (Measured Margin + P25 Shifts) ── */}
-            <text x="12" y="170" className="fl-svg__pass">
-              {zh
-                ? '✓ 正解 · 实测余量锚点 + 区队 P25 保守班次（禁用日历分母）'
-                : '✓ Solution · Measured Margin + Crew P25 Conservative Shifts'}
-            </text>
-
-            {/* Physical margin bar */}
-            <rect
-              x="12"
-              y="188"
-              width="338"
-              height="44"
-              rx="4"
-              fill="transparent"
-              stroke="#c6c6c2"
-              strokeWidth="1"
-            />
-            <rect
-              x="12"
-              y="188"
-              width="236"
-              height="44"
-              rx="4"
-              fill="#171717"
-            />
-            <text x="26" y="215" className="fl-svg__inv">
-              {zh
-                ? '实测通气余量 70%（160 Pa）'
-                : 'Measured Margin 70% (160 Pa)'}
-            </text>
-            <text x="338" y="215" textAnchor="end" className="fl-svg__subtle">
-              300 Pa
-            </text>
-
-            {/* Connector */}
-            <line
-              x1="362"
-              y1="210"
-              x2="390"
-              y2="210"
-              stroke="#008029"
-              strokeWidth="1.2"
-            />
-            <polygon points="394,210 387,206.5 387,213.5" fill="#008029" />
-
-            {/* Green bordered flat callout */}
-            <rect
-              x="398"
-              y="184"
-              width="230"
-              height="68"
-              rx="4"
-              fill="transparent"
-              stroke="#008029"
-              strokeWidth="1.2"
-            />
-            <text x="412" y="209" className="fl-svg__pass">
-              {zh ? '保守输出：约 2 个班' : 'Safe Output: ~2 shifts left'}
-            </text>
-            <text x="412" y="233" className="fl-svg__note">
-              {zh
-                ? '接入定位后按真实井下班次校准'
-                : 'Calibrated by real shifts'}
-            </text>
-
-            {/* Full-width caption cleanly below boxes */}
-            <text x="12" y="278" className="fl-svg__note">
-              {zh
-                ? '查本区队较快堵塞四分位（P25）；全新 ≥95% 诚实不估；超 7 天封顶显示「一周以上」'
-                : 'Map via crew P25 fast-clogging quartile; fresh ≥95% stays New; capped at 7d+'}
-            </text>
-          </svg>
-        </div>
-      </div>
-      <p className="fl-caption">
-        {zh
+      }
+      caption={
+        zh
           ? '寿命防污染 · 剔除日历天数分母，守住宁可保守多测一次、绝不乐观误导下井的底线'
-          : 'Lifetime Anti-Corruption · Removing wall-clock days to keep estimates strictly conservative'}
-      </p>
-    </div>
+          : 'Lifetime Anti-Corruption · Removing wall-clock days to keep estimates strictly conservative'
+      }
+    >
+      <svg
+        viewBox="0 0 640 306"
+        className="fl-svg"
+        aria-label={
+          zh
+            ? '寿命防污染对照：日历天数分母把请假与井上培训算进时间，将堵塞速度低估为 1/3 并误报还能用 7 天；改用实测通气余量查本区队 P25 保守分位，保守输出约 2 个班'
+            : 'Anti-corruption lifetime comparison: calendar-day division underestimates clogging 3x across off-shift days (falsely promising 7 days), whereas measured margin mapped to crew P25 outputs a safe ~2 shifts'
+        }
+      >
+        {/* ── Upper Band: Anti-pattern (Calendar Days) ── */}
+        <text x="12" y="18" className="fl-svg__fail">
+          {zh
+            ? '✕ 反例 · 日历天数分母（休班与井上培训污染速率）'
+            : '✕ Anti-Pattern · Calendar-Day Denominator (Corrupted by Off-Days)'}
+        </text>
+
+        {/* 3 calendar days */}
+        <rect x="12" y="34" width="106" height="44" rx="4" fill="#171717" />
+        <text x="65" y="61" textAnchor="middle" className="fl-svg__inv">
+          {zh ? 'D1 · 井下班次' : 'D1 · Shift'}
+        </text>
+
+        <rect
+          x="128"
+          y="34"
+          width="106"
+          height="44"
+          rx="4"
+          fill="transparent"
+          stroke="#b8b8b4"
+          strokeWidth="1"
+          strokeDasharray="3 2.5"
+        />
+        <text x="181" y="61" textAnchor="middle" className="fl-svg__subtle">
+          {zh ? 'D2 · 请假休班' : 'D2 · Leave'}
+        </text>
+
+        <rect
+          x="244"
+          y="34"
+          width="106"
+          height="44"
+          rx="4"
+          fill="transparent"
+          stroke="#b8b8b4"
+          strokeWidth="1"
+          strokeDasharray="3 2.5"
+        />
+        <text x="297" y="61" textAnchor="middle" className="fl-svg__subtle">
+          {zh ? 'D3 · 井上培训' : 'D3 · Surface'}
+        </text>
+
+        {/* Connector */}
+        <line
+          x1="362"
+          y1="56"
+          x2="390"
+          y2="56"
+          stroke="#b91c1c"
+          strokeWidth="1.2"
+        />
+        <polygon points="394,56 387,52.5 387,59.5" fill="#b91c1c" />
+
+        {/* Red bordered flat callout */}
+        <rect
+          x="398"
+          y="30"
+          width="230"
+          height="68"
+          rx="4"
+          fill="transparent"
+          stroke="#b91c1c"
+          strokeWidth="1.2"
+        />
+        <text x="412" y="55" className="fl-svg__fail">
+          {zh ? '系统误报：还能用 7 天' : 'False Output: 7 days left'}
+        </text>
+        <text x="412" y="79" className="fl-svg__note">
+          {zh ? '实际下井仅剩约 2 个班即憋气' : 'Actual remaining: ~2 shifts'}
+        </text>
+
+        {/* Full-width caption cleanly below boxes */}
+        <text x="12" y="122" className="fl-svg__note">
+          {zh
+            ? '错误算法：消耗 30% ÷ 3 天 = 10%/天（堵塞速度被低估成真实的 1/3）'
+            : 'Flawed math: 30% lost ÷ 3 days = 10%/day (clogging speed underestimated 3×)'}
+        </text>
+
+        {/* Hairline Divider */}
+        <line
+          x1="12"
+          y1="144"
+          x2="628"
+          y2="144"
+          stroke="#e5e5e5"
+          strokeWidth="1"
+        />
+
+        {/* ── Lower Band: Solution (Measured Margin + P25 Shifts) ── */}
+        <text x="12" y="170" className="fl-svg__pass">
+          {zh
+            ? '✓ 正解 · 实测余量锚点 + 区队 P25 保守班次（禁用日历分母）'
+            : '✓ Solution · Measured Margin + Crew P25 Conservative Shifts'}
+        </text>
+
+        {/* Physical margin bar */}
+        <rect
+          x="12"
+          y="188"
+          width="338"
+          height="44"
+          rx="4"
+          fill="transparent"
+          stroke="#c6c6c2"
+          strokeWidth="1"
+        />
+        <rect x="12" y="188" width="236" height="44" rx="4" fill="#171717" />
+        <text x="26" y="215" className="fl-svg__inv">
+          {zh ? '实测通气余量 70%（160 Pa）' : 'Measured Margin 70% (160 Pa)'}
+        </text>
+        <text x="338" y="215" textAnchor="end" className="fl-svg__subtle">
+          300 Pa
+        </text>
+
+        {/* Connector */}
+        <line
+          x1="362"
+          y1="210"
+          x2="390"
+          y2="210"
+          stroke="#008029"
+          strokeWidth="1.2"
+        />
+        <polygon points="394,210 387,206.5 387,213.5" fill="#008029" />
+
+        {/* Green bordered flat callout */}
+        <rect
+          x="398"
+          y="184"
+          width="230"
+          height="68"
+          rx="4"
+          fill="transparent"
+          stroke="#008029"
+          strokeWidth="1.2"
+        />
+        <text x="412" y="209" className="fl-svg__pass">
+          {zh ? '保守输出：约 2 个班' : 'Safe Output: ~2 shifts left'}
+        </text>
+        <text x="412" y="233" className="fl-svg__note">
+          {zh ? '接入定位后按真实井下班次校准' : 'Calibrated by real shifts'}
+        </text>
+
+        {/* Full-width caption cleanly below boxes */}
+        <text x="12" y="278" className="fl-svg__note">
+          {zh
+            ? '查本区队较快堵塞四分位（P25）；全新 ≥95% 诚实不估；超 7 天封顶显示「一周以上」'
+            : 'Map via crew P25 fast-clogging quartile; fresh ≥95% stays New; capped at 7d+'}
+        </text>
+      </svg>
+    </EditorialPlate>
   );
 }
 
@@ -1125,188 +1137,185 @@ export function FiltraCommitChainSpecimen({
   const xs = [16, 174, 332, 490];
 
   return (
-    <div className="fl-wrap">
-      <div className="fl-tile">
-        <div className="fl-tile__stage">
-          <svg
-            viewBox="0 0 640 264"
-            className="fl-svg"
-            aria-label={
-              zh
-                ? '服务站会话状态机与 4 个物理提交点：待机到检测，合格向前松开取回，无效提示重插或转报损，判废依次经由 4 个传感器物理提交点完成回收与扣额绑定'
-                : 'Station session state machine and four sensor-verified physical commit points governing ledger writes and power-loss recovery'
-            }
-          >
-            {/* Top row: Session Entry -> Testing */}
-            {(zh
-              ? [
-                  { x: 16, w: 86, t: '待机' },
-                  { x: 122, w: 108, t: '唤醒 · 20s' },
-                  { x: 250, w: 122, t: '个人主页 · 30s' },
-                  { x: 392, w: 126, t: '检测中 · 可取消' },
-                ]
-              : [
-                  { x: 16, w: 86, t: 'Idle' },
-                  { x: 122, w: 108, t: 'Wake · 20s' },
-                  { x: 250, w: 122, t: 'Home · 30s' },
-                  { x: 392, w: 126, t: 'Testing' },
-                ]
-            ).map((s, idx, arr) => (
-              <g key={s.t}>
-                <rect
-                  x={s.x}
-                  y="14"
-                  width={s.w}
-                  height="38"
-                  rx="4"
-                  fill={idx === 3 ? '#ededed' : 'transparent'}
-                  stroke={idx === 3 ? '#171717' : '#c8c8c4'}
-                  strokeWidth={idx === 3 ? '1.2' : '1'}
-                />
-                <text
-                  x={s.x + s.w / 2}
-                  y="38"
-                  textAnchor="middle"
-                  className={idx === 3 ? 'fl-svg__title' : 'fl-svg__dist'}
-                >
-                  {s.t}
-                </text>
-                {idx < arr.length - 1 ? (
-                  <>
-                    <line
-                      x1={s.x + s.w}
-                      y1="33"
-                      x2={arr[idx + 1].x - 4}
-                      y2="33"
-                      stroke="#8a8a8a"
-                      strokeWidth="1.1"
-                    />
-                    <polygon
-                      points={`${arr[idx + 1].x},33 ${arr[idx + 1].x - 6},29.5 ${arr[idx + 1].x - 6},36.5`}
-                      fill="#8a8a8a"
-                    />
-                  </>
-                ) : null}
-              </g>
-            ))}
-
-            {/* Side branches from Testing: Pass & Invalid */}
-            <path
-              d="M 518 24 L 540 24"
-              fill="none"
-              stroke="#008029"
-              strokeWidth="1.15"
-            />
-            <polygon points="544,24 538,20.5 538,27.5" fill="#008029" />
-            <text x="548" y="28" className="fl-svg__pass">
-              {zh ? '合格 · 取回' : 'Pass · Take'}
-            </text>
-
-            <path
-              d="M 518 44 L 540 44"
-              fill="none"
-              stroke="#8a8a8a"
-              strokeWidth="1.15"
-            />
-            <polygon points="544,44 538,40.5 538,47.5" fill="#8a8a8a" />
-            <text x="548" y="48" className="fl-svg__note">
-              {zh ? '无效 → 报损' : 'Invalid → Log'}
-            </text>
-
-            {/* Connector from Testing down to Commit Chain */}
-            <path
-              d="M 455 52 L 455 76 L 84 76 L 84 106"
-              fill="none"
-              stroke="#ff670d"
-              strokeWidth="1.25"
-            />
-            <polygon points="84,110 80.5,103 87.5,103" fill="#ff670d" />
-            <text x="270" y="71" textAnchor="middle" className="fl-svg__accent">
-              {zh
-                ? '任一判废 · 进入 4 个物理提交点闭环（传感确认才写账）'
-                : 'Any unit condemned · Enter 4 sensor-verified physical commit points'}
-            </text>
-
-            {/* Horizontal commit rail line */}
-            <line
-              x1="16"
-              y1="96"
-              x2="626"
-              y2="96"
-              stroke="#ff670d"
-              strokeWidth="1"
-              strokeDasharray="3 3"
-            />
-
-            {/* 4 Physical Commit Point Cards (flat single-layer) */}
-            {commitSteps.map((step, idx) => {
-              const x = xs[idx];
-              const isFinal = idx === 3;
-              return (
-                <g key={step.k}>
-                  <circle cx={x + 68} cy="96" r="3.5" fill="#ff670d" />
-                  <rect
-                    x={x}
-                    y="112"
-                    width="136"
-                    height="84"
-                    rx="4"
-                    fill={isFinal ? '#ededed' : 'transparent'}
-                    stroke={isFinal ? '#ff670d' : '#171717'}
-                    strokeWidth={isFinal ? '1.35' : '1.05'}
-                  />
-                  <text x={x + 12} y="134" className="fl-svg__accent">
-                    {step.k}
-                  </text>
-                  <text x={x + 12} y="158" className="fl-svg__title">
-                    {step.t}
-                  </text>
-                  <text x={x + 12} y="180" className="fl-svg__note">
-                    {step.s}
-                  </text>
-                  {idx < 3 ? (
-                    <>
-                      <line
-                        x1={x + 136}
-                        y1="154"
-                        x2={xs[idx + 1] - 4}
-                        y2="154"
-                        stroke="#ff670d"
-                        strokeWidth="1.2"
-                      />
-                      <polygon
-                        points={`${xs[idx + 1]},154 ${xs[idx + 1] - 6},150.5 ${xs[idx + 1] - 6},157.5`}
-                        fill="#ff670d"
-                      />
-                    </>
-                  ) : null}
-                </g>
-              );
-            })}
-
-            {/* Power-loss & CRC Recovery footer strip inside canvas */}
-            <line
-              x1="16"
-              y1="220"
-              x2="626"
-              y2="220"
-              stroke="#e5e5e5"
-              strokeWidth="1"
-            />
-            <text x="16" y="244" className="fl-svg__dist">
-              {zh
-                ? '断电护栏：检测口弹簧保持锁紧（防掉盒）· 每步先写 CRC 本地日志再执行 · 宁可少记事后补，绝不多扣额度'
-                : 'Power fail-safe: spring-locked ports · CRC log before actuators · Never over-deduct credit'}
-            </text>
-          </svg>
-        </div>
-      </div>
-      <p className="fl-caption">
-        {zh
+    <EditorialPlate
+      caption={
+        zh
           ? '会话状态机与 4 个物理提交点 · 出货未取走 60 秒收回暂存货道且不扣额度'
-          : 'Session State Machine & Four Commit Points · Unclaimed units retract into 24h hold with zero credit charge'}
-      </p>
-    </div>
+          : 'Session State Machine & Four Commit Points · Unclaimed units retract into 24h hold with zero credit charge'
+      }
+    >
+      <svg
+        viewBox="0 0 640 264"
+        className="fl-svg"
+        aria-label={
+          zh
+            ? '服务站会话状态机与 4 个物理提交点：待机到检测，合格向前松开取回，无效提示重插或转报损，判废依次经由 4 个传感器物理提交点完成回收与扣额绑定'
+            : 'Station session state machine and four sensor-verified physical commit points governing ledger writes and power-loss recovery'
+        }
+      >
+        {/* Top row: Session Entry -> Testing */}
+        {(zh
+          ? [
+              { x: 16, w: 86, t: '待机' },
+              { x: 122, w: 108, t: '唤醒 · 20s' },
+              { x: 250, w: 122, t: '个人主页 · 30s' },
+              { x: 392, w: 126, t: '检测中 · 可取消' },
+            ]
+          : [
+              { x: 16, w: 86, t: 'Idle' },
+              { x: 122, w: 108, t: 'Wake · 20s' },
+              { x: 250, w: 122, t: 'Home · 30s' },
+              { x: 392, w: 126, t: 'Testing' },
+            ]
+        ).map((s, idx, arr) => (
+          <g key={s.t}>
+            <rect
+              x={s.x}
+              y="14"
+              width={s.w}
+              height="38"
+              rx="4"
+              fill={idx === 3 ? '#ededed' : 'transparent'}
+              stroke={idx === 3 ? '#171717' : '#c8c8c4'}
+              strokeWidth={idx === 3 ? '1.2' : '1'}
+            />
+            <text
+              x={s.x + s.w / 2}
+              y="38"
+              textAnchor="middle"
+              className={idx === 3 ? 'fl-svg__title' : 'fl-svg__dist'}
+            >
+              {s.t}
+            </text>
+            {idx < arr.length - 1 ? (
+              <>
+                <line
+                  x1={s.x + s.w}
+                  y1="33"
+                  x2={arr[idx + 1].x - 4}
+                  y2="33"
+                  stroke="#8a8a8a"
+                  strokeWidth="1.1"
+                />
+                <polygon
+                  points={`${arr[idx + 1].x},33 ${arr[idx + 1].x - 6},29.5 ${arr[idx + 1].x - 6},36.5`}
+                  fill="#8a8a8a"
+                />
+              </>
+            ) : null}
+          </g>
+        ))}
+
+        {/* Side branches from Testing: Pass & Invalid */}
+        <path
+          d="M 518 24 L 540 24"
+          fill="none"
+          stroke="#008029"
+          strokeWidth="1.15"
+        />
+        <polygon points="544,24 538,20.5 538,27.5" fill="#008029" />
+        <text x="548" y="28" className="fl-svg__pass">
+          {zh ? '合格 · 取回' : 'Pass · Take'}
+        </text>
+
+        <path
+          d="M 518 44 L 540 44"
+          fill="none"
+          stroke="#8a8a8a"
+          strokeWidth="1.15"
+        />
+        <polygon points="544,44 538,40.5 538,47.5" fill="#8a8a8a" />
+        <text x="548" y="48" className="fl-svg__note">
+          {zh ? '无效 → 报损' : 'Invalid → Log'}
+        </text>
+
+        {/* Connector from Testing down to Commit Chain */}
+        <path
+          d="M 455 52 L 455 76 L 84 76 L 84 106"
+          fill="none"
+          stroke="#ff670d"
+          strokeWidth="1.25"
+        />
+        <polygon points="84,110 80.5,103 87.5,103" fill="#ff670d" />
+        <text x="270" y="71" textAnchor="middle" className="fl-svg__accent">
+          {zh
+            ? '任一判废 · 进入 4 个物理提交点闭环（传感确认才写账）'
+            : 'Any unit condemned · Enter 4 sensor-verified physical commit points'}
+        </text>
+
+        {/* Horizontal commit rail line */}
+        <line
+          x1="16"
+          y1="96"
+          x2="626"
+          y2="96"
+          stroke="#ff670d"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+        />
+
+        {/* 4 Physical Commit Point Cards (flat single-layer) */}
+        {commitSteps.map((step, idx) => {
+          const x = xs[idx];
+          const isFinal = idx === 3;
+          return (
+            <g key={step.k}>
+              <circle cx={x + 68} cy="96" r="3.5" fill="#ff670d" />
+              <rect
+                x={x}
+                y="112"
+                width="136"
+                height="84"
+                rx="4"
+                fill={isFinal ? '#ededed' : 'transparent'}
+                stroke={isFinal ? '#ff670d' : '#171717'}
+                strokeWidth={isFinal ? '1.35' : '1.05'}
+              />
+              <text x={x + 12} y="134" className="fl-svg__accent">
+                {step.k}
+              </text>
+              <text x={x + 12} y="158" className="fl-svg__title">
+                {step.t}
+              </text>
+              <text x={x + 12} y="180" className="fl-svg__note">
+                {step.s}
+              </text>
+              {idx < 3 ? (
+                <>
+                  <line
+                    x1={x + 136}
+                    y1="154"
+                    x2={xs[idx + 1] - 4}
+                    y2="154"
+                    stroke="#ff670d"
+                    strokeWidth="1.2"
+                  />
+                  <polygon
+                    points={`${xs[idx + 1]},154 ${xs[idx + 1] - 6},150.5 ${xs[idx + 1] - 6},157.5`}
+                    fill="#ff670d"
+                  />
+                </>
+              ) : null}
+            </g>
+          );
+        })}
+
+        {/* Power-loss & CRC Recovery footer strip inside canvas */}
+        <line
+          x1="16"
+          y1="220"
+          x2="626"
+          y2="220"
+          stroke="#e5e5e5"
+          strokeWidth="1"
+        />
+        <text x="16" y="244" className="fl-svg__dist">
+          {zh
+            ? '断电护栏：检测口弹簧保持锁紧（防掉盒）· 每步先写 CRC 本地日志再执行 · 宁可少记事后补，绝不多扣额度'
+            : 'Power fail-safe: spring-locked ports · CRC log before actuators · Never over-deduct credit'}
+        </text>
+      </svg>
+    </EditorialPlate>
   );
 }
 

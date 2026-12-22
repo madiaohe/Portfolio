@@ -1,17 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 44" width="156" height="44" fill="none" role="img" aria-label="FILTRA">
-  <g transform="translate(2 7)">
-    <g transform="scale(0.92)">
-      <path d="M4 3H28V9H10V24L4 18V3Z" fill="#171717" />
-      <path d="M13 12H28V18H13V12Z" fill="#171717" />
-      <path d="M13 21H25L16 30L13 27V21Z" fill="#171717" fill-opacity="0.72" />
-    </g>
-    <g transform="translate(40 5.5) scale(0.92)" fill="#171717">
-      <path d="M0 0H14.5V3.1H3.7V7.6H12.9V10.6H3.7V18.5H0V0Z" />
-      <path d="M21 0H24.7V18.5H21V0Z" />
-      <path d="M31.6 0H35.3V15.4H45.8V18.5H31.6V0Z" />
-      <path d="M49 0H64.6V3.1H58.6V18.5H54.9V3.1H49V0Z" />
-      <path d="M69.8 0H79C83.1 0 85.5 2.2 85.5 5.6C85.5 8.3 84 10.2 81.3 10.9L85.9 18.5H81.8L77.7 11.4H73.5V18.5H69.8V0ZM73.5 3.1V8.4H78.6C80.6 8.4 81.8 7.4 81.8 5.7C81.8 4 80.6 3.1 78.6 3.1H73.5Z" />
-      <path d="M96.2 0H100.1L106.9 18.5H103L101.4 14.1H94.7L93.1 18.5H89.3L96.2 0ZM95.7 11.1H100.4L98.1 4.2L95.7 11.1Z" />
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 27" width="24" height="27" fill="none" role="img" aria-label="FILTRA">
+  <path d="M0 0H24V6H6V21L0 15V0Z" fill="#155dfc" />
+  <path d="M9 9H24V15H9V9Z" fill="#155dfc" />
+  <path d="M9 18H21L12 27L9 24V18Z" fill="#155dfc" fill-opacity="0.72" />
 </svg>

@@ -27,6 +27,7 @@ export type EditorialSpecimenId =
   | 'schneider-ds-color'
   | 'schneider-ds-type'
   | 'schneider-ds-icons'
+  | 'filtra-confidentiality-lock'
   | 'filtra-resistance-loop'
   | 'filtra-five-layer-arch'
   | 'filtra-domain-context'
@@ -156,6 +157,8 @@ export type ShowcaseCover = {
 export type ShowcaseLogo = {
   src: string;
   alt: string;
+  /** 'wordmark' (default) fits horizontal wordmarks; 'mark' gives compact emblem marks more optical height. */
+  variant?: 'wordmark' | 'mark';
 };
 
 export type ShowcaseGalleryImage = {

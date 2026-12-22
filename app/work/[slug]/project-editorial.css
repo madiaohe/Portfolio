@@ -380,6 +380,10 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   object-fit: contain;
 }
 
+.editorial-placard__logo--mark {
+  height: 56px;
+}
+
 .editorial-placard__title {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -902,7 +906,6 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 .editorial-page--compact .sp-cuts,
 .editorial-page--compact .sp-light,
 .editorial-page--compact .sp-ds-slab,
-.editorial-page--compact .fl-tile,
 .editorial-page--compact .fl-slab,
 .editorial-page--compact .rb-slab {
   border-radius: var(--radius-xl, 8px);
@@ -918,7 +921,6 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 .editorial-page--compact .sp-floor,
 .editorial-page--compact .sp-cuts,
 .editorial-page--compact .sp-light,
-.editorial-page--compact .fl-tile,
 .editorial-page--compact .fl-slab,
 .editorial-page--compact .rb-slab {
   overflow: hidden;
@@ -993,6 +995,10 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   width: auto;
   height: 32px;
   object-fit: contain;
+}
+
+.editorial-identity__logo--mark {
+  height: 56px;
 }
 
 .editorial-identity__name {
@@ -1225,6 +1231,10 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 
   .editorial-identity__logo {
     height: 28px;
+  }
+
+  .editorial-identity__logo--mark {
+    height: 44px;
   }
 
   .editorial-identity__list {
