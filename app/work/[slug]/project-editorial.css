@@ -902,6 +902,8 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 .editorial-page--compact .sp-cuts,
 .editorial-page--compact .sp-light,
 .editorial-page--compact .sp-ds-slab,
+.editorial-page--compact .fl-tile,
+.editorial-page--compact .fl-slab,
 .editorial-page--compact .rb-slab {
   border-radius: var(--radius-xl, 8px);
   background: var(--editorial-surface);
@@ -916,6 +918,8 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 .editorial-page--compact .sp-floor,
 .editorial-page--compact .sp-cuts,
 .editorial-page--compact .sp-light,
+.editorial-page--compact .fl-tile,
+.editorial-page--compact .fl-slab,
 .editorial-page--compact .rb-slab {
   overflow: hidden;
 }
@@ -928,12 +932,15 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 .editorial-page--compact .sp-cuts__ghost,
 .editorial-page--compact .sp-contrast__sample,
 .editorial-page--compact .sp-light__viewport,
-.editorial-page--compact .sp-light__img {
+.editorial-page--compact .sp-light__img,
+.editorial-page--compact .fl-viewport,
+.editorial-page--compact .fl-viewport__img {
   border-radius: var(--radius-sm, 4px);
 }
 
 .editorial-page--compact .sp-cuts__frame,
-.editorial-page--compact .sp-light__viewport {
+.editorial-page--compact .sp-light__viewport,
+.editorial-page--compact .fl-viewport {
   overflow: hidden;
 }
 
@@ -1048,8 +1055,28 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   margin-top: 20px;
 }
 
-.editorial-page--compact .editorial-section__header + .editorial-prose-group {
+.editorial-page--compact .editorial-section__header + .editorial-prose-group,
+.editorial-page--compact .editorial-subheading + .editorial-prose-group {
   margin-top: 0;
+}
+
+.editorial-page--compact .editorial-subheading {
+  margin-top: 32px;
+  margin-bottom: 12px;
+  color: var(--editorial-muted);
+  font-size: var(--ed-text-xs);
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 20px;
+  letter-spacing: 0.02em;
+}
+
+.editorial-page--compact .editorial-section__header + .editorial-subheading {
+  margin-top: 16px;
+}
+
+.editorial-page--compact .editorial-ledger + .editorial-prose-group,
+.editorial-page--compact .editorial-points + .editorial-prose-group {
+  margin-top: 24px;
 }
 
 .editorial-page--compact .editorial-prose {

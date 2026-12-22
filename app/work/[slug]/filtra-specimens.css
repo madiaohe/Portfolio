@@ -1,7 +1,10 @@
 /* =====================================================================
-   Filtra Interactive Specimens & CAD Diagrams
-   Shared Swiss editorial plate grammar: 0px radius, #f7f7f7 matte slabs,
-   Braun signal orange (#ff670d) accents, quiet tabular-nums metadata.
+   Filtra Interactive Specimens & Technical Diagrams
+   Compact Swiss editorial grammar aligned with schneider-specimens.css:
+   - Flat single-layer #f7f7f7 boards (8px radius in compact mode)
+   - Inner viewports & diagram frames 4px radius, zero white card nesting
+   - Edge-to-edge top switcher rails, centered captions below figures
+   - Strictly >= 12px typography across all UI and SVG annotations
    ===================================================================== */
 
 .fl-wrap {
@@ -9,44 +12,49 @@
   flex-direction: column;
 }
 
-.fl-mono {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.fl-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.fl-col {
+.fl-stack {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
+}
+
+.fl-mono {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .fl-tile {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  border-radius: 0;
-  background: #f7f7f7;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 4%);
+  border-radius: 8px;
+  background: var(--editorial-surface, #f7f7f7);
+  box-shadow: 0 0 0 1px var(--ed-n-100, #ededed);
+  overflow: hidden;
 }
 
 .fl-tile__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 16px 18px 0;
+  gap: 12px;
+  padding: 16px clamp(16px, 2.4vw, 24px) 0;
 }
 
 .fl-tile__tag {
-  color: #7a7a76;
+  color: var(--editorial-muted, #666666);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.fl-tile__stage {
+  padding: clamp(20px, 2.6vw, 28px) clamp(16px, 2.4vw, 24px);
+}
+
+.fl-tile__stage--tight {
+  padding: clamp(16px, 2.2vw, 24px) clamp(16px, 2.4vw, 24px);
 }
 
 .fl-mark {
@@ -57,46 +65,24 @@
 }
 
 .fl-mark.is-fail {
-  color: #c81e11;
+  color: #b91c1c;
 }
 
 .fl-mark.is-pass {
   color: #008029;
 }
 
-.fl-tile__stage {
-  padding: clamp(18px, 2.4vw, 24px) clamp(12px, 1.8vw, 18px)
-    clamp(18px, 2.4vw, 24px);
-}
-
-.fl-tile--wide .fl-tile__stage {
-  padding: clamp(22px, 2.8vw, 30px) clamp(14px, 2.2vw, 24px);
-}
-
-.fl-tile__stage--chain {
-  padding: clamp(22px, 2.8vw, 28px) clamp(14px, 2vw, 22px);
-}
-
-.fl-col__caption {
-  color: #848480;
+.fl-caption {
+  margin: 12px 0 0;
+  color: var(--editorial-subtle, #8a8a8a);
   font-size: 12px;
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 20px;
   text-align: center;
+  text-wrap: pretty;
 }
 
-.fl-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 16px;
-  margin-top: 10px;
-  color: #848480;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-/* ── CAD SVG Typography ──────────────────────────────────────────────── */
+/* ── CAD / System SVG Typography (strictly >= 12px at 640-wide canvas) ── */
 .fl-svg {
   display: block;
   width: 100%;
@@ -104,30 +90,65 @@
 }
 
 .fl-svg__note {
-  fill: #7a7a76;
+  fill: #666666;
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-svg__subtle {
+  fill: #8a8a8a;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .fl-svg__dist {
-  fill: #3e3e3b;
+  fill: #262626;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-.fl-svg__node-title {
+.fl-svg__title {
   fill: #171717;
-  font-size: 12.5px;
+  font-family: var(--font-sans);
+  font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-svg__kpi {
+  fill: #171717;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-svg__kpi-fail {
+  fill: #b91c1c;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .fl-svg__accent {
   fill: var(--editorial-accent-ink, #d44d00);
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-svg__cobalt {
+  fill: #2563eb;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -135,7 +156,7 @@
 .fl-svg__fail {
   fill: #b91c1c;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -143,56 +164,68 @@
 .fl-svg__pass {
   fill: #008029;
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .fl-svg__inv {
   fill: #ffffff;
-  font-size: 10.5px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ── Tabbed Real-Interface Slabs (0px Matte Gray) ────────────────────── */
+/* ── Edge-to-Edge Tabbed Exhibit Slabs (aligned with .sp-light / .sp-ds) ── */
 .fl-slab {
-  padding: clamp(14px, 2vw, 20px) clamp(18px, 2.8vw, 28px)
-    clamp(18px, 2.6vw, 24px);
-  border-radius: 0;
-  background: #f7f7f7;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 4%);
+  --fl-slab-pad-x: clamp(18px, 2.8vw, 28px);
+  padding: 0 var(--fl-slab-pad-x) clamp(20px, 2.8vw, 28px);
+  border-radius: 8px;
+  background: var(--editorial-surface, #f7f7f7);
+  box-shadow: 0 0 0 1px var(--ed-n-100, #ededed);
+  overflow: hidden;
 }
 
 .fl-tabs {
   display: grid;
-  border-bottom: 1px solid rgb(0 0 0 / 9%);
+  margin-inline: calc(var(--fl-slab-pad-x) * -1);
+  border-bottom: 1px solid var(--editorial-line, #e5e5e5);
 }
 
-.fl-tabs--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.fl-tabs--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .fl-tabs--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.fl-tabs--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .fl-tab {
   position: relative;
-  padding: 10px 6px 12px;
+  padding: 14px 8px;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #7a7a76;
-  font-size: 12.5px;
+  color: var(--editorial-muted, #666666);
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 16px;
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 160ms ease;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
 }
 
 .fl-tab:hover {
+  background: rgb(0 0 0 / 2.5%);
   color: #171717;
 }
 
@@ -208,13 +241,17 @@
   outline-offset: -2px;
 }
 
+.fl-slab__stage {
+  padding-top: clamp(20px, 2.6vw, 28px);
+}
+
 .fl-viewport {
   position: relative;
   width: 100%;
   margin-top: clamp(18px, 2.4vw, 24px);
-  border-radius: 0;
+  border-radius: 4px;
   background: #14171f;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 12%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 10%);
   overflow: hidden;
   transition: background-color 220ms ease;
 }
@@ -224,8 +261,8 @@
 }
 
 .fl-viewport--console {
-  aspect-ratio: 1024 / 732;
-  background: #2c2d30;
+  aspect-ratio: 1024 / 768;
+  background: #f5f5f5;
 }
 
 .fl-viewport__img {
@@ -234,7 +271,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 0;
+  border-radius: 4px;
   object-fit: cover;
   object-position: center;
   opacity: 0;
@@ -245,41 +282,75 @@
   object-fit: contain;
 }
 
+.fl-viewport__img.is-top {
+  object-position: top center;
+}
+
 .fl-viewport__img.is-visible {
   opacity: 1;
 }
 
-.fl-slab__meta {
+/* ── Formula & Invariant Hairline Strips inside Flat Tiles ─────────────── */
+.fl-formula-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px 16px;
-  margin-top: 14px;
-  color: #70706c;
+  gap: 8px 16px;
+  padding: 14px clamp(16px, 2.4vw, 24px);
+  border-bottom: 1px solid var(--editorial-line, #e5e5e5);
+  color: var(--editorial-ink, #171717);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
-.fl-slab__note {
-  margin-top: 14px;
-  color: #70706c;
-  font-size: 12px;
-  line-height: 1.55;
+.fl-formula-bar__label {
+  color: var(--editorial-muted, #666666);
+  font-weight: 500;
 }
 
-@media (max-width: 760px) {
-  .fl-pair {
-    grid-template-columns: 1fr;
-  }
+.fl-formula-bar__expr {
+  color: var(--editorial-ink, #171717);
+  font-weight: 600;
+}
 
+.fl-invariants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  padding: 16px clamp(16px, 2.4vw, 24px) 20px;
+  border-top: 1px solid var(--editorial-line, #e5e5e5);
+}
+
+.fl-invariant {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--editorial-prose-ink, #262626);
+}
+
+.fl-invariant__num {
+  color: var(--editorial-accent-ink, #d44d00);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
   .fl-tabs--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     border-bottom: 0;
   }
 
   .fl-tabs--4 .fl-tab {
-    border-bottom: 1px solid rgb(0 0 0 / 9%);
+    border-bottom: 1px solid var(--editorial-line, #e5e5e5);
+  }
+
+  .fl-invariants {
+    grid-template-columns: 1fr;
   }
 }
 

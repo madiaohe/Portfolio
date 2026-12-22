@@ -18,10 +18,15 @@ import type { EditorialSpecimenId } from '@/lib/writing';
 import { ProjectPrototypeOverlay } from './project-prototype-overlay';
 import {
   FiltraCommitChainSpecimen,
+  FiltraCompositionGrammarSpecimen,
   FiltraConsoleGuardrailsSpecimen,
+  FiltraDomainContextSpecimen,
+  FiltraFiveLayerArchSpecimen,
   FiltraFourTerminalsSpecimen,
   FiltraLifetimeMathSpecimen,
   FiltraResistanceLoopSpecimen,
+  FiltraUnitLifecycleSpecimen,
+  FiltraV1V2SurgerySpecimen,
 } from './filtra-specimens';
 import {
   RenboAlarmMatrixSpecimen,
@@ -205,6 +210,12 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <SchneiderDesignIconsSpecimen language={language} />;
     case 'filtra-resistance-loop':
       return <FiltraResistanceLoopSpecimen language={language} />;
+    case 'filtra-five-layer-arch':
+      return <FiltraFiveLayerArchSpecimen language={language} />;
+    case 'filtra-domain-context':
+      return <FiltraDomainContextSpecimen language={language} />;
+    case 'filtra-unit-lifecycle':
+      return <FiltraUnitLifecycleSpecimen language={language} />;
     case 'filtra-lifetime-math':
       return <FiltraLifetimeMathSpecimen language={language} />;
     case 'filtra-commit-chain':
@@ -213,6 +224,10 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <FiltraFourTerminalsSpecimen language={language} />;
     case 'filtra-console-guardrails':
       return <FiltraConsoleGuardrailsSpecimen language={language} />;
+    case 'filtra-composition-grammar':
+      return <FiltraCompositionGrammarSpecimen language={language} />;
+    case 'filtra-v1-v2-surgery':
+      return <FiltraV1V2SurgerySpecimen language={language} />;
     case 'renbo-sku-config':
       return <RenboSkuConfigSpecimen language={language} />;
     case 'renbo-alarm-matrix':
@@ -240,7 +255,9 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
 
   // Enable the compact prototype-first reading column on migrated interactive case studies.
   const useCompactLayout =
-    project.slug === 'schneider-electric' || project.slug === 'renbo-oil-mist';
+    project.slug === 'schneider-electric' ||
+    project.slug === 'renbo-oil-mist' ||
+    project.slug === 'filtra';
   // Enable the equal-pitch micro-ruler left directory on compact case studies and CAMERICH pavilions.
   const useCompactToc =
     useCompactLayout ||
