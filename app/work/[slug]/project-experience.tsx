@@ -84,6 +84,7 @@ function parseControlsManifest(
         ...(isLocalizedText(entry.description)
           ? { description: entry.description }
           : {}),
+        ...(isLocalizedText(entry.group) ? { group: entry.group } : {}),
       });
     }
     if (scenarios.length) next.scenarios = scenarios;

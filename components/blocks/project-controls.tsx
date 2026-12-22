@@ -5,15 +5,138 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type RefObject,
 } from 'react';
-import { RotateCcw, X } from 'lucide-react';
+import { ChevronDown, RotateCcw, X } from 'lucide-react';
 import { usePopoverPortalPosition } from '@/lib/hooks/use-popover-portal-position';
 import { useDismiss } from '@/lib/hooks/use-dismiss';
-import type { ProjectPrototypeControls } from '@/lib/projects';
+import type {
+  ProjectPrototypeControls,
+  ProjectPrototypeScenario,
+} from '@/lib/projects';
+import type { LocalizedText } from '@/lib/writing';
 import './project-controls.css';
+
+type ScenarioGroupBucket = {
+  key: string;
+  label: LocalizedText;
+  items: ProjectPrototypeScenario[];
+};
+
+function ScenarioGroups({
+  groups,
+  activeGroupKey,
+  scenario,
+  scenarioGroupId,
+  zh,
+  onScenarioChange,
+}: {
+  groups: ScenarioGroupBucket[];
+  activeGroupKey: string | null;
+  scenario: string;
+  scenarioGroupId: string;
+  zh: boolean;
+  onScenarioChange: (value: string) => void;
+}) {
+  const [selectedKey, setSelectedKey] = useState<string | null | undefined>(
+    undefined,
+  );
+  const expandedGroupKey =
+    selectedKey === undefined
+      ? activeGroupKey
+      : selectedKey !== null &&
+          !groups.some((bucket) => bucket.key === selectedKey)
+        ? activeGroupKey
+        : selectedKey;
+
+  return (
+    <div className="project-controls__groups">
+      {groups.map((bucket, index) => {
+        const isOpen = expandedGroupKey === bucket.key;
+        const hasActive = Boolean(
+          scenario && bucket.items.some((item) => item.value === scenario),
+        );
+        const listId = `${scenarioGroupId}-group-${index}`;
+        return (
+          <div
+            className="project-controls__group"
+            data-open={isOpen || undefined}
+            data-active={hasActive || undefined}
+            key={bucket.key}
+          >
+            <button
+              type="button"
+              className="project-controls__group-toggle"
+              aria-expanded={isOpen}
+              aria-controls={listId}
+              onClick={() => setSelectedKey(isOpen ? null : bucket.key)}
+            >
+              <span className="project-controls__group-name">
+                {bucket.label[zh ? 'zh' : 'en']}
+              </span>
+              <span className="project-controls__group-meta">
+                {hasActive && !isOpen && (
+                  <span
+                    className="project-controls__group-dot"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="project-controls__group-count">
+                  {bucket.items.length}
+                </span>
+                <ChevronDown
+                  size={13}
+                  strokeWidth={1.75}
+                  className="project-controls__group-chevron"
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+            {isOpen && (
+              <div
+                id={listId}
+                className="project-controls__scene-list project-controls__scene-list--nested"
+              >
+                {bucket.items.map((item) => (
+                  <label
+                    className="project-controls__scene"
+                    key={item.value}
+                    aria-label={item.label[zh ? 'zh' : 'en']}
+                  >
+                    <input
+                      type="radio"
+                      name={scenarioGroupId}
+                      value={item.value}
+                      checked={scenario === item.value}
+                      onChange={() => onScenarioChange(item.value)}
+                    />
+                    <span
+                      className="project-controls__scene-indicator"
+                      aria-hidden="true"
+                    />
+                    <span className="project-controls__scene-copy">
+                      <span className="project-controls__scene-title">
+                        {item.label[zh ? 'zh' : 'en']}
+                      </span>
+                      {item.description && (
+                        <span className="project-controls__scene-description">
+                          {item.description[zh ? 'zh' : 'en']}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export function ProjectControls({
   open,
@@ -49,9 +172,40 @@ export function ProjectControls({
   const scenarioGroupId = useId();
   const resolutionGroupId = useId();
   const terminals = controls.terminals ?? [];
-  const scenarios = controls.scenarios ?? [];
+  const scenarios = useMemo(
+    () => controls.scenarios ?? [],
+    [controls.scenarios],
+  );
   const resolutions = controls.resolutions ?? [];
   const showScenarioLegend = terminals.length > 0 || resolutions.length > 0;
+  const scenarioGroups = useMemo<ScenarioGroupBucket[] | null>(() => {
+    if (!scenarios.some((item) => item.group)) return null;
+    const buckets: ScenarioGroupBucket[] = [];
+    const byKey = new Map<string, ScenarioGroupBucket>();
+    for (const item of scenarios) {
+      const label: LocalizedText = item.group ?? { zh: '其他', en: 'Other' };
+      const key = `${label.zh}|${label.en}`;
+      let bucket = byKey.get(key);
+      if (!bucket) {
+        bucket = { key, label, items: [] };
+        byKey.set(key, bucket);
+        buckets.push(bucket);
+      }
+      bucket.items.push(item);
+    }
+    return buckets;
+  }, [scenarios]);
+
+  const activeGroupKey = useMemo(() => {
+    if (!scenarioGroups) return null;
+    if (scenario) {
+      const found = scenarioGroups.find((bucket) =>
+        bucket.items.some((item) => item.value === scenario),
+      );
+      if (found) return found.key;
+    }
+    return scenarioGroups[0]?.key ?? null;
+  }, [scenario, scenarioGroups]);
   const dismiss = useCallback(() => {
     if (panelRef.current?.contains(document.activeElement))
       triggerRef.current?.focus({ preventScroll: true });
@@ -131,6 +285,33 @@ export function ProjectControls({
     });
   }, [layout, open, triggerRef]);
 
+  const renderScenarioItem = (item: ProjectPrototypeScenario) => (
+    <label
+      className="project-controls__scene"
+      key={item.value}
+      aria-label={item.label[zh ? 'zh' : 'en']}
+    >
+      <input
+        type="radio"
+        name={scenarioGroupId}
+        value={item.value}
+        checked={scenario === item.value}
+        onChange={() => onScenarioChange(item.value)}
+      />
+      <span className="project-controls__scene-indicator" aria-hidden="true" />
+      <span className="project-controls__scene-copy">
+        <span className="project-controls__scene-title">
+          {item.label[zh ? 'zh' : 'en']}
+        </span>
+        {item.description && (
+          <span className="project-controls__scene-description">
+            {item.description[zh ? 'zh' : 'en']}
+          </span>
+        )}
+      </span>
+    </label>
+  );
+
   return (
     <dialog
       ref={panelRef}
@@ -199,37 +380,21 @@ export function ProjectControls({
                 {zh ? '场景演示' : 'Scenarios'}
               </legend>
             )}
-            <div className="project-controls__scene-list">
-              {scenarios.map((item) => (
-                <label
-                  className="project-controls__scene"
-                  key={item.value}
-                  aria-label={item.label[zh ? 'zh' : 'en']}
-                >
-                  <input
-                    type="radio"
-                    name={scenarioGroupId}
-                    value={item.value}
-                    checked={scenario === item.value}
-                    onChange={() => onScenarioChange(item.value)}
-                  />
-                  <span
-                    className="project-controls__scene-indicator"
-                    aria-hidden="true"
-                  />
-                  <span className="project-controls__scene-copy">
-                    <span className="project-controls__scene-title">
-                      {item.label[zh ? 'zh' : 'en']}
-                    </span>
-                    {item.description && (
-                      <span className="project-controls__scene-description">
-                        {item.description[zh ? 'zh' : 'en']}
-                      </span>
-                    )}
-                  </span>
-                </label>
-              ))}
-            </div>
+            {scenarioGroups ? (
+              <ScenarioGroups
+                key={open ? `open:${scenario}` : 'closed'}
+                groups={scenarioGroups}
+                activeGroupKey={activeGroupKey}
+                scenario={scenario}
+                scenarioGroupId={scenarioGroupId}
+                zh={zh}
+                onScenarioChange={onScenarioChange}
+              />
+            ) : (
+              <div className="project-controls__scene-list">
+                {scenarios.map(renderScenarioItem)}
+              </div>
+            )}
           </fieldset>
         )}
         {resolutions.length > 0 && onResolutionChange && (

@@ -105,6 +105,7 @@ function parseControlsManifest(
         ...(isLocalizedText(entry.description)
           ? { description: entry.description }
           : {}),
+        ...(isLocalizedText(entry.group) ? { group: entry.group } : {}),
       });
     }
     if (scenarios.length) next.scenarios = scenarios;
@@ -286,6 +287,18 @@ export function ProjectPrototypeOverlay({
           post('background', getComputedStyle(rootRef.current).backgroundColor);
         }
       }
+      if (event.data.type === 'open-controls' && controlsEnabled) {
+        if (!scenesButton.current && rootRef.current) {
+          scenesButton.current =
+            rootRef.current.querySelector<HTMLButtonElement>(
+              'button[aria-controls="project-scenario-panel"]',
+            );
+        }
+        setScenesOpen(true);
+      }
+      if (event.data.type === 'close-controls') {
+        setScenesOpen(false);
+      }
       if (event.data.type === 'escape') {
         if (scenesOpenRef.current) {
           setScenesOpen(false);
@@ -391,6 +404,7 @@ export function ProjectPrototypeOverlay({
             selectedScenario.current = value;
             setScenario(value);
             send('scenario', value);
+            setScenesOpen(false);
           }}
           resolution={resolution}
           onResolutionChange={(value) => {

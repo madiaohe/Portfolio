@@ -32,13 +32,33 @@ export function FiltraConfidentialityLockSpecimen({
       >
         <path
           d="M27 40V24A13 13 0 0 1 53 24V40"
-          stroke="#525252"
+          stroke="var(--editorial-accent, #ff670d)"
+          strokeOpacity="0.72"
           strokeWidth="5.5"
           strokeLinecap="butt"
         />
-        <rect x="14" y="38" width="52" height="38" rx="6" fill="#171717" />
-        <circle cx="40" cy="54" r="4" fill="#f7f7f7" />
-        <rect x="38" y="55.5" width="4" height="10" rx="2" fill="#f7f7f7" />
+        <rect
+          x="14"
+          y="38"
+          width="52"
+          height="38"
+          rx="6"
+          fill="var(--editorial-accent, #ff670d)"
+        />
+        <circle
+          cx="40"
+          cy="54"
+          r="4"
+          fill="var(--editorial-surface, #f7f7f7)"
+        />
+        <rect
+          x="38"
+          y="55.5"
+          width="4"
+          height="10"
+          rx="2"
+          fill="var(--editorial-surface, #f7f7f7)"
+        />
       </svg>
     </EditorialPlate>
   );

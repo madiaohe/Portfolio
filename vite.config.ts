@@ -1,12 +1,10 @@
 import vinext from 'vinext';
 import tailwindcss from '@tailwindcss/vite';
 import { nitro } from 'nitro/vite';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === 'seatbelt';
-const filterProxyTarget =
-  process.env.FILTER_PROXY_TARGET || 'https://xuxianyu.com';
 
 /**
  * Work around a Vite 8.0 / Rolldown bug where vinext's `shims/navigation.js`
@@ -70,24 +68,33 @@ function reloadRawMarkdownInDev(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  server: {
-    ...(isCodexSeatbeltSandbox
-      ? { watch: { useFsEvents: false, usePolling: true } }
-      : undefined),
-    proxy: {
-      // Filtra is deployed independently; proxy to production or a local Filter dev server.
-      '/prototypes/filtra': {
-        target: filterProxyTarget,
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const filterProxyTarget =
+    process.env.FILTER_PROXY_TARGET ||
+    env.FILTER_PROXY_TARGET ||
+    'https://xuxianyu.com';
+
+  return {
+    server: {
+      ...(isCodexSeatbeltSandbox
+        ? { watch: { useFsEvents: false, usePolling: true } }
+        : undefined),
+      proxy: {
+        // Filtra is deployed independently; proxy to production or a local Filter dev server.
+        '/prototypes/filtra': {
+          target: filterProxyTarget,
+          changeOrigin: true,
+          ws: true,
+        },
       },
     },
-  },
-  plugins: [
-    tailwindcss(),
-    vinext(),
-    fixVinextLinkNavigationChunk(),
-    reloadRawMarkdownInDev(),
-    ...(mode === 'netlify' ? [nitro({ preset: 'netlify' })] : []),
-  ],
-}));
+    plugins: [
+      tailwindcss(),
+      vinext(),
+      fixVinextLinkNavigationChunk(),
+      reloadRawMarkdownInDev(),
+      ...(mode === 'netlify' ? [nitro({ preset: 'netlify' })] : []),
+    ],
+  };
+});
