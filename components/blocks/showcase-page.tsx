@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
+import { BufferedImage } from '@/components/ui/buffered-image';
 import { useReducedMotion } from 'motion/react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -201,7 +202,7 @@ export function ShowcasePage({
 
           {item.cover ? (
             <figure className="showcase-cover">
-              <Image
+              <BufferedImage
                 src={item.cover.src}
                 alt={item.cover.alt}
                 width={1254}
@@ -263,7 +264,7 @@ export function ShowcasePage({
                               key={index}
                               className="showcase-chapter__image"
                             >
-                              <Image
+                              <BufferedImage
                                 src={block.src}
                                 alt={block.alt}
                                 width={1254}

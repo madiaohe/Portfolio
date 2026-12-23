@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
+import { BufferedImage } from '@/components/ui/buffered-image';
 import type { HomeLanguage } from '@/lib/home-copy';
 import './schneider-specimens.css';
 
@@ -1411,7 +1412,7 @@ export function SchneiderScaleCutsSpecimen({
               width: `${current.relWidthPct}%`,
             }}
           >
-            <Image
+            <BufferedImage
               key={current.image}
               src={current.image}
               alt={`Schneider Electric HMI at ${current.label}`}

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { BufferedImage } from '@/components/ui/buffered-image';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import {
   Accordion,
@@ -439,12 +440,14 @@ export function ProjectEditorial({
             onClick={() => setPrototypeOpen(true)}
           >
             {project.prototype.previewImage ? (
-              <Image
+              <BufferedImage
                 src={project.prototype.previewImage}
                 alt={`${project.title[language]} — ${zh ? '交互原型预览' : 'Interactive prototype preview'}`}
                 width={project.prototype.width}
                 height={project.prototype.height}
                 sizes="(max-width: 960px) 100vw, 820px"
+                fillContainer
+                shimmerTone="dark"
                 className="editorial-proto-plate__img"
                 unoptimized
               />
@@ -466,13 +469,15 @@ export function ProjectEditorial({
     !project.prototype && project.cover ? (
       <figure className="editorial-specimen editorial-photo-plate editorial-photo-plate--opening">
         <div className="editorial-photo-plate__frame">
-          <Image
+          <BufferedImage
             src={project.cover.src}
             alt={project.cover.alt}
             width={project.cover.width ?? 1500}
             height={project.cover.height ?? 1000}
             sizes="(max-width: 960px) 100vw, 680px"
-            priority
+            preload
+            loading="eager"
+            fetchPriority="high"
             unoptimized
             className="editorial-photo-plate__img"
           />
@@ -759,7 +764,7 @@ export function ProjectEditorial({
                                   : 'editorial-photo-plate__frame'
                               }
                             >
-                              <Image
+                              <BufferedImage
                                 src={block.src}
                                 alt={block.alt}
                                 width={block.width ?? 1500}
@@ -789,12 +794,13 @@ export function ProjectEditorial({
                                   className="editorial-photo-pair__cell"
                                 >
                                   <div className="editorial-photo-pair__frame">
-                                    <Image
+                                    <BufferedImage
                                       src={item.src}
                                       alt={item.alt}
                                       width={item.width ?? 1000}
                                       height={item.height ?? 1500}
                                       sizes="(max-width: 560px) 100vw, 334px"
+                                      fillContainer
                                       unoptimized
                                       className="editorial-photo-pair__img"
                                     />
@@ -832,7 +838,7 @@ export function ProjectEditorial({
                                 className="editorial-photo-plate"
                               >
                                 <div className="editorial-photo-plate__frame">
-                                  <Image
+                                  <BufferedImage
                                     src={photo.src}
                                     alt={photo.alt}
                                     width={1500}
@@ -1202,12 +1208,14 @@ export function ProjectEditorial({
               className="editorial-next"
               aria-label={`${zh ? '下一个项目' : 'Next project'}: ${nextSlide.tagline[language]}`}
             >
-              <Image
+              <BufferedImage
                 src={nextSlide.image}
                 alt={nextSlide.alt[language]}
                 width={1600}
                 height={900}
                 sizes="100vw"
+                fillContainer
+                shimmerTone="dark"
                 className="editorial-next__image"
                 style={{ objectPosition: nextSlide.objectPosition }}
               />

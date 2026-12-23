@@ -146,6 +146,9 @@ export function CoexistIntro({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const markWrapRef = useRef<HTMLSpanElement>(null);
   const statementRef = useRef<HTMLParagraphElement>(null);
+  const ringCounterRef = useRef<HTMLSpanElement>(null);
+  const ringNumberRef = useRef<HTMLSpanElement>(null);
+  const lastPctRef = useRef(-1);
   const previewHeaderNavRef = useRef<HTMLDivElement>(null);
   const previewBrandRef = useRef<SVGSVGElement>(null);
   const dismissRef = useRef<HTMLButtonElement>(null);
@@ -404,6 +407,43 @@ export function CoexistIntro({
         }
       }
 
+      // 2b. Ring-centered live percentage readout (`0%` → `100%`, PingFang / --font-sans),
+      //     strictly locked 1:1 to the clockwise arc sweep and fading inward before
+      //     the contracting black disc meets the center.
+      const ringCounterNode = ringCounterRef.current;
+      const ringNumberNode = ringNumberRef.current;
+      if (ringCounterNode && ringNumberNode) {
+        const inU = smootherstep(
+          remap(ms, INTRO_T.ringStart - 20, INTRO_T.ringStart + 160),
+        );
+        const outU = smootherstep(
+          remap(ms, INTRO_T.fillStart, INTRO_T.fillStart + 130),
+        );
+        const alpha = inU * (1 - outU);
+        const visible = alpha > 0.002 && ms < INTRO_T.fillStart + 140;
+        ringCounterNode.style.visibility = visible ? 'visible' : 'hidden';
+        if (visible) {
+          const arcProgress =
+            ms < INTRO_T.ringStart
+              ? 0
+              : ms >= INTRO_T.ringEnd
+                ? 1
+                : ringSweepRef.current !== undefined
+                  ? clamp01(ringSweepRef.current)
+                  : easeRingSweep(
+                      remap(ms, INTRO_T.ringStart, INTRO_T.ringEnd),
+                    );
+          const pct = Math.round(arcProgress * 100);
+          if (lastPctRef.current !== pct) {
+            lastPctRef.current = pct;
+            ringNumberNode.textContent = String(pct);
+          }
+          const scale = lerp(0.92, 1, inU) * lerp(1, 0.84, outU);
+          ringCounterNode.style.opacity = alpha.toFixed(4);
+          ringCounterNode.style.transform = `translate3d(${metrics.centerX.toFixed(2)}px, ${metrics.centerY.toFixed(2)}px, 0) translate3d(-50%, -50%, 0) scale(${scale.toFixed(4)})`;
+        }
+      }
+
       // 3. Header navigation fades in as the mark assembles in its slot.
       const navOpacity = easeNav(remap(ms, INTRO_T.navStart, INTRO_T.navEnd));
       if (usePreviewDock) {
@@ -573,6 +613,7 @@ export function CoexistIntro({
     metricsRef.current = null;
     petalRefs.current = null;
     ringSweepRef.current = undefined;
+    lastPctRef.current = -1;
 
     let elapsedMs = 0;
     let ringClockMs = 0;
@@ -829,6 +870,16 @@ export function CoexistIntro({
           ))}
         </span>
       </p>
+      <span
+        ref={ringCounterRef}
+        className="coexist-intro__ring-counter"
+        aria-hidden="true"
+      >
+        <span ref={ringNumberRef} className="coexist-intro__ring-num">
+          0
+        </span>
+        <span className="coexist-intro__ring-pct">%</span>
+      </span>
       {allowSkip && !isControlled ? (
         <button
           type="button"

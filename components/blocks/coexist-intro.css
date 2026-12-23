@@ -111,6 +111,54 @@
   font-size: clamp(18px, 2.1vw, 22px);
 }
 
+/* Ring-centered real-time loading percentage (unified PingFang / --font-sans). */
+.coexist-intro__ring-counter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-left: 3px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.coexist-intro__ring-num {
+  color: rgb(0 0 0 / 88%);
+  font-size: clamp(14px, 1.25vw, 16px);
+  font-weight: var(--font-weight-medium, 500);
+  letter-spacing: -0.02em;
+}
+
+.coexist-intro__ring-pct {
+  margin-left: 1.5px;
+  color: rgb(0 0 0 / 30%);
+  font-size: clamp(10px, 0.85vw, 11px);
+  font-weight: var(--font-weight-normal, 400);
+  letter-spacing: 0;
+}
+
+.coexist-intro--contained .coexist-intro__ring-counter {
+  padding-left: 2px;
+}
+
+.coexist-intro--contained .coexist-intro__ring-num {
+  font-size: 12px;
+}
+
+.coexist-intro--contained .coexist-intro__ring-pct {
+  margin-left: 1px;
+  font-size: 9px;
+}
+
 /* Flying mark layer sits above SiteQuickActions (z-index: 80) so the mark
    descends smoothly onto the newly opened left socket before handoff. */
 .coexist-intro__flight {

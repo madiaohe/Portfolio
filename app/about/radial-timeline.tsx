@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   useCallback,
@@ -11,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { BufferedImage } from '@/components/ui/buffered-image';
 import {
   ABOUT_CONTACTS,
   ABOUT_MILESTONES,
@@ -1155,13 +1155,16 @@ export function AboutRadialTimeline({
             onPointerDown={(e) => e.stopPropagation()}
           >
             <div className="rt-story__media">
-              <Image
+              <BufferedImage
                 src={activeMilestone.image}
                 alt={activeMilestone.imageAlt[language]}
                 width={960}
                 height={576}
                 sizes="(max-width: 640px) 92vw, 460px"
-                priority
+                preload
+                loading="eager"
+                fetchPriority="high"
+                fillContainer
                 className="rt-story__img"
                 style={{
                   objectPosition: activeMilestone.imagePosition ?? '50% 50%',

@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BufferedImage } from '@/components/ui/buffered-image';
 import { playDialTick, unlockDialAudio } from '@/lib/dial-sound';
 import type { LabSpecimen } from '@/lib/lab';
 import { cn } from '@/lib/utils';
@@ -495,8 +495,10 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
                 : `Launch experiment: ${current.title.en}`
             }
           >
-            <Image
+            <BufferedImage
               key={current.slug}
+              fillContainer
+              shimmerTone={current.slug === 'daxue' ? 'dark' : 'light'}
               className="lb-plate__image"
               data-switched={hasSwitched ? 'true' : 'false'}
               src={current.poster}
@@ -505,7 +507,9 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
               height={900}
               quality={95}
               sizes="(max-width: 639px) 100vw, 680px"
-              priority
+              preload
+              loading="eager"
+              fetchPriority="high"
             />
           </Link>
 

@@ -1,0 +1,115 @@
+/* =====================================================================
+   Editorial Buffered Image (Style 1A)
+   Quiet matte plate + slow diagonal shimmer while fetching/decoding,
+   340ms optical film fade-in on decode, 0ms instant paint on cache hit.
+   ===================================================================== */
+
+.buffered-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--buffered-img-bg, #f2f2f1);
+}
+
+.buffered-img--fill {
+  height: 100%;
+}
+
+.buffered-img--dark {
+  background: #141414;
+}
+
+.buffered-img__media {
+  display: block;
+  opacity: 0;
+  transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.buffered-img[data-state='loaded'] .buffered-img__media {
+  opacity: 1;
+}
+
+.buffered-img[data-state='instant'] .buffered-img__media {
+  opacity: 1;
+  transition: none;
+}
+
+.buffered-img[data-state='error'] .buffered-img__media {
+  opacity: 0;
+  transition: none;
+}
+
+/* Soft diagonal editorial shimmer (GPU transform only, zero layout paint). */
+.buffered-img__shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.buffered-img__shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    rgb(255 255 255 / 0%) 20%,
+    rgb(255 255 255 / 44%) 46%,
+    rgb(255 255 255 / 66%) 50%,
+    rgb(255 255 255 / 44%) 54%,
+    rgb(255 255 255 / 0%) 80%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: buffered-img-shimmer 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.buffered-img--dark .buffered-img__shimmer::after {
+  background: linear-gradient(
+    108deg,
+    rgb(255 255 255 / 0%) 20%,
+    rgb(255 255 255 / 6%) 46%,
+    rgb(255 255 255 / 11%) 50%,
+    rgb(255 255 255 / 6%) 54%,
+    rgb(255 255 255 / 0%) 80%
+  );
+}
+
+.buffered-img[data-state='loaded'] .buffered-img__shimmer,
+.buffered-img[data-state='instant'] .buffered-img__shimmer,
+.buffered-img[data-state='error'] .buffered-img__shimmer {
+  opacity: 0;
+}
+
+.buffered-img[data-state='instant'] .buffered-img__shimmer {
+  transition: none;
+}
+
+.buffered-img[data-state='loaded'] .buffered-img__shimmer::after,
+.buffered-img[data-state='instant'] .buffered-img__shimmer::after,
+.buffered-img[data-state='error'] .buffered-img__shimmer::after {
+  animation: none;
+}
+
+@keyframes buffered-img-shimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buffered-img__media {
+    transition: opacity 160ms ease;
+  }
+
+  .buffered-img__shimmer::after {
+    animation: none;
+    transform: none;
+    opacity: 0;
+  }
+}
