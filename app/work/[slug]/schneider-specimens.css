@@ -365,7 +365,7 @@
 }
 
 .sp-cuts-ledger__row:hover {
-  background: var(--ed-n-50, #f7f7f7);
+  background: var(--editorial-surface, #f7f7f7);
 }
 
 .sp-cuts-ledger__row:focus-visible {

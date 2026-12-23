@@ -1,8 +1,7 @@
 /* =====================================================================
    Project Editorial Sheet — Devouring Details inspired technical manual
-   layout: centered crisp white sheet resting on a #EDEDED desk, flanked
-   by a fixed left optical vernier ruler and margin-confined Braun orange
-   hairline + floating prototype trigger that never crosses body prose.
+   layout: centered editorial reading column flanked by a sticky left
+   text chapter directory and floating prototype trigger.
    ===================================================================== */
 
 .editorial-page {
@@ -56,148 +55,7 @@
   margin: 0;
 }
 
-/* ── Left Optical Vernier Ruler + Margin-Confined Braun Scanline ─────── */
-.editorial-chrome-track {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-}
-
-.editorial-chrome {
-  position: sticky;
-  top: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
-  pointer-events: none;
-}
-
-/* Stage-scoped left vertical tick ruler */
-.editorial-ruler {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  z-index: 42;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 148px;
-  height: 360px;
-  padding-left: 16px;
-  transform: translateY(-50%);
-  pointer-events: auto;
-}
-
-.editorial-ruler__tick-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 1px;
-}
-
-.editorial-ruler__tick {
-  display: block;
-  width: 14px;
-  height: 1px;
-  background: rgb(0 0 0 / 18%);
-  transition:
-    width 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms ease;
-}
-
-.editorial-ruler__tick-row.is-major .editorial-ruler__tick {
-  width: 28px;
-  background: rgb(0 0 0 / 48%);
-}
-
-.editorial-ruler__tick-row.is-active .editorial-ruler__tick {
-  width: 34px;
-  background: var(--editorial-accent);
-}
-
-.editorial-ruler__jump {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 6px 4px 40px;
-  border: 0;
-  background: transparent;
-  color: var(--editorial-muted);
-  font-size: 11.5px;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transform: translate3d(-4px, -50%, 0);
-  opacity: 0;
-  transition:
-    opacity 240ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 180ms ease;
-}
-
-.editorial-ruler__jump-text {
-  padding: 2px 5px;
-  background: var(--editorial-desk);
-}
-
-.editorial-ruler[data-labels-visible='true'] .editorial-ruler__jump,
-.editorial-ruler:hover .editorial-ruler__jump,
-.editorial-ruler:focus-within .editorial-ruler__jump {
-  opacity: 1;
-  transform: translate3d(0, -50%, 0);
-}
-
-/* Extreme dense fallback (e.g. 16+ chapters on compact screens): keep only active label visible until hover/focus. */
-.editorial-ruler[data-dense='true']:not(:hover):not(:focus-within)
-  .editorial-ruler__tick-row:not(.is-active)
-  .editorial-ruler__jump {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.editorial-ruler__tick-row.is-active .editorial-ruler__jump {
-  color: var(--editorial-accent-ink);
-  font-weight: var(--font-weight-medium, 500);
-}
-
-.editorial-ruler__jump:hover {
-  color: var(--editorial-ink);
-}
-
-.editorial-ruler__jump:focus-visible {
-  opacity: 1;
-  transform: translate3d(0, -50%, 0);
-  border-radius: 0;
-  outline: 1.5px solid var(--editorial-accent);
-  outline-offset: 2px;
-}
-
-/* Braun orange progress caret riding along the left optical vernier ruler */
-.editorial-scanline {
-  position: absolute;
-  top: var(--editorial-scan-y, calc(50% - 180px));
-  left: 0;
-  z-index: 41;
-  height: 0;
-  pointer-events: none;
-  will-change: top;
-}
-
-.editorial-scanline__caret {
-  position: absolute;
-  top: -3.5px;
-  left: 6px;
-  width: 0;
-  height: 0;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  border-left: 5px solid var(--editorial-accent);
-}
-
-/* ── Compact Always-Visible Micro-Ruler Directory (Pilot) ────────────── */
+/* ── Sticky Left Text Chapter Directory ──────────────────────────────── */
 .editorial-toc-track {
   position: absolute;
   top: 96px;
@@ -211,9 +69,9 @@
 .editorial-toc {
   position: sticky;
   top: 84px;
-  width: 152px;
-  margin-left: max(20px, calc(50% - var(--editorial-sheet-w) / 2 - 196px));
-  padding-top: 6px;
+  width: 148px;
+  margin-left: max(24px, calc(50% - var(--editorial-sheet-w) / 2 - 180px));
+  padding-top: 0;
   pointer-events: auto;
   transition: top 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -224,49 +82,14 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 }
 
 .editorial-toc__list {
-  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-}
-
-/* Continuous scroll micro-caret aligned with exact tick centers (0.5px .. H-0.5px) */
-.editorial-toc__caret {
-  position: absolute;
-  top: calc(0.5px + var(--editorial-toc-progress, 0) * (100% - 1px));
-  left: -9px;
-  width: 0;
-  height: 0;
-  border-top: 3px solid transparent;
-  border-bottom: 3px solid transparent;
-  border-left: 4px solid var(--editorial-accent);
-  transform: translateY(-50%);
-  pointer-events: none;
-  will-change: top;
-}
-
-.editorial-toc__tick-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 1px;
-}
-
-.editorial-toc__minor-tick {
-  display: block;
-  width: 5px;
-  height: 1px;
-  background: #d4d4d4;
-  pointer-events: none;
+  gap: 2px;
 }
 
 .editorial-toc__item {
-  position: absolute;
-  top: 50%;
-  left: 0;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   width: 100%;
   height: 28px;
   padding: 0;
@@ -278,45 +101,16 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   line-height: 16px;
   text-align: left;
   cursor: pointer;
-  transform: translateY(-50%);
   transition: color 160ms ease;
-}
-
-.editorial-toc__tick-slot {
-  display: flex;
-  align-items: center;
-  width: 18px;
-  flex-shrink: 0;
-}
-
-.editorial-toc__tick {
-  display: block;
-  width: 10px;
-  height: 1px;
-  background: #8a8a8a;
-  transition:
-    width 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms ease;
 }
 
 .editorial-toc__item:hover {
   color: var(--editorial-ink);
 }
 
-.editorial-toc__item:hover .editorial-toc__tick {
-  width: 14px;
-  background: #666666;
-}
-
 .editorial-toc__item.is-active {
   color: var(--editorial-ink);
   font-weight: var(--font-weight-medium, 500);
-}
-
-.editorial-toc__item.is-active .editorial-toc__tick {
-  width: 18px;
-  height: 1.5px;
-  background: var(--editorial-accent);
 }
 
 .editorial-toc__item:focus-visible {
@@ -330,52 +124,7 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   white-space: nowrap;
 }
 
-/* Text-only chapter directory (no ticks/caret) for frameless layout */
-.editorial-toc--plain {
-  width: 140px;
-  margin-left: max(24px, calc(50% - var(--editorial-sheet-w) / 2 - 172px));
-  padding-top: 0;
-}
-
-.editorial-toc__plain-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.editorial-toc__plain-item {
-  display: inline-flex;
-  align-items: center;
-  width: 100%;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #8a8a8a;
-  font-size: 12px;
-  font-weight: var(--font-weight-normal, 400);
-  line-height: 16px;
-  text-align: left;
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-.editorial-toc__plain-item:hover {
-  color: var(--editorial-ink);
-}
-
-.editorial-toc__plain-item.is-active {
-  color: var(--editorial-ink);
-  font-weight: var(--font-weight-medium, 500);
-}
-
-.editorial-toc__plain-item:focus-visible {
-  outline: 1.5px solid var(--editorial-accent);
-  outline-offset: 2px;
-}
-
 @media (max-width: 1279px) {
-  .editorial-chrome-track,
   .editorial-toc-track {
     display: none;
   }
@@ -908,40 +657,6 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
     clamp(56px, 7vw, 96px);
 }
 
-/* Frameless exhibition-paper layout: drops the boxed white sheet and #ededed
-   desk so the column rests directly on the site-wide #fafafa paper canvas. */
-.editorial-page--frameless {
-  --editorial-desk: #fafafa;
-  --editorial-sheet-bg: transparent;
-  --editorial-surface: #f2f2f2;
-}
-
-.editorial-page--frameless .editorial-sheet-wrap {
-  padding-bottom: 0;
-}
-
-.editorial-page--frameless .editorial-sheet {
-  padding: clamp(12px, 1.8vw, 20px) var(--editorial-sheet-pad-x)
-    clamp(64px, 8vw, 112px);
-  background: transparent;
-  box-shadow: none;
-}
-
-.editorial-page--frameless .editorial-specimen__frame,
-.editorial-page--frameless .editorial-photo-plate__mat,
-.editorial-page--frameless .editorial-photo-plate__frame,
-.editorial-page--frameless .editorial-photo-pair__frame,
-.editorial-page--frameless .editorial-points__card,
-.editorial-page--frameless .editorial-verification__card,
-.editorial-page--frameless .rb-slab {
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 5%);
-}
-
-body:has(.editorial-page.editorial-page--frameless)
-  .site-header[data-tone='solid'] {
-  background: color-mix(in srgb, #fafafa 88%, transparent);
-}
-
 .editorial-page--compact .editorial-placard > .editorial-specimen:first-child,
 .editorial-page--compact
   .editorial-placard
@@ -994,6 +709,56 @@ body:has(.editorial-page.editorial-page--frameless)
 .editorial-page--compact .sp-ds-palette[data-theme='dark'] {
   background: #12171a;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+/* Frameless exhibition-paper layout (Filtra, Renbo, Schneider):
+   drops the boxed white sheet and #ededed desk so the column rests
+   directly on the site-wide #fafafa paper canvas. */
+.editorial-page--frameless {
+  --editorial-desk: #fafafa;
+  --editorial-sheet-bg: transparent;
+  --editorial-surface: #f2f2f2;
+}
+
+.editorial-page--frameless .editorial-sheet-wrap {
+  padding-bottom: 0;
+}
+
+.editorial-page--frameless .editorial-sheet {
+  padding: clamp(12px, 1.8vw, 20px) var(--editorial-sheet-pad-x)
+    clamp(64px, 8vw, 112px);
+  background: transparent;
+  box-shadow: none;
+}
+
+.editorial-page--frameless .editorial-specimen__frame,
+.editorial-page--frameless .editorial-photo-plate__mat,
+.editorial-page--frameless .editorial-photo-plate__frame,
+.editorial-page--frameless .editorial-photo-pair__frame,
+.editorial-page--frameless .editorial-points__card,
+.editorial-page--frameless .editorial-verification__card,
+.editorial-page--frameless .sp-ergo-tile,
+.editorial-page--frameless .sp-floor,
+.editorial-page--frameless .sp-cuts,
+.editorial-page--frameless .sp-light,
+.editorial-page--frameless .sp-ds-slab,
+.editorial-page--frameless .fl-slab,
+.editorial-page--frameless .rb-slab {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 5%);
+}
+
+.editorial-page--frameless .sp-ds-palette[data-theme='dark'] {
+  background: #12171a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+.editorial-page--frameless .uf-slab {
+  background-color: var(--editorial-surface);
+}
+
+body:has(.editorial-page.editorial-page--frameless)
+  .site-header[data-tone='solid'] {
+  background: color-mix(in srgb, #fafafa 88%, transparent);
 }
 
 .editorial-page--compact .sp-floor,
@@ -1903,12 +1668,8 @@ body:has(.editorial-page.editorial-page--frameless)
     position: relative;
   }
 
-  .editorial-ruler__tick,
-  .editorial-ruler__jump,
   .editorial-toc,
   .editorial-toc__item,
-  .editorial-toc__plain-item,
-  .editorial-toc__tick,
   .editorial-proto-plate__img,
   .editorial-proto-plate__veil,
   .editorial-proto-plate__cta,

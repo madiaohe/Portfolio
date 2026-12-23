@@ -23,12 +23,10 @@ import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import '../../work/[slug]/project-editorial.css';
 import './writing-editorial.css';
 
-const RULER_CHAPTER_ANCHOR_TOP = 96;
-const RULER_ACTIVE_TOLERANCE_PX = 28;
-const COMPACT_TOC_SUBDIVISIONS = 5; // 5 equal intervals = 4 minor ticks per section segment
-const COMPACT_TOC_TICK_PITCH = 7; // exact 7 px pitch between every adjacent tick (35 px per section)
+const TOC_CHAPTER_ANCHOR_TOP = 96;
+const TOC_ACTIVE_TOLERANCE_PX = 28;
 
-interface RulerStation {
+interface TocStation {
   id: string;
   label: string;
 }
@@ -123,7 +121,7 @@ export function WritingArticle({
     [markdownBody],
   );
 
-  const rulerStations = useMemo<RulerStation[]>(() => {
+  const tocStations = useMemo<TocStation[]>(() => {
     const sectionItems = markdownBody
       ? bodyHeadings.map(({ id, label }) => ({
           id,
@@ -141,19 +139,9 @@ export function WritingArticle({
     ];
   }, [article.blocks, bodyHeadings, language, markdownBody, zh]);
 
-  const compactTocTickCount =
-    rulerStations.length > 1
-      ? (rulerStations.length - 1) * COMPACT_TOC_SUBDIVISIONS + 1
-      : rulerStations.length;
-  const compactTocHeight = Math.max(
-    1,
-    (compactTocTickCount - 1) * COMPACT_TOC_TICK_PITCH + 1,
-  );
-
   const [activeSectionId, setActiveSectionId] = useState<string>('overview');
 
   const stageRef = useRef<HTMLDivElement>(null);
-  const tocListRef = useRef<HTMLDivElement>(null);
   const stationAnchorsRef = useRef<number[]>([]);
   const syncScrollRef = useRef<(() => void) | null>(null);
 
@@ -161,11 +149,11 @@ export function WritingArticle({
     document.title = `${article.title[articleLanguage]} — Xu Xianyu`;
   }, [article.title, articleLanguage]);
 
-  // Measure real heading anchors inside stage so the micro-ruler caret locks onto every section tick.
+  // Measure real heading anchors inside stage for the sticky left chapter directory.
   useEffect(() => {
     let measureRaf = 0;
 
-    const measureRuler = () => {
+    const measureAnchors = () => {
       measureRaf = 0;
       const stageEl = stageRef.current;
       if (!stageEl) return;
@@ -176,19 +164,19 @@ export function WritingArticle({
       const stageScrollEnd = Math.max(1, stageEl.offsetHeight - vh);
 
       const anchors: number[] = [];
-      for (let i = 0; i < rulerStations.length; i += 1) {
+      for (let i = 0; i < tocStations.length; i += 1) {
         if (i === 0) {
           anchors.push(0);
           continue;
         }
-        const el = document.getElementById(rulerStations[i].id);
+        const el = document.getElementById(tocStations[i].id);
         const fallback =
-          (i / Math.max(1, rulerStations.length - 1)) * stageScrollEnd;
+          (i / Math.max(1, tocStations.length - 1)) * stageScrollEnd;
         const raw = el
           ? el.getBoundingClientRect().top +
             window.scrollY -
             stageTop -
-            RULER_CHAPTER_ANCHOR_TOP
+            TOC_CHAPTER_ANCHOR_TOP
           : fallback;
         const clamped = Math.max(0, Math.min(stageScrollEnd, raw));
         const prev = anchors[i - 1] ?? 0;
@@ -200,7 +188,7 @@ export function WritingArticle({
 
     const scheduleMeasure = () => {
       if (!measureRaf) {
-        measureRaf = window.requestAnimationFrame(measureRuler);
+        measureRaf = window.requestAnimationFrame(measureAnchors);
       }
     };
 
@@ -228,9 +216,9 @@ export function WritingArticle({
       resizeObserver?.disconnect();
       window.removeEventListener('resize', scheduleMeasure);
     };
-  }, [rulerStations]);
+  }, [tocStations]);
 
-  // Piecewise-linear rAF scroll sync for the equal-pitch compact micro-ruler directory.
+  // Smooth rAF scroll sync for the sticky left chapter directory.
   useEffect(() => {
     let rafId = 0;
 
@@ -253,46 +241,18 @@ export function WritingArticle({
       const stageScrollY = Math.max(0, Math.min(stageScrollEnd, y - stageTop));
 
       const anchors = stationAnchorsRef.current;
-      let progress = stageScrollY / stageScrollEnd;
-      if (anchors.length >= 2) {
-        const segments = anchors.length - 1;
-        const lastAnchor = anchors[segments];
-        if (stageScrollY >= lastAnchor) {
-          progress = 1;
-        } else {
-          for (let i = 0; i < segments; i += 1) {
-            const startY = anchors[i];
-            const endY = anchors[i + 1];
-            if (stageScrollY <= endY || i === segments - 1) {
-              const span = endY - startY;
-              const local =
-                span > 0
-                  ? Math.max(0, Math.min(1, (stageScrollY - startY) / span))
-                  : 1;
-              progress = (i + local) / segments;
-              break;
-            }
-          }
-        }
-      }
-
-      if (tocListRef.current) {
-        tocListRef.current.style.setProperty(
-          '--editorial-toc-progress',
-          progress.toFixed(4),
-        );
-      }
+      const progress = stageScrollY / stageScrollEnd;
 
       let currentId = 'overview';
-      if (anchors.length === rulerStations.length) {
+      if (anchors.length === tocStations.length) {
         for (let i = 1; i < anchors.length; i += 1) {
-          if (stageScrollY >= anchors[i] - RULER_ACTIVE_TOLERANCE_PX) {
-            currentId = rulerStations[i].id;
+          if (stageScrollY >= anchors[i] - TOC_ACTIVE_TOLERANCE_PX) {
+            currentId = tocStations[i].id;
           }
         }
       }
-      if (progress >= 0.99 && rulerStations.length > 1) {
-        currentId = rulerStations[rulerStations.length - 1].id;
+      if (progress >= 0.99 && tocStations.length > 1) {
+        currentId = tocStations[tocStations.length - 1].id;
       }
       setActiveSectionId((prev) => (prev === currentId ? prev : currentId));
     };
@@ -311,7 +271,7 @@ export function WritingArticle({
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [rulerStations]);
+  }, [tocStations]);
 
   const scrollToSection = (id: string) => {
     const reduce = window.matchMedia(
@@ -335,7 +295,7 @@ export function WritingArticle({
     const targetTop =
       target.getBoundingClientRect().top +
       window.scrollY -
-      RULER_CHAPTER_ANCHOR_TOP;
+      TOC_CHAPTER_ANCHOR_TOP;
     const clampedTop = Math.max(
       stageTop,
       Math.min(stageTop + stageScrollEnd, targetTop),
@@ -369,57 +329,29 @@ export function WritingArticle({
       data-editorial-sheet="true"
       lang={articleLanguage === 'zh' ? 'zh-CN' : 'en'}
     >
-      {/* Foreground detail stage: desk + white sheet + equal-pitch micro-ruler directory */}
+      {/* Foreground detail stage: desk + white sheet + sticky text directory */}
       <div ref={stageRef} className="editorial-stage">
         <div className="editorial-toc-track" aria-hidden="false">
           <nav
             className="editorial-toc"
-            aria-label={zh ? '文章章节刻度目录' : 'Article ruler directory'}
+            aria-label={zh ? '文章章节目录' : 'Article directory'}
           >
-            <div
-              ref={tocListRef}
-              className="editorial-toc__list"
-              style={{ height: `${compactTocHeight}px` }}
-            >
-              <span className="editorial-toc__caret" aria-hidden="true" />
-              {Array.from({ length: compactTocTickCount }, (_, tickIndex) => {
-                const isMajor = tickIndex % COMPACT_TOC_SUBDIVISIONS === 0;
-                const station = isMajor
-                  ? rulerStations[tickIndex / COMPACT_TOC_SUBDIVISIONS]
-                  : undefined;
-                const isActive = station
-                  ? station.id === activeSectionId
-                  : false;
+            <div className="editorial-toc__list">
+              {tocStations.map((station) => {
+                const isActive = station.id === activeSectionId;
                 return (
-                  <div
-                    key={tickIndex}
-                    className={`editorial-toc__tick-row ${station ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
+                  <button
+                    key={station.id}
+                    type="button"
+                    className={`editorial-toc__item${isActive ? ' is-active' : ''}`}
+                    aria-current={isActive ? 'location' : undefined}
+                    title={station.label}
+                    onClick={() => scrollToSection(station.id)}
                   >
-                    {station ? (
-                      <button
-                        type="button"
-                        className={`editorial-toc__item ${isActive ? 'is-active' : ''}`}
-                        aria-current={isActive ? 'location' : undefined}
-                        title={station.label}
-                        onClick={() => scrollToSection(station.id)}
-                      >
-                        <span
-                          className="editorial-toc__tick-slot"
-                          aria-hidden="true"
-                        >
-                          <span className="editorial-toc__tick" />
-                        </span>
-                        <span className="editorial-toc__label">
-                          {station.label}
-                        </span>
-                      </button>
-                    ) : (
-                      <span
-                        className="editorial-toc__minor-tick"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
+                    <span className="editorial-toc__label">
+                      {station.label}
+                    </span>
+                  </button>
                 );
               })}
             </div>
