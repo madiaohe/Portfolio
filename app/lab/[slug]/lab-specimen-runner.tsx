@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, RotateCcw } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { RotateCcw, X } from 'lucide-react';
+import { useCallback, useEffect, useRef } from 'react';
+import { FloatingButton } from '@/components/ui/floating-button';
 import type { LabSpecimen } from '@/lib/lab';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import './lab-specimen-runner.css';
@@ -16,7 +16,6 @@ export function LabSpecimenRunner({ specimen }: { specimen: LabSpecimen }) {
   const zh = language === 'zh';
 
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [labelCollapsed, setLabelCollapsed] = useState(false);
 
   const postToFrame = useCallback((message: Record<string, unknown>) => {
     const win = frameRef.current?.contentWindow;
@@ -78,40 +77,37 @@ export function LabSpecimenRunner({ specimen }: { specimen: LabSpecimen }) {
         style={{ background: specimen.plate }}
       />
 
-      <div className="lab-runner__chrome">
-        <div className="lab-runner__top">
-          <Link href="/lab" className="lab-runner__pill">
-            <ArrowLeft size={14} aria-hidden="true" />
-            <span>{zh ? '返回实验' : 'Back to Lab'}</span>
-          </Link>
-          {specimen.resettable ? (
-            <button
-              type="button"
-              className="lab-runner__pill"
-              onClick={handleReset}
-            >
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>{zh ? '重置' : 'Reset'}</span>
-            </button>
-          ) : null}
-        </div>
-
-        <button
-          type="button"
-          className="lab-runner__pill lab-runner__placard"
-          data-collapsed={labelCollapsed ? 'true' : 'false'}
-          onClick={() => setLabelCollapsed((v) => !v)}
-          aria-expanded={!labelCollapsed}
-        >
-          <span className="lab-runner__number">
-            {zh ? '标本' : 'Specimen'} {specimen.number}
-          </span>
-          <span className="lab-runner__title">{specimen.title[language]}</span>
-          {labelCollapsed ? null : (
-            <span className="lab-runner__hint">{specimen.hint[language]}</span>
-          )}
-        </button>
-      </div>
+      <FloatingButton
+        className="lab-runner__toolbar"
+        placement="fixed"
+        actionLayout="toolbar"
+        persistent
+        label={zh ? '实验工具栏' : 'Lab toolbar'}
+        actionsLabel={zh ? '实验工具栏' : 'Lab toolbar'}
+        actions={[
+          ...(specimen.resettable
+            ? [
+                {
+                  id: 'lab-reset',
+                  position: 'left' as const,
+                  label: zh ? '重置' : 'Reset',
+                  icon: (
+                    <RotateCcw size={17} strokeWidth={1.7} aria-hidden="true" />
+                  ),
+                  onSelect: handleReset,
+                },
+              ]
+            : []),
+          {
+            id: 'lab-close',
+            separatorBefore: Boolean(specimen.resettable),
+            position: 'end' as const,
+            label: zh ? '关闭' : 'Close',
+            icon: <X size={18} strokeWidth={1.7} aria-hidden="true" />,
+            onSelect: returnToIndex,
+          },
+        ]}
+      />
     </main>
   );
 }

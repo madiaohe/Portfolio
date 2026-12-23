@@ -21,6 +21,10 @@ const TICKS_PER_SLOT = 10; // 10 fine subdivisions per primary station (matches 
 const SOUND_STEPS_PER_SLOT = 3; // 2 light ticks + 1 station lock per article interval
 const HALF_TICK_SPAN = 90; // 181 crisp 1px vector ticks spanning ultra-wide screens cleanly
 const TOTAL_TICKS = HALF_TICK_SPAN * 2 + 1;
+const SPRING_LAMBDA = 5.2;
+const DRAG_LAMBDA = 14;
+const WAVE_ATTACK_LAMBDA = 16;
+const WAVE_RELEASE_LAMBDA = 3.2;
 
 function renderBalancedColonTitle(title: string) {
   const match = title.match(/^(.+?[：:])\s*(.+)$/);
@@ -79,12 +83,14 @@ function scheduleTunerSpring(params: {
   introRef: React.RefObject<number>;
   posRef: React.RefObject<number>;
   targetPosRef: React.RefObject<number>;
+  waveEnergyRef: React.RefObject<number>;
   activeIndexRef: React.RefObject<number>;
   hoveredIndexRef: React.RefObject<number | null>;
   hoverProgressRef: React.RefObject<number[]>;
   activeProgressRef: React.RefObject<number[]>;
   articleCountRef: React.RefObject<number>;
   draggingRef: React.RefObject<boolean>;
+  dragMovedRef: React.RefObject<boolean>;
   paintFrame: () => void;
 }) {
   const {
@@ -93,12 +99,14 @@ function scheduleTunerSpring(params: {
     introRef,
     posRef,
     targetPosRef,
+    waveEnergyRef,
     activeIndexRef,
     hoveredIndexRef,
     hoverProgressRef,
     activeProgressRef,
     articleCountRef,
     draggingRef,
+    dragMovedRef,
     paintFrame,
   } = params;
 
@@ -106,15 +114,32 @@ function scheduleTunerSpring(params: {
     const dt = Math.min((now - lastTimeRef.current) / 1000, 0.05);
     lastTimeRef.current = now;
 
+    const prevPos = posRef.current;
     const introDiff = -introRef.current;
     const posDiff = targetPosRef.current - posRef.current;
     const lambdaIntro = 5.4;
-    const lambdaPos = draggingRef.current ? 24 : 9.4;
+    const lambdaPos = draggingRef.current ? DRAG_LAMBDA : SPRING_LAMBDA;
     const hoverAlpha = 1 - Math.exp(-11.5 * dt);
     const activeAlpha = 1 - Math.exp(-10.5 * dt);
 
     introRef.current += introDiff * (1 - Math.exp(-lambdaIntro * dt));
     posRef.current += posDiff * (1 - Math.exp(-lambdaPos * dt));
+
+    const speed = dt > 0.0001 ? Math.abs(posRef.current - prevPos) / dt : 0;
+    const activeDrag = draggingRef.current && dragMovedRef.current;
+    const waveDrive =
+      introRef.current < 0.05
+        ? Math.min(1, Math.max(speed / 0.72, activeDrag ? 0.72 : 0))
+        : 0;
+    const envLambda =
+      waveDrive > waveEnergyRef.current
+        ? WAVE_ATTACK_LAMBDA
+        : WAVE_RELEASE_LAMBDA;
+    waveEnergyRef.current +=
+      (waveDrive - waveEnergyRef.current) * (1 - Math.exp(-envLambda * dt));
+    if (waveDrive === 0 && waveEnergyRef.current < 0.002) {
+      waveEnergyRef.current = 0;
+    }
 
     const count = articleCountRef.current;
     const hoverArr = hoverProgressRef.current;
@@ -140,11 +165,13 @@ function scheduleTunerSpring(params: {
     if (
       !draggingRef.current &&
       springsSettled &&
+      waveEnergyRef.current < 0.002 &&
       Math.abs(introRef.current) < 0.001 &&
       Math.abs(posDiff) < 0.001
     ) {
       introRef.current = 0;
       posRef.current = targetPosRef.current;
+      waveEnergyRef.current = 0;
       for (let i = 0; i < count; i += 1) {
         hoverArr[i] = hoveredIndexRef.current === i ? 1 : 0;
         activeArr[i] = activeIndexRef.current === i ? 1 : 0;
@@ -177,6 +204,7 @@ export function WritingTuner({
   const stageRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const tickRefs = useRef<(SVGLineElement | null)[]>([]);
+  const centerSweepRef = useRef<SVGLineElement>(null);
   const centerIndexRef = useRef<SVGLineElement>(null);
   const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const labelContentRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -185,6 +213,7 @@ export function WritingTuner({
   const introRef = useRef(1);
   const posRef = useRef(0); // continuous slot index currently beneath center needle
   const targetPosRef = useRef(0);
+  const waveEnergyRef = useRef(0);
   const lastSoundTickRef = useRef(0);
   const activeIndexRef = useRef(0);
   const hoveredIndexRef = useRef<number | null>(null);
@@ -265,6 +294,11 @@ export function WritingTuner({
     const majorUpActive = 36;
     const hoverUpBoost = 7;
 
+    const waveEnergy = waveEnergyRef.current;
+    const waveSigma = tickPitch * 3.4;
+    const twoWaveSigmaSq = 2 * waveSigma * waveSigma;
+    const waveCutoff = waveSigma * 4;
+
     for (let i = 0; i < TOTAL_TICKS; i += 1) {
       const line = tickRefs.current[i];
       if (!line) continue;
@@ -292,11 +326,16 @@ export function WritingTuner({
       const activeT = isMajor ? (activeArr[slotIdx] ?? 0) : 0;
       const accentT = isMajor ? Math.min(1, Math.max(activeT, hoverT)) : 0;
 
+      const waveG =
+        waveEnergy > 0.002 && absDx < waveCutoff
+          ? Math.exp(-(dx * dx) / twoWaveSigmaSq) * waveEnergy
+          : 0;
+
       const baseOpacity = isMajor
         ? lerp(0.85, 1, accentT)
         : isEmptySlot
-          ? 0.42
-          : 0.17;
+          ? Math.min(0.88, 0.42 + 0.42 * waveG)
+          : Math.min(0.84, 0.17 + 0.56 * waveG);
       const opacity = baseOpacity * edgeFade * introTickAlpha;
 
       if (opacity <= 0.004) {
@@ -307,14 +346,14 @@ export function WritingTuner({
       const downLen = isMajor
         ? lerp(majorDown, 16, activeT)
         : isEmptySlot
-          ? emptyDown
-          : minorDown;
+          ? emptyDown + 3.5 * waveG
+          : minorDown + 4.5 * waveG;
       const upLen = isMajor
         ? lerp(majorUpBase, majorUpActive, activeT) +
           hoverT * (1 - activeT) * hoverUpBoost
         : isEmptySlot
-          ? emptyUp
-          : 0;
+          ? emptyUp + 16 * waveG
+          : 24 * waveG;
 
       const x = cx + dx;
       const strokeWidth = isMajor
@@ -328,6 +367,25 @@ export function WritingTuner({
       line.setAttribute('stroke', isMajor ? mixTunerColor(accentT) : '#171717');
       line.setAttribute('stroke-width', strokeWidth.toFixed(2));
       line.setAttribute('stroke-opacity', opacity.toFixed(3));
+    }
+
+    // Center Braun-orange sweep needle that illuminates smoothly while tuning,
+    // fading out whenever an article station needle is already sitting on center.
+    const centerSweep = centerSweepRef.current;
+    if (centerSweep) {
+      let minMajorDx = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < articles.length; i += 1) {
+        const d = Math.abs((i - pos) * slotPitch);
+        if (d < minMajorDx) minMajorDx = d;
+      }
+      const separation = Math.max(0, Math.min(1, (minMajorDx - 3) / 14));
+      const sweepAlpha =
+        Math.min(1, waveEnergy * 1.45) * separation * introIndexAlpha;
+      centerSweep.setAttribute('x1', cx.toFixed(2));
+      centerSweep.setAttribute('y1', (axisY - 32).toFixed(2));
+      centerSweep.setAttribute('x2', cx.toFixed(2));
+      centerSweep.setAttribute('y2', (axisY + 16).toFixed(2));
+      centerSweep.setAttribute('stroke-opacity', sweepAlpha.toFixed(3));
     }
 
     // Fixed center Braun-orange lower reference notch beneath the scale baseline.
@@ -379,6 +437,7 @@ export function WritingTuner({
   const snapSpringsImmediate = useCallback(() => {
     introRef.current = 0;
     posRef.current = targetPosRef.current;
+    waveEnergyRef.current = 0;
     const count = articleCountRef.current;
     syncSpringArray(hoverProgressRef.current, count);
     syncSpringArray(activeProgressRef.current, count);
@@ -402,12 +461,14 @@ export function WritingTuner({
       introRef,
       posRef,
       targetPosRef,
+      waveEnergyRef,
       activeIndexRef,
       hoveredIndexRef,
       hoverProgressRef,
       activeProgressRef,
       articleCountRef,
       draggingRef,
+      dragMovedRef,
       paintFrame,
     });
   }, [paintFrame, snapSpringsImmediate]);
@@ -676,6 +737,13 @@ export function WritingTuner({
               strokeLinecap="butt"
             />
           ))}
+          <line
+            ref={centerSweepRef}
+            stroke="var(--wt-accent, #ff670d)"
+            strokeWidth="1.5"
+            strokeOpacity="0"
+            strokeLinecap="butt"
+          />
           <line
             ref={centerIndexRef}
             stroke="var(--wt-accent, #ff670d)"

@@ -24,9 +24,13 @@ const TOTAL_TICKS = 120; // 3° per fine tick around a crisp 360° optical dial
 const SLOT_COUNT = 12; // 12 primary stations around the ring (every 10 ticks / 30°)
 const TICKS_PER_SLOT = TOTAL_TICKS / SLOT_COUNT;
 const DEG_PER_TICK = 360 / TOTAL_TICKS;
+const DEG_PER_SLOT = TICKS_PER_SLOT * DEG_PER_TICK;
 const SOUND_STEPS_PER_SLOT = 3; // every 10° (2 light ticks + 1 station lock per 30° milestone)
-const DEG_PER_SOUND_STEP =
-  (TICKS_PER_SLOT * DEG_PER_TICK) / SOUND_STEPS_PER_SLOT;
+const DEG_PER_SOUND_STEP = DEG_PER_SLOT / SOUND_STEPS_PER_SLOT;
+const SPRING_LAMBDA = 5.2;
+const DRAG_LAMBDA = 14;
+const WAVE_ATTACK_LAMBDA = 16;
+const WAVE_RELEASE_LAMBDA = 3.2;
 const COPY_FEEDBACK_MS = 1800;
 
 type ContactKey = (typeof ABOUT_CONTACTS)[number]['key'];
@@ -130,6 +134,24 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+function formatClockTime(date: Date): string {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const ss = String(date.getSeconds()).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function formatClockTimezone(date: Date): string {
+  const totalMinutes = -date.getTimezoneOffset();
+  const sign = totalMinutes >= 0 ? '+' : '-';
+  const abs = Math.abs(totalMinutes);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return m === 0
+    ? `UTC${sign}${h}`
+    : `UTC${sign}${h}:${String(m).padStart(2, '0')}`;
+}
+
 function scheduleRadialSpring(params: {
   rafRef: React.RefObject<number | null>;
   lastTimeRef: React.RefObject<number>;
@@ -138,6 +160,7 @@ function scheduleRadialSpring(params: {
   targetZoomRef: React.RefObject<number>;
   rotRef: React.RefObject<number>;
   targetRotRef: React.RefObject<number>;
+  waveEnergyRef: React.RefObject<number>;
   modeRef: React.RefObject<'overview' | 'focused'>;
   activeIndexRef: React.RefObject<number>;
   hoveredIndexRef: React.RefObject<number | null>;
@@ -145,6 +168,7 @@ function scheduleRadialSpring(params: {
   activeProgressRef: React.RefObject<number[]>;
   milestoneCountRef: React.RefObject<number>;
   draggingRef: React.RefObject<boolean>;
+  dragMovedRef: React.RefObject<boolean>;
   paintFrame: () => void;
 }) {
   const {
@@ -155,6 +179,7 @@ function scheduleRadialSpring(params: {
     targetZoomRef,
     rotRef,
     targetRotRef,
+    waveEnergyRef,
     modeRef,
     activeIndexRef,
     hoveredIndexRef,
@@ -162,6 +187,7 @@ function scheduleRadialSpring(params: {
     activeProgressRef,
     milestoneCountRef,
     draggingRef,
+    dragMovedRef,
     paintFrame,
   } = params;
 
@@ -169,18 +195,38 @@ function scheduleRadialSpring(params: {
     const dt = Math.min((now - lastTimeRef.current) / 1000, 0.05);
     lastTimeRef.current = now;
 
+    const prevRot = rotRef.current;
     const introDiff = -introRef.current;
     const zoomDiff = targetZoomRef.current - zoomRef.current;
     const rotDiff = targetRotRef.current - rotRef.current;
     const lambdaIntro = modeRef.current === 'focused' ? 12 : 5.4;
     const lambdaZoom = 8.8;
-    const lambdaRot = draggingRef.current ? 24 : 9.4;
+    const lambdaRot = draggingRef.current ? DRAG_LAMBDA : SPRING_LAMBDA;
     const hoverAlpha = 1 - Math.exp(-11.5 * dt);
     const activeAlpha = 1 - Math.exp(-10.5 * dt);
 
     introRef.current += introDiff * (1 - Math.exp(-lambdaIntro * dt));
     zoomRef.current += zoomDiff * (1 - Math.exp(-lambdaZoom * dt));
     rotRef.current += rotDiff * (1 - Math.exp(-lambdaRot * dt));
+
+    // Convert angular rotation speed into slot-units/s so the focused-arc wave
+    // shares the exact oil-damped dynamics of /writing and /lab.
+    const slotSpeed =
+      dt > 0.0001 ? Math.abs(rotRef.current - prevRot) / dt / DEG_PER_SLOT : 0;
+    const activeDrag = draggingRef.current && dragMovedRef.current;
+    const waveDrive =
+      introRef.current < 0.05 && zoomRef.current > 0.35
+        ? Math.min(1, Math.max(slotSpeed / 0.72, activeDrag ? 0.72 : 0))
+        : 0;
+    const envLambda =
+      waveDrive > waveEnergyRef.current
+        ? WAVE_ATTACK_LAMBDA
+        : WAVE_RELEASE_LAMBDA;
+    waveEnergyRef.current +=
+      (waveDrive - waveEnergyRef.current) * (1 - Math.exp(-envLambda * dt));
+    if (waveDrive === 0 && waveEnergyRef.current < 0.002) {
+      waveEnergyRef.current = 0;
+    }
 
     const count = milestoneCountRef.current;
     const hoverArr = hoverProgressRef.current;
@@ -207,6 +253,7 @@ function scheduleRadialSpring(params: {
     if (
       !draggingRef.current &&
       springsSettled &&
+      waveEnergyRef.current < 0.002 &&
       Math.abs(introRef.current) < 0.001 &&
       Math.abs(zoomDiff) < 0.001 &&
       Math.abs(rotDiff) < 0.02
@@ -214,6 +261,7 @@ function scheduleRadialSpring(params: {
       introRef.current = 0;
       zoomRef.current = targetZoomRef.current;
       rotRef.current = targetRotRef.current;
+      waveEnergyRef.current = 0;
       for (let i = 0; i < count; i += 1) {
         hoverArr[i] = hoveredIndexRef.current === i ? 1 : 0;
         activeArr[i] =
@@ -250,6 +298,8 @@ export function AboutRadialTimeline({
   const stageRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const tickRefs = useRef<(SVGLineElement | null)[]>([]);
+  const centerSweepRef = useRef<SVGLineElement>(null);
+  const centerIndexRef = useRef<SVGLineElement>(null);
   const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const labelContentRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const clockGroupRef = useRef<SVGGElement>(null);
@@ -258,6 +308,9 @@ export function AboutRadialTimeline({
   const secondHandRef = useRef<SVGLineElement>(null);
   const pivotOuterRef = useRef<SVGCircleElement>(null);
   const pivotInnerRef = useRef<SVGCircleElement>(null);
+  const digitalTimeRef = useRef<HTMLSpanElement>(null);
+  const digitalTzRef = useRef<HTMLSpanElement>(null);
+  const lastDigitalSecRef = useRef<string>('');
   const copyTimerRef = useRef<number | null>(null);
 
   // Continuous spring state driven via rAF without re-rendering React each frame.
@@ -266,6 +319,7 @@ export function AboutRadialTimeline({
   const targetZoomRef = useRef(0);
   const rotRef = useRef(0);
   const targetRotRef = useRef(0);
+  const waveEnergyRef = useRef(0);
   const lastSoundTickRef = useRef(0);
   const modeRef = useRef<'overview' | 'focused'>('overview');
   const activeIndexRef = useRef(0);
@@ -317,8 +371,23 @@ export function AboutRadialTimeline({
     [],
   );
 
+  const syncDigitalClock = useCallback((now: Date) => {
+    const timeStr = formatClockTime(now);
+    if (timeStr === lastDigitalSecRef.current) return;
+    lastDigitalSecRef.current = timeStr;
+    if (digitalTimeRef.current) {
+      digitalTimeRef.current.textContent = timeStr;
+    }
+    if (digitalTzRef.current && !digitalTzRef.current.textContent) {
+      digitalTzRef.current.textContent = formatClockTimezone(now);
+    }
+  }, []);
+
   // Paint live analog hour, minute, and Braun-orange second hands at the dial center.
   const paintClockHands = useCallback(() => {
+    const now = new Date();
+    syncDigitalClock(now);
+
     const group = clockGroupRef.current;
     if (!group) return;
 
@@ -346,7 +415,6 @@ export function AboutRadialTimeline({
     const minorIn = lerp(12, 16, zoom);
     const dialR = Math.max(48, radius - minorIn);
 
-    const now = new Date();
     const rawSec = reducedMotionRef.current
       ? now.getSeconds()
       : now.getSeconds() + now.getMilliseconds() / 1000;
@@ -408,7 +476,7 @@ export function AboutRadialTimeline({
     }
 
     group.setAttribute('opacity', clockOpacity.toFixed(3));
-  }, []);
+  }, [syncDigitalClock]);
 
   // Render all 120 vector ticks and upright horizontal milestone buttons at exact geometry.
   const paintFrame = useCallback(() => {
@@ -458,6 +526,11 @@ export function AboutRadialTimeline({
     const hoverOutBoost = lerp(7, 6, zoom);
     const showEmptySlots = milestones.length <= SLOT_COUNT;
 
+    const waveEnergy = waveEnergyRef.current * zoom;
+    const waveSigmaDeg = DEG_PER_TICK * 3.4;
+    const twoWaveSigmaSq = 2 * waveSigmaDeg * waveSigmaDeg;
+    const waveCutoffDeg = waveSigmaDeg * 4;
+
     for (let i = 0; i < TOTAL_TICKS; i += 1) {
       const line = tickRefs.current[i];
       if (!line) continue;
@@ -473,6 +546,11 @@ export function AboutRadialTimeline({
       const worldDeg = normalizeSignedDeg(i * DEG_PER_TICK + rot);
       const absDeg = Math.abs(worldDeg);
 
+      const waveG =
+        waveEnergy > 0.002 && absDeg < waveCutoffDeg
+          ? Math.exp(-(worldDeg * worldDeg) / twoWaveSigmaSq) * waveEnergy
+          : 0;
+
       // In focused arc mode, softly taper distant ticks away from the visible upper horizon.
       let opacity = isMajor
         ? lerp(0.85, 1, accentT)
@@ -485,8 +563,8 @@ export function AboutRadialTimeline({
         const focusedAlpha = isMajor
           ? lerp(0.82 * focusFade, 1, accentT)
           : isEmptySlot
-            ? 0.38 * focusFade
-            : 0.19 * focusFade;
+            ? Math.min(0.88, (0.38 + 0.44 * waveG) * focusFade)
+            : Math.min(0.84, (0.19 + 0.56 * waveG) * focusFade);
         opacity = lerp(opacity, focusedAlpha, zoom);
       }
 
@@ -501,13 +579,17 @@ export function AboutRadialTimeline({
       const cosA = Math.cos(rad);
       const sinA = Math.sin(rad);
 
-      const innerLen = isMajor ? majorIn : isEmptySlot ? emptyIn : minorIn;
+      const innerLen = isMajor
+        ? majorIn
+        : isEmptySlot
+          ? emptyIn + 3.5 * waveG
+          : minorIn + 4.5 * waveG;
       const outerLen = isMajor
         ? lerp(majorOutBase, majorOutActive, activeT) +
           hoverT * (1 - activeT) * hoverOutBoost
         : isEmptySlot
-          ? emptyOut
-          : 0;
+          ? emptyOut + 15 * waveG
+          : 24 * waveG;
 
       const r1 = radius - innerLen;
       const r2 = radius + outerLen;
@@ -522,6 +604,36 @@ export function AboutRadialTimeline({
       line.setAttribute('stroke', isMajor ? mixDialColor(accentT) : '#171717');
       line.setAttribute('stroke-width', strokeWidth.toFixed(2));
       line.setAttribute('stroke-opacity', opacity.toFixed(3));
+    }
+
+    // Fixed 12 o'clock Braun-orange sweep needle & reference notch in focused arc mode,
+    // fading out whenever a milestone needle is already locked at 12 o'clock.
+    const topY = cy - radius;
+    const focusedIndexVis =
+      zoom <= 0.45 ? 0 : Math.min(1, (zoom - 0.45) / 0.45) * introRingAlpha;
+    const centerSweep = centerSweepRef.current;
+    if (centerSweep) {
+      let minMajorDeg = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < layout.length; i += 1) {
+        const d = Math.abs(normalizeSignedDeg(layout[i].angleDeg + rot));
+        if (d < minMajorDeg) minMajorDeg = d;
+      }
+      const separation = Math.max(0, Math.min(1, (minMajorDeg - 0.6) / 3));
+      const sweepAlpha =
+        Math.min(1, waveEnergy * 1.45) * separation * focusedIndexVis;
+      centerSweep.setAttribute('x1', cx.toFixed(2));
+      centerSweep.setAttribute('y1', (topY - 32).toFixed(2));
+      centerSweep.setAttribute('x2', cx.toFixed(2));
+      centerSweep.setAttribute('y2', (topY + 16).toFixed(2));
+      centerSweep.setAttribute('stroke-opacity', sweepAlpha.toFixed(3));
+    }
+    const centerIndex = centerIndexRef.current;
+    if (centerIndex) {
+      centerIndex.setAttribute('x1', cx.toFixed(2));
+      centerIndex.setAttribute('y1', (topY + 23).toFixed(2));
+      centerIndex.setAttribute('x2', cx.toFixed(2));
+      centerIndex.setAttribute('y2', (topY + 31).toFixed(2));
+      centerIndex.setAttribute('stroke-opacity', focusedIndexVis.toFixed(3));
     }
 
     // Position upright horizontal milestone buttons just outside their radial pointer tip.
@@ -576,6 +688,7 @@ export function AboutRadialTimeline({
     introRef.current = 0;
     zoomRef.current = targetZoomRef.current;
     rotRef.current = targetRotRef.current;
+    waveEnergyRef.current = 0;
     const count = milestoneCountRef.current;
     syncSpringArray(hoverProgressRef.current, count);
     syncSpringArray(activeProgressRef.current, count);
@@ -602,6 +715,7 @@ export function AboutRadialTimeline({
       targetZoomRef,
       rotRef,
       targetRotRef,
+      waveEnergyRef,
       modeRef,
       activeIndexRef,
       hoveredIndexRef,
@@ -609,9 +723,18 @@ export function AboutRadialTimeline({
       activeProgressRef,
       milestoneCountRef,
       draggingRef,
+      dragMovedRef,
       paintFrame,
     });
   }, [paintFrame, snapSpringsImmediate]);
+
+  // Keep digital time & timezone readout ticking smoothly in all modes.
+  useEffect(() => {
+    const update = () => syncDigitalClock(new Date());
+    update();
+    const timer = window.setInterval(update, 500);
+    return () => window.clearInterval(timer);
+  }, [syncDigitalClock]);
 
   // Drive smooth real-time analog clock sweep while in 360° Overview mode.
   useEffect(() => {
@@ -931,6 +1054,20 @@ export function AboutRadialTimeline({
               strokeLinecap="butt"
             />
           ))}
+          <line
+            ref={centerSweepRef}
+            stroke="var(--rt-accent, #ff670d)"
+            strokeWidth="1.5"
+            strokeOpacity="0"
+            strokeLinecap="butt"
+          />
+          <line
+            ref={centerIndexRef}
+            stroke="var(--rt-accent, #ff670d)"
+            strokeWidth="1.35"
+            strokeOpacity="0"
+            strokeLinecap="butt"
+          />
           <g ref={clockGroupRef} opacity="0">
             <line
               ref={hourHandRef}
@@ -1091,6 +1228,18 @@ export function AboutRadialTimeline({
             ) : null}
           </article>
         </section>
+
+        {/* Live local time + UTC offset shown beneath the 360° clock */}
+        <div
+          className="rt-clock-readout"
+          data-visible={!isFocused ? 'true' : 'false'}
+          aria-hidden={isFocused}
+          aria-label={zh ? '当前时间与时区' : 'Local time and timezone'}
+        >
+          <span ref={digitalTimeRef} className="rt-clock-readout__time" />
+          <span className="rt-clock-readout__sep" aria-hidden="true" />
+          <span ref={digitalTzRef} className="rt-clock-readout__tz" />
+        </div>
       </div>
     </main>
   );

@@ -312,29 +312,6 @@
                 vines[i].draw();
             }
 
-            // 显影春日诗篇
-            if (springProgress > 0.5) {
-                let textAlpha = (springProgress - 0.5) * 2; // 0.5 到 1 之间渐显
-                ctx.fillStyle = `rgba(80, 110, 90, ${textAlpha})`; // 深沉的春日绿
-                
-                // 响应式字体大小
-                let fontSizeTitle = Math.min(40, width / 12);
-                let fontSizeSub = Math.min(20, width / 25);
-                
-                ctx.textAlign = 'center';
-                
-                // 将文字继续向上移，大约距离顶部 12% 的位置，避开高枝
-                let textY = height * 0.12;
-                
-                // 设置诗篇字体（尝试使用更优雅的衬线体或楷体）
-                ctx.font = `${fontSizeTitle}px "Georgia", "Times New Roman", "KaiTi", "楷体", serif`;
-                ctx.fillText("春风拂过，记忆生花", width / 2, textY);
-                
-                ctx.font = `${fontSizeSub}px "Georgia", "Times New Roman", "KaiTi", "楷体", serif`;
-                ctx.fillStyle = `rgba(100, 130, 110, ${textAlpha * 0.8})`;
-                ctx.fillText("原来的冰冷，都在此刻化作了生命的养分", width / 2, textY + 45);
-            }
-
             requestAnimationFrame(animate);
         }
 

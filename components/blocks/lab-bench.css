@@ -1,8 +1,8 @@
 /* =====================================================================
-   Lab Index — Quiet Static Plate + Full-Width Bottom Braun Master Scale
+   Lab Index — Quiet Static Plate + Centered Sliding Braun Master Scale
    Matches /writing and /about instrument craft: #fafafa exhibition paper,
    unadorned static plate with title & note below, full-width graduated
-   bottom ruler with numbered major stations and sliding signal-orange cursor.
+   bottom ruler sliding smoothly beneath a fixed center signal-orange needle.
    ===================================================================== */
 
 .lab-bench-page {
@@ -37,7 +37,7 @@ body:has(.lab-bench-page) .site-header[data-tone='solid'] {
 }
 
 .lab-bench-page[data-dragging='true'] {
-  cursor: ew-resize;
+  cursor: grabbing;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -57,7 +57,7 @@ body:has(.lab-bench-page) .site-header[data-tone='solid'] {
 .lb-specimen {
   width: min(
     680px,
-    calc((100svh - 336px) * 1.6),
+    calc((100svh - 350px) * 1.6),
     calc(100vw - clamp(40px, 8vw, 96px))
   );
   min-width: min(300px, calc(100vw - 40px));
@@ -156,7 +156,7 @@ body:has(.lab-bench-page) .site-header[data-tone='solid'] {
   line-height: 1.84;
 }
 
-/* ── Bottom Full-Width Horizontal Master Scale ───────────────────────── */
+/* ── Bottom Full-Width Sliding Horizontal Master Scale ───────────────── */
 .lb-ruler {
   position: relative;
   width: 100%;
@@ -165,13 +165,39 @@ body:has(.lab-bench-page) .site-header[data-tone='solid'] {
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
-  cursor: ew-resize;
+  cursor: grab;
+}
+
+.lab-bench-page[data-dragging='true'] .lb-ruler {
+  cursor: grabbing;
 }
 
 .lb-ruler__stations {
   position: relative;
   width: 100%;
   height: 28px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+.lb-ruler__stations-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
 }
 
 .lb-ruler__station {
@@ -205,7 +231,7 @@ body:has(.lab-bench-page) .site-header[data-tone='solid'] {
 .lb-ruler__track {
   position: relative;
   width: 100%;
-  height: 32px;
+  height: 52px;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(
     to right,
@@ -223,24 +249,32 @@ body:has(.lab-bench-page) .site-header[data-tone='solid'] {
   );
 }
 
-.lb-ruler__svg {
-  display: block;
+.lb-ruler__svg-track {
+  position: relative;
   width: 100%;
-  height: 32px;
+  height: 100%;
+  will-change: transform;
+}
+
+.lb-ruler__svg {
+  position: absolute;
+  top: 0;
+  display: block;
+  height: 52px;
   color: var(--lb-ink);
   pointer-events: none;
 }
 
 .lb-ruler__needle {
   position: absolute;
-  top: 2px;
-  left: -0.75px;
+  top: 6px;
+  left: 50%;
   z-index: 2;
   width: 1.5px;
-  height: 28px;
+  height: 40px;
   background: var(--lb-accent);
+  transform: translateX(-50%);
   pointer-events: none;
-  will-change: transform;
 }
 
 /* ── Mobile ──────────────────────────────────────────────────────────── */

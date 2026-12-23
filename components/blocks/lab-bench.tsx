@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playDialTick, unlockDialAudio } from '@/lib/dial-sound';
 import type { LabSpecimen } from '@/lib/lab';
 import { cn } from '@/lib/utils';
@@ -11,9 +11,25 @@ import './lab-bench.css';
 
 const TICKS_PER_SLOT = 10;
 const SOUND_STEPS_PER_SLOT = 3;
-const SPRING_LAMBDA = 10.5;
-const DRAG_LAMBDA = 24;
-const WHEEL_COOLDOWN_MS = 240;
+const SPRING_LAMBDA = 5.2;
+const DRAG_LAMBDA = 14;
+const WHEEL_COOLDOWN_MS = 260;
+const SVG_HEIGHT = 52;
+const TICK_CENTER_Y = 32;
+const WAVE_ATTACK_LAMBDA = 16;
+const WAVE_RELEASE_LAMBDA = 3.2;
+
+type TickKind = 'station' | 'major' | 'half' | 'minor';
+
+const TICK_STYLE: Record<
+  TickKind,
+  { height: number; opacity: number; maxBoost: number; opacityBoost: number }
+> = {
+  station: { height: 20, opacity: 0.85, maxBoost: 9, opacityBoost: 0.1 },
+  major: { height: 13, opacity: 0.3, maxBoost: 18, opacityBoost: 0.48 },
+  half: { height: 10, opacity: 0.22, maxBoost: 21, opacityBoost: 0.52 },
+  minor: { height: 7, opacity: 0.16, maxBoost: 24, opacityBoost: 0.56 },
+};
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -36,7 +52,10 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
 
   const pageRef = useRef<HTMLElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
-  const needleRef = useRef<HTMLDivElement>(null);
+  const stationsTrackRef = useRef<HTMLDivElement>(null);
+  const svgTrackRef = useRef<HTMLDivElement>(null);
+  const tickRefs = useRef<(SVGLineElement | null)[]>([]);
+  const tickLiftedRef = useRef<boolean[]>([]);
 
   const [rulerWidth, setRulerWidth] = useState(0);
   const [active, setActive] = useState(0);
@@ -45,6 +64,7 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
   const motionRef = useRef({
     pos: 0,
     target: 0,
+    waveEnergy: 0,
     active: 0,
     lastSoundStep: 0,
     interacted: false,
@@ -193,7 +213,7 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
     return () => page.removeEventListener('wheel', onWheel);
   }, [count]);
 
-  // Horizontal pointer drag on the bottom ruler to scrub the orange vernier cursor.
+  // Natural 1:1 horizontal drag on the sliding ruler under the fixed center needle.
   useEffect(() => {
     const ruler = rulerRef.current;
     if (!ruler) return;
@@ -218,7 +238,8 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
           setDragging(true);
         }
         if (!s.dragMoved) return;
-        s.target = clamp(s.dragStartTarget + dx / pitch, -0.2, count - 1 + 0.2);
+        // Dragging left pulls higher-numbered stations into the center needle.
+        s.target = clamp(s.dragStartTarget - dx / pitch, -0.2, count - 1 + 0.2);
       };
 
       const onUp = () => {
@@ -244,26 +265,82 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
   }, [count]);
 
   const slotPitch = getSlotPitch(rulerWidth || 1280);
+  const tickPitch = slotPitch / TICKS_PER_SLOT;
   const centerX = rulerWidth / 2;
-  const firstStationX = centerX - ((count - 1) * slotPitch) / 2;
 
-  // Spring-damped vernier cursor animation loop with Braun mechanical detent sound.
+  // Pre-build a generous continuous ruler spanning well past both edges
+  // across the entire slide range [0 .. count - 1], animated via single GPU transform.
+  const marginTicks =
+    rulerWidth > 0 ? Math.ceil((rulerWidth * 0.7) / tickPitch) : 0;
+  const startIdx = -marginTicks;
+  const endIdx = Math.max(0, count - 1) * TICKS_PER_SLOT + marginTicks;
+  const svgLeftX = centerX + startIdx * tickPitch;
+  const svgTotalWidth = Math.max(0, (endIdx - startIdx) * tickPitch);
+
+  const ticks = useMemo(() => {
+    const list: {
+      idx: number;
+      x: number;
+      kind: TickKind;
+    }[] = [];
+    if (rulerWidth <= 0) return list;
+    for (let idx = startIdx; idx <= endIdx; idx += 1) {
+      const isTen = idx % TICKS_PER_SLOT === 0;
+      const stationIdx = idx / TICKS_PER_SLOT;
+      const isStation = isTen && stationIdx >= 0 && stationIdx < count;
+      const isHalf = !isTen && Math.abs(idx) % (TICKS_PER_SLOT / 2) === 0;
+      list.push({
+        idx,
+        x: (idx - startIdx) * tickPitch,
+        kind: isStation
+          ? 'station'
+          : isTen
+            ? 'major'
+            : isHalf
+              ? 'half'
+              : 'minor',
+      });
+    }
+    return list;
+  }, [count, endIdx, rulerWidth, startIdx, tickPitch]);
+
+  // Silky GPU sliding loop + velocity-driven bell-curve ripple under center needle.
   useEffect(() => {
     if (rulerWidth <= 0) return;
+    tickLiftedRef.current.length = ticks.length;
+    tickLiftedRef.current.fill(false);
+
     let raf = 0;
     let last = performance.now();
+    const sigma = tickPitch * 3.4;
+    const twoSigmaSq = 2 * sigma * sigma;
+    const waveCutoff = sigma * 4;
 
     const paint = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
       const s = motionRef.current;
+      const prevPos = s.pos;
 
       if (s.reduced) {
         s.pos = s.target;
+        s.waveEnergy = 0;
       } else {
         const lambda = s.dragging ? DRAG_LAMBDA : SPRING_LAMBDA;
         s.pos += (s.target - s.pos) * (1 - Math.exp(-lambda * dt));
-        if (Math.abs(s.target - s.pos) < 0.0008) s.pos = s.target;
+        if (Math.abs(s.target - s.pos) < 0.0005) s.pos = s.target;
+
+        const speed = dt > 0.0001 ? Math.abs(s.pos - prevPos) / dt : 0;
+        const drive = clamp(
+          Math.max(speed / 0.72, s.dragging ? 0.72 : 0),
+          0,
+          1,
+        );
+        const envLambda =
+          drive > s.waveEnergy ? WAVE_ATTACK_LAMBDA : WAVE_RELEASE_LAMBDA;
+        s.waveEnergy +=
+          (drive - s.waveEnergy) * (1 - Math.exp(-envLambda * dt));
+        if (drive === 0 && s.waveEnergy < 0.002) s.waveEnergy = 0;
       }
 
       const pos = s.pos;
@@ -283,9 +360,45 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
         s.lastSoundStep = soundStep;
       }
 
-      if (needleRef.current) {
-        const x = firstStationX + pos * slotPitch;
-        needleRef.current.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      const tx = `translate3d(${(-pos * slotPitch).toFixed(2)}px, 0, 0)`;
+      if (stationsTrackRef.current)
+        stationsTrackRef.current.style.transform = tx;
+      if (svgTrackRef.current) svgTrackRef.current.style.transform = tx;
+
+      // Apply silky bell-curve ripple to ticks swept past the fixed center needle.
+      const energy = s.waveEnergy;
+      const lines = tickRefs.current;
+      const lifted = tickLiftedRef.current;
+      const centerTickPos = pos * TICKS_PER_SLOT;
+
+      for (let i = 0; i < ticks.length; i += 1) {
+        const line = lines[i];
+        if (!line) continue;
+        const tick = ticks[i];
+        const dx = (tick.idx - centerTickPos) * tickPitch;
+        const spec = TICK_STYLE[tick.kind];
+
+        if (energy > 0.002 && Math.abs(dx) < waveCutoff) {
+          const g = Math.exp(-(dx * dx) / twoSigmaSq);
+          const boost = spec.maxBoost * g * energy;
+          const y1 = TICK_CENTER_Y - spec.height / 2 - boost * 0.8;
+          const y2 = TICK_CENTER_Y + spec.height / 2 + boost * 0.2;
+          const op = Math.min(
+            0.88,
+            spec.opacity + spec.opacityBoost * g * energy,
+          );
+          line.setAttribute('y1', y1.toFixed(2));
+          line.setAttribute('y2', y2.toFixed(2));
+          line.setAttribute('stroke-opacity', op.toFixed(3));
+          lifted[i] = true;
+        } else if (lifted[i]) {
+          const y1 = TICK_CENTER_Y - spec.height / 2;
+          const y2 = TICK_CENTER_Y + spec.height / 2;
+          line.setAttribute('y1', y1.toFixed(2));
+          line.setAttribute('y2', y2.toFixed(2));
+          line.setAttribute('stroke-opacity', spec.opacity.toFixed(3));
+          lifted[i] = false;
+        }
       }
 
       raf = window.requestAnimationFrame(paint);
@@ -293,40 +406,10 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
 
     raf = window.requestAnimationFrame(paint);
     return () => window.cancelAnimationFrame(raf);
-  }, [count, firstStationX, rulerWidth, slotPitch]);
+  }, [count, rulerWidth, slotPitch, tickPitch, ticks]);
 
   const current = specimens[active] ?? specimens[0];
   if (!current) return null;
-
-  // Generate phase-locked 1px ticks spanning the full width of the bottom ruler.
-  const tickPitch = slotPitch / TICKS_PER_SLOT;
-  const ticks: {
-    x: number;
-    kind: 'station' | 'major' | 'half' | 'minor';
-  }[] = [];
-
-  if (rulerWidth > 0) {
-    const startIdx = -Math.ceil(firstStationX / tickPitch) - 1;
-    const endIdx = Math.ceil((rulerWidth - firstStationX) / tickPitch) + 1;
-    for (let idx = startIdx; idx <= endIdx; idx += 1) {
-      const x = firstStationX + idx * tickPitch;
-      if (x < -2 || x > rulerWidth + 2) continue;
-      const isTen = idx % TICKS_PER_SLOT === 0;
-      const stationIdx = idx / TICKS_PER_SLOT;
-      const isStation = isTen && stationIdx >= 0 && stationIdx < count;
-      const isHalf = !isTen && Math.abs(idx) % (TICKS_PER_SLOT / 2) === 0;
-      ticks.push({
-        x,
-        kind: isStation
-          ? 'station'
-          : isTen
-            ? 'major'
-            : isHalf
-              ? 'half'
-              : 'minor',
-      });
-    }
-  }
 
   return (
     <main
@@ -352,9 +435,10 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
               className="lb-plate__image"
               src={current.poster}
               alt={current.title[language]}
-              width={1024}
-              height={640}
-              sizes="(max-width: 639px) 92vw, 680px"
+              width={1440}
+              height={900}
+              quality={95}
+              sizes="(max-width: 639px) 100vw, 680px"
               priority
             />
           </Link>
@@ -373,87 +457,89 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
         </div>
       </section>
 
-      {/* Full-width bottom Braun horizontal master scale */}
+      {/* Full-width bottom sliding Braun horizontal master scale */}
       <nav
         ref={rulerRef}
         className="lb-ruler"
         aria-label={zh ? '实验标本主刻度尺' : 'Lab specimen master scale'}
       >
-        <div className="lb-ruler__stations" role="tablist">
-          {rulerWidth > 0
-            ? specimens.map((specimen, i) => {
-                const isActive = i === active;
-                const x = firstStationX + i * slotPitch;
-                return (
-                  <button
-                    key={specimen.slug}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={`${specimen.number} ${specimen.title[language]}`}
-                    className={cn('lb-ruler__station', isActive && 'is-active')}
-                    style={{ left: `${x}px` }}
-                    onClick={() => {
-                      if (
-                        performance.now() < motionRef.current.suppressClickUntil
-                      ) {
-                        return;
-                      }
-                      selectStation(i);
-                    }}
-                  >
-                    {specimen.number}
-                  </button>
-                );
-              })
-            : null}
+        <div className="lb-ruler__stations">
+          <div
+            ref={stationsTrackRef}
+            className="lb-ruler__stations-track"
+            role="tablist"
+          >
+            {rulerWidth > 0
+              ? specimens.map((specimen, i) => {
+                  const isActive = i === active;
+                  const x = centerX + i * slotPitch;
+                  return (
+                    <button
+                      key={specimen.slug}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`${specimen.number} ${specimen.title[language]}`}
+                      className={cn(
+                        'lb-ruler__station',
+                        isActive && 'is-active',
+                      )}
+                      style={{ left: `${x}px` }}
+                      onClick={() => {
+                        if (
+                          performance.now() <
+                          motionRef.current.suppressClickUntil
+                        ) {
+                          return;
+                        }
+                        selectStation(i);
+                      }}
+                    >
+                      {specimen.number}
+                    </button>
+                  );
+                })
+              : null}
+          </div>
         </div>
 
         <div className="lb-ruler__track" aria-hidden="true">
-          {rulerWidth > 0 ? (
-            <svg
-              className="lb-ruler__svg"
-              width={rulerWidth}
-              height="32"
-              viewBox={`0 0 ${rulerWidth} 32`}
-            >
-              {ticks.map((tick) => {
-                const height =
-                  tick.kind === 'station'
-                    ? 20
-                    : tick.kind === 'major'
-                      ? 13
-                      : tick.kind === 'half'
-                        ? 10
-                        : 7;
-                const opacity =
-                  tick.kind === 'station'
-                    ? 0.85
-                    : tick.kind === 'major'
-                      ? 0.3
-                      : tick.kind === 'half'
-                        ? 0.22
-                        : 0.16;
-                const y1 = 16 - height / 2;
-                const y2 = 16 + height / 2;
-                return (
-                  <line
-                    key={tick.x.toFixed(2)}
-                    x1={tick.x}
-                    y1={y1}
-                    x2={tick.x}
-                    y2={y2}
-                    stroke="currentColor"
-                    strokeOpacity={opacity}
-                    strokeWidth="1"
-                    strokeLinecap="butt"
-                  />
-                );
-              })}
-            </svg>
-          ) : null}
+          <div ref={svgTrackRef} className="lb-ruler__svg-track">
+            {rulerWidth > 0 ? (
+              <svg
+                className="lb-ruler__svg"
+                width={svgTotalWidth}
+                height={SVG_HEIGHT}
+                viewBox={`0 0 ${svgTotalWidth} ${SVG_HEIGHT}`}
+                style={{ left: `${svgLeftX}px` }}
+              >
+                {ticks.map((tick, i) => {
+                  const spec = TICK_STYLE[tick.kind];
+                  const y1 = TICK_CENTER_Y - spec.height / 2;
+                  const y2 = TICK_CENTER_Y + spec.height / 2;
+                  return (
+                    <line
+                      key={tick.idx}
+                      ref={(el) => {
+                        tickRefs.current[i] = el;
+                      }}
+                      x1={tick.x}
+                      y1={y1}
+                      x2={tick.x}
+                      y2={y2}
+                      stroke="currentColor"
+                      strokeOpacity={spec.opacity}
+                      strokeWidth="1"
+                      strokeLinecap="butt"
+                    />
+                  );
+                })}
+              </svg>
+            ) : null}
+          </div>
 
-          <div ref={needleRef} className="lb-ruler__needle" />
+          {/* Fixed center Braun signal-orange optical datum needle */}
+          <div className="lb-ruler__needle" />
         </div>
       </nav>
     </main>
