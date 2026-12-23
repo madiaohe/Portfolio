@@ -5,6 +5,9 @@
 
 ## 本次验证
 
+- [2026-12-23 Coexist 开场动效重做（三体 × 光圈）](2026-12-23-coexist-intro.md)：
+  逐帧 + 实时播放、桌面/窄屏、中英文检查，类型检查与构建通过；Safari/Firefox 与实机帧率待测。
+
 - [2026-12-16 滤盾（Filtra）接入与腾讯云自动部署](2026-12-16-filtra-and-tencent-deploy.md)：
   `Filter` 独立私有仓库与 `release` 自动部署、腾讯云香港节点 + Caddy HTTPS 上线 `xuxianyu.com`、`/work/filtra` 四端原型嵌入、线上路由/响应头与桌面/窄屏浏览器验收通过。
 

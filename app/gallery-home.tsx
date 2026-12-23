@@ -262,7 +262,7 @@ export function GalleryHome() {
       sInit.imgExpand = 1;
     } else if (coexistRunning) {
       // Hold subtle optical reticle + lens settle behind CoexistIntro's white veil
-      // until CoexistIntro enters its reveal phase (2960ms).
+      // until CoexistIntro's aperture starts dilating (coexist-intro-reveal).
       sInit.entryMode = 'reveal';
       sInit.entry = 1;
       sInit.entryHold = true;

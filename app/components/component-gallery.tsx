@@ -1091,8 +1091,8 @@ const SECTIONS: GallerySection[] = [
     en: 'Coexist Intro',
     zh: 'Coexist 开场动效',
     description: {
-      en: 'A centered statement opens on pure white, diffuses softly in place into fine ink particles, draws inward to its three nearest orbiting droplets that crystallize into crisp vectors and interlock into the mark, then glides up-left into the overlaid header while inverting smoothly from black to white.',
-      zh: '纯白正中先浮现宣言主句，随后原地轻柔化散为细密墨点，就近顺势旋聚成 3 滴持续公转的独立水滴并在运动中融为锐利矢量、向心合形为 Logo，最后自转缩小并由黑平滑反色为白，精准落入左上角叠图顶栏。',
+      en: 'The statement blooms in letter by letter, then crumbles grain by grain into three gravity wells. Three ink bodies orbit counter-clockwise and spiral inward, their comet trails closing into the exact Coexist mark; the spinning mark then becomes a lens aperture whose pupil dilates onto the real homepage, while its three white channels sweep out like shutter blades and the petals reassemble in the header.',
+      zh: '宣言逐字由墨晕凝为清晰，随后逐粒剥落、沿逆时针旋臂坠入 3 个引力井；三颗墨体呈等边三角互绕、向内螺旋并加速，彗尾恰好收拢为 Coexist 图形标；旋转中的标志随即化作光圈，瞳孔张开露出真实首页，三道白色沟槽如快门叶片扫出画面，三片花瓣在顶栏重新合拢落位。',
     },
     render: (zh) => (
       <section
