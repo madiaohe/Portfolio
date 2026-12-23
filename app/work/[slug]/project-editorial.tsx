@@ -49,7 +49,6 @@ import {
   FiltraStationFrontSpecimen,
   FiltraTwoLifelinesSpecimen,
   FiltraUnitLifecycleSpecimen,
-  FiltraV1V2SurgerySpecimen,
 } from './filtra-specimens';
 import {
   RenboAlarmMatrixSpecimen,
@@ -275,8 +274,6 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <FiltraDesignSpacingSpecimen language={language} />;
     case 'filtra-composition-grammar':
       return <FiltraCompositionGrammarSpecimen language={language} />;
-    case 'filtra-v1-v2-surgery':
-      return <FiltraV1V2SurgerySpecimen language={language} />;
     case 'renbo-sku-config':
       return <RenboSkuConfigSpecimen language={language} />;
     case 'renbo-alarm-matrix':

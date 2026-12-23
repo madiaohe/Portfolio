@@ -2781,7 +2781,10 @@ export function FiltraDesignSpacingSpecimen({
 }
 
 /* =====================================================================
-   Specimen 09 · Visual Composition Grammar (Layer 3 · 2-Tab Flat SVG)
+   Specimen 09 · Layer 2 Composition Grammar (2 + 2 + 2 + 1 Plate Suite)
+   Seven architectural schematic plates in neutral grey primitives and
+   Braun-orange dashed guides: Alignment, Grouping, Proportion,
+   Hierarchy, Rhythm, Nesting, and full-width Information Organization.
    ===================================================================== */
 export function FiltraCompositionGrammarSpecimen({
   language,
@@ -2789,467 +2792,851 @@ export function FiltraCompositionGrammarSpecimen({
   language: HomeLanguage;
 }) {
   const zh = language === 'zh';
-  const [tab, setTab] = useState<'orthogonal' | 'scanline'>('orthogonal');
 
   return (
-    <div className="fl-wrap">
-      <div className="fl-slab">
-        <div
-          className="fl-tabs fl-tabs--2"
-          role="tablist"
+    <div className="fl-comp-grid">
+      {/* 01 · Alignment */}
+      <EditorialPlate
+        align="center"
+        stageClassName="fl-comp__stage"
+        caption={zh ? '对齐' : 'Alignment'}
+      >
+        <svg
+          viewBox="0 0 300 216"
+          className="fl-svg"
+          fill="none"
           aria-label={
-            zh ? '视觉元素组合法则对比' : 'Visual composition grammar rules'
+            zh
+              ? '对齐图示：四行列表通过定宽状态点轨与贯通的橙色垂直虚线将主标题左缘像素级切齐，右侧元信息齐平'
+              : 'Alignment diagram: four list rows locked to a single vertical orange dashed scanline on the left title edge and flush right metadata'
           }
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'orthogonal'}
-            className={`fl-tab ${tab === 'orthogonal' ? 'is-active' : ''}`}
-            onClick={() => setTab('orthogonal')}
-          >
-            {zh ? '通道正交 · 反 Over-Encoding' : 'Orthogonal Channels'}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'scanline'}
-            className={`fl-tab ${tab === 'scanline' ? 'is-active' : ''}`}
-            onClick={() => setTab('scanline')}
-          >
-            {zh ? '四轨扫描线与盒数收敛' : 'Scanlines & Box Budget'}
-          </button>
-        </div>
-
-        <div className="fl-slab__stage">
-          {tab === 'orthogonal' ? (
-            <svg
-              viewBox="0 0 640 242"
-              className="fl-svg"
-              aria-label={
-                zh
-                  ? '视觉通道正交对比：左侧反例同时开启红框、红底、红胶囊、红字、红大数 5 条通道造成视觉尖叫；右侧正例 KPI 大数回归中性，仅用单颗 6px 红点传达异常态势'
-                  : 'Visual channel orthogonality comparison: over-encoded 5-channel red alarm card vs calm-precision neutral KPI paired with a single 6px status dot'
-              }
-            >
-              {/* Left: Over-Encoding Anti-Pattern */}
-              <text x="12" y="18" className="fl-svg__fail">
-                {zh
-                  ? '✕ 反例 · 5 通道齐发（视觉尖叫）'
-                  : '✕ Anti-Pattern · 5 Channels Fired'}
-              </text>
+          {/* Four aligned list rows */}
+          {[
+            { y: 50, mainW: 118, subW: 74, active: true },
+            { y: 86, mainW: 88, subW: 102, active: false },
+            { y: 122, mainW: 132, subW: 66, active: false },
+            { y: 158, mainW: 96, subW: 84, active: false },
+          ].map((row, idx) => (
+            <g key={row.y}>
+              <circle
+                cx="42"
+                cy={row.y - 3}
+                r="3.5"
+                fill={
+                  row.active ? 'var(--editorial-accent, #ff670d)' : '#bdbdbd'
+                }
+              />
               <rect
-                x="12"
-                y="34"
-                width="290"
-                height="148"
-                rx="4"
-                fill="#b91c1c"
-                fillOpacity="0.06"
-                stroke="#b91c1c"
-                strokeWidth="1.25"
+                x="64"
+                y={row.y - 9}
+                width={row.mainW}
+                height="7"
+                rx="2"
+                fill="#171717"
               />
-              <text x="28" y="60" className="fl-svg__fail">
-                {zh ? '我的待办闭环' : 'Pending Queue'}
-              </text>
-              {/* Noisy red badge */}
               <rect
-                x="194"
-                y="44"
-                width="94"
-                height="24"
-                rx="12"
-                fill="#b91c1c"
-                fillOpacity="0.14"
-                stroke="#b91c1c"
-                strokeWidth="1"
+                x="64"
+                y={row.y + 2}
+                width={row.subW}
+                height="4.5"
+                rx="2"
+                fill="#cfcfcf"
               />
-              <text x="241" y="60" textAnchor="middle" className="fl-svg__fail">
-                {zh ? '● 3 项紧急' : '● 3 Urgent'}
-              </text>
-              {/* Huge red KPI */}
-              <text x="28" y="106" className="fl-svg__kpi-fail">
-                10
-              </text>
-              <text x="28" y="136" className="fl-svg__fail">
-                {zh
-                  ? '故障 3 · 审批/对账 5 · 补给 2'
-                  : 'Faults 3 · Approvals 5 · Supply 2'}
-              </text>
-              <text x="28" y="160" className="fl-svg__note">
-                {zh
-                  ? 'VMI 采购推进中 1 笔（4 行塞满）'
-                  : '1 VMI order pending (crowded)'}
-              </text>
-              <text x="12" y="210" className="fl-svg__note">
-                {zh
-                  ? '红框 + 红底 + 红胶囊 + 红字 + 红大数'
-                  : 'Red border + tint + pill + text + KPI'}
-              </text>
-              <text x="12" y="230" className="fl-svg__subtle">
-                {zh
-                  ? '同语义叠加过多通道，挤占认知带宽'
-                  : 'Redundant channels burn visual bandwidth'}
-              </text>
-
-              {/* Center divider */}
-              <line
-                x1="320"
-                y1="14"
-                x2="320"
-                y2="232"
-                stroke="#e5e5e5"
-                strokeWidth="1"
-              />
-
-              {/* Right: Calm Precision Solution */}
-              <text x="338" y="18" className="fl-svg__pass">
-                {zh
-                  ? '✓ 正例 · 1–2 通道冷静精密'
-                  : '✓ Calm Precision · 1–2 Channels Max'}
-              </text>
-              <line
-                x1="338"
-                y1="34"
-                x2="628"
-                y2="34"
-                stroke="#d4d4d4"
-                strokeWidth="1"
-              />
-              <text x="338" y="62" className="fl-svg__note">
-                {zh ? '待处理闭环' : 'Open Loops'}
-              </text>
-              <text x="628" y="62" textAnchor="end" className="fl-svg__subtle">
-                ↗
-              </text>
-              {/* Neutral authoritative KPI */}
-              <text x="338" y="110" className="fl-svg__kpi">
-                10
-              </text>
-              {/* Single 6px status dot + concise line */}
-              <circle cx="342" cy="140" r="3.5" fill="#b91c1c" />
-              <text x="354" y="144" className="fl-svg__dist">
-                {zh
-                  ? '含 3 项紧急  ·  故障 3 / 审批 5 / 补给 2'
-                  : '3 urgent  ·  Faults 3 / Approvals 5 / Supply 2'}
-              </text>
-              <line
-                x1="338"
-                y1="182"
-                x2="628"
-                y2="182"
-                stroke="#d4d4d4"
-                strokeWidth="1"
-              />
-              <text x="338" y="210" className="fl-svg__dist">
-                {zh
-                  ? '大数字回归中性权威色 · 仅 1 颗 6px 红点报险'
-                  : 'Neutral KPI · Single 6px dot signals urgency'}
-              </text>
-              <text x="338" y="230" className="fl-svg__subtle">
-                {zh
-                  ? '90% 中性灰 + 5% 安全四态 + 5% 工程钴蓝'
-                  : '90% Zinc neutral + 5% safety + 5% cobalt'}
-              </text>
-            </svg>
-          ) : (
-            <svg
-              viewBox="0 0 640 256"
-              className="fl-svg"
-              aria-label={
-                zh
-                  ? '垂直扫描线与盒数收敛对比：上方反例变宽彩色徽章放在标题前把左缘撞成锯齿；下方正例严格四轨垂直对齐，单屏可见边框容器控制在 6 个以内'
-                  : 'Vertical scanline alignment comparison: variable-width leading badges creating a jagged title edge vs a strict 4-track aligned action list under 6 visible frames per screen'
-              }
-            >
-              {/* Top: Jagged Anti-pattern */}
-              <text x="12" y="18" className="fl-svg__fail">
-                {zh
-                  ? '✕ 反例 · 变宽胶囊置前撞歪扫描线 + 满屏边框盒'
-                  : '✕ Anti-Pattern · Variable Badges Break Title Scanline'}
-              </text>
-
-              {/* Row 1 jagged */}
               <rect
-                x="12"
-                y="30"
-                width="68"
-                height="24"
-                rx="4"
-                fill="transparent"
-                stroke="#b91c1c"
-                strokeWidth="1"
+                x="232"
+                y={row.y - 6}
+                width="26"
+                height="5"
+                rx="2"
+                fill="#bdbdbd"
               />
-              <text x="46" y="46" textAnchor="middle" className="fl-svg__fail">
-                {zh ? '紧急告警' : 'Urgent'}
-              </text>
-              <text x="90" y="46" className="fl-svg__dist">
-                {zh ? 'E31 · 2号站回收通道阻塞' : 'E31 · Station 2 chute block'}
-              </text>
+              {idx < 3 ? (
+                <line
+                  x1="34"
+                  y1={row.y + 18}
+                  x2="266"
+                  y2={row.y + 18}
+                  stroke="#e6e6e6"
+                  strokeWidth="1"
+                />
+              ) : null}
+            </g>
+          ))}
 
-              {/* Row 2 jagged (wider badge) */}
-              <rect
-                x="12"
-                y="62"
-                width="136"
-                height="24"
-                rx="4"
-                fill="transparent"
-                stroke="#d44d00"
-                strokeWidth="1"
-              />
-              <text
-                x="80"
-                y="78"
-                textAnchor="middle"
-                className="fl-svg__accent"
-              >
-                {zh ? '实物破损报损 · 待审' : 'Damaged · Pending'}
-              </text>
-              <text x="158" y="78" className="fl-svg__dist">
-                {zh ? '张三 — 壳体裂纹补发' : 'Zhang San — Cracked shell'}
-              </text>
+          {/* Primary orange dashed vertical scanline */}
+          <line
+            x1="64"
+            y1="22"
+            x2="64"
+            y2="178"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+          />
+          <circle
+            cx="64"
+            cy="22"
+            r="2.5"
+            fill="var(--editorial-accent, #ff670d)"
+          />
 
-              {/* Jagged zigzag indicator */}
-              <polyline
-                points="86,32 86,52 154,64 154,84"
-                fill="none"
-                stroke="#b91c1c"
-                strokeWidth="1.25"
-                strokeDasharray="3 2"
-              />
-              <text x="628" y="62" textAnchor="end" className="fl-svg__fail">
-                {zh ? '左缘锯齿折返寻址' : 'Jagged eye path'}
-              </text>
+          {/* Secondary right-edge alignment guide */}
+          <line
+            x1="258"
+            y1="26"
+            x2="258"
+            y2="174"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeOpacity="0.45"
+            strokeWidth="1.15"
+            strokeDasharray="4 4"
+          />
 
-              {/* Divider */}
-              <line
-                x1="12"
-                y1="106"
-                x2="628"
-                y2="106"
-                stroke="#e5e5e5"
-                strokeWidth="1"
-              />
+          <text x="64" y="198" className="fl-svg__accent">
+            {zh ? '单轨扫描线' : 'Single Scanline'}
+          </text>
+          <text x="258" y="198" textAnchor="end" className="fl-svg__subtle">
+            {zh ? '右缘齐平' : 'Flush Right'}
+          </text>
+        </svg>
+      </EditorialPlate>
 
-              {/* Bottom: 4-Track Aligned Scanline Solution */}
-              <text x="12" y="130" className="fl-svg__pass">
-                {zh
-                  ? '✓ 正例 · 四轨垂直扫描线（主标题像素级对齐 · 单屏 ≤ 6 框）'
-                  : '✓ Solution · 4-Track Vertical Scanline (≤ 6 Frames per Screen)'}
-              </text>
-
-              {/* Vertical laser scanline at x=36 */}
-              <line
-                x1="36"
-                y1="142"
-                x2="36"
-                y2="244"
-                stroke="#ff670d"
-                strokeWidth="1.15"
-                strokeDasharray="3 2.5"
-              />
-
-              {(zh
-                ? [
-                    {
-                      dot: '#b91c1c',
-                      title: 'E31 · 2号站回收通道落料确认超时',
-                      meta: '紧急告警 · 08:25',
-                    },
-                    {
-                      dot: '#d44d00',
-                      title: '张三（采煤一队）— 壳体裂纹补发申请',
-                      meta: '破损报损 · 待复核',
-                    },
-                    {
-                      dot: '#2563eb',
-                      title: '1号站 L2 / L3 货道跌破 30% 低水位',
-                      meta: '补货任务 · 待装盒',
-                    },
-                  ]
-                : [
-                    {
-                      dot: '#b91c1c',
-                      title: 'E31 · Station 2 recycle chute drop timeout',
-                      meta: 'Urgent · 08:25',
-                    },
-                    {
-                      dot: '#d44d00',
-                      title: 'Zhang San (Crew 1) — Cracked shell report',
-                      meta: 'Damage · Review',
-                    },
-                    {
-                      dot: '#2563eb',
-                      title: 'Station 1 L2 / L3 slots below 30% floor',
-                      meta: 'Restock · Pack',
-                    },
-                  ]
-              ).map((row, idx) => {
-                const y = 160 + idx * 32;
-                return (
-                  <g key={row.title}>
-                    <circle cx="20" cy={y - 4} r="3.5" fill={row.dot} />
-                    <text x="44" y={y} className="fl-svg__title">
-                      {row.title}
-                    </text>
-                    <text
-                      x="606"
-                      y={y}
-                      textAnchor="end"
-                      className="fl-svg__subtle"
-                    >
-                      {row.meta}
-                    </text>
-                    <text
-                      x="626"
-                      y={y}
-                      textAnchor="end"
-                      className="fl-svg__subtle"
-                    >
-                      ›
-                    </text>
-                    <line
-                      x1="12"
-                      y1={y + 12}
-                      x2="628"
-                      y2={y + 12}
-                      stroke="#e5e5e5"
-                      strokeWidth="1"
-                    />
-                  </g>
-                );
-              })}
-            </svg>
-          )}
-        </div>
-      </div>
-      <p className="fl-caption">
-        {tab === 'orthogonal'
-          ? zh
-            ? '法则一 · 同一业务语义最多动用 1–2 条视觉通道，KPI 大数回归中性，异常一击命中'
-            : 'Rule 1 · Cap any single status to 1–2 visual channels so KPI numbers stay calm and anomalies cut through'
-          : zh
-            ? '法则二与盒数审计 · 主标题像素级笔直对齐，用留白与细线取代卡套卡与行尾按钮栅栏'
-            : 'Rule 2 & Box Audit · Pixel-aligned titles with hairline rows replace nested cards and button fences'}
-      </p>
-    </div>
-  );
-}
-
-/* =====================================================================
-   Specimen 10 · Station HMI V2.0 Minimalist Overhaul (3-Tab Real Plates)
-   ===================================================================== */
-type SurgeryTab = {
-  id: 'standby' | 'workbench' | 'mine';
-  label: Record<HomeLanguage, string>;
-  image: string;
-  alt: Record<HomeLanguage, string>;
-  caption: Record<HomeLanguage, string>;
-};
-
-const SURGERY_TABS: readonly SurgeryTab[] = [
-  {
-    id: 'standby',
-    label: { zh: '顶边刘海待机', en: 'Flush Status Notch' },
-    image: '/media/prototypes/filtra.png',
-    alt: {
-      zh: '滤盾 V2.0 服务站待机画面：取消飘浮状态胶囊，改为 0px 直角顶边绿色刘海「正常可用」，居中呈现超大时钟与焦外双滤盒',
-      en: 'Filtra V2.0 Station standby screen replacing floating pills with a 0px flush top green notch above the clock and twin cartridges',
-    },
-    caption: {
-      zh: '顶边 0px 直角刘海「正常可用」仅在待机页出现 · 承担 10 米远距站态告知，彻底告别飘浮药丸胶囊',
-      en: '0px flush top notch appears solely on standby · Conveys station readiness from 10 m without floating pill noise',
-    },
-  },
-  {
-    id: 'workbench',
-    label: { zh: '全景物理工作台', en: 'Physical Workbench' },
-    image: '/media/filtra/plate-station-workbench-v2.png',
-    alt: {
-      zh: '滤盾 V2.0 服务站维护工作台：彻底删除冗余待办列表，重构为机柜物理实况（L1–L4 货道直觉水位、双检测口复校倒计时、回收仓预警）与底部三项现场运维工具',
-      en: 'Filtra V2.0 Maintenance Workbench removing redundant to-do lists in favor of live cabinet telemetry (L1–L4 slots, dual ports, bin gauge) and 3 floor tools',
-    },
-    caption: {
-      zh: '删除后台式待办列表 · 重构为「机柜物理实况 + 现场运维工具」两层极简入口，点检测口直入校准（砍掉 31 号选口页）',
-      en: 'Removed back-office to-do lists · Two-band cabinet telemetry + floor tools; tapping either port enters calibration directly',
-    },
-  },
-  {
-    id: 'mine',
-    label: { zh: '无卡片单列档案', en: 'Cardless Profile' },
-    image: '/media/filtra/plate-station-mine-v2.png',
-    alt: {
-      zh: '滤盾 V2.0 我的防护档案：完全去除卡片套娃，定宽单列呈现面罩与左右滤盒 62%/58% 主值（24px）配直角编号徽章，底部唯一工程钴蓝异常报损入口',
-      en: 'Filtra V2.0 cardless single-column miner profile displaying 24px 62%/58% ventilation margins with square RFID code badges and one primary report CTA',
-    },
-    caption: {
-      zh: '彻底去卡片定宽单列 · 左右通气余量升为 24px 主值（编号退为直角徽章），删掉无用小字，留存辅字 ≥ 18px',
-      en: 'Cardless single-column profile · Margins elevated to 24px primary values with square RFID badges and ≥ 18px helper floor',
-    },
-  },
-];
-
-export function FiltraV1V2SurgerySpecimen({
-  language,
-}: {
-  language: HomeLanguage;
-}) {
-  const [activeId, setActiveId] = useState<SurgeryTab['id']>('standby');
-  const active =
-    SURGERY_TABS.find((tab) => tab.id === activeId) ?? SURGERY_TABS[0];
-
-  return (
-    <div className="fl-wrap">
-      <div className="fl-slab">
-        <div
-          className="fl-tabs fl-tabs--3"
-          role="tablist"
+      {/* 02 · Grouping */}
+      <EditorialPlate
+        align="center"
+        stageClassName="fl-comp__stage"
+        caption={zh ? '分组' : 'Grouping'}
+      >
+        <svg
+          viewBox="0 0 300 216"
+          className="fl-svg"
+          fill="none"
           aria-label={
-            language === 'zh'
-              ? '服务站 V2.0 极简重构实机图版'
-              : 'Station HMI V2.0 overhaul plates'
+            zh
+              ? '分组图示：两组无框元素通过外距大于等于 1.5 倍内距的留白亲密律自然成组，以双橙色虚线标注内距与外距'
+              : 'Grouping diagram: two frameless element groups separated by proximity where outer gap is at least 1.5x inner gap, marked with paired orange dashed guides'
           }
         >
-          {SURGERY_TABS.map((tab) => {
-            const isActive = tab.id === active.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`fl-tab ${isActive ? 'is-active' : ''}`}
-                onClick={() => setActiveId(tab.id)}
-              >
-                {tab.label[language]}
-              </button>
-            );
-          })}
-        </div>
+          {/* Group A (frameless) */}
+          <rect x="34" y="34" width="144" height="13" rx="3" fill="#171717" />
+          <rect x="34" y="57" width="108" height="10" rx="2.5" fill="#bdbdbd" />
 
-        <div
-          className="fl-viewport fl-viewport--16x9"
-          style={{ background: '#14171f' }}
+          {/* Group B (frameless) */}
+          <rect x="34" y="110" width="144" height="13" rx="3" fill="#171717" />
+          <rect
+            x="34"
+            y="133"
+            width="122"
+            height="10"
+            rx="2.5"
+            fill="#bdbdbd"
+          />
+          <rect x="34" y="153" width="88" height="10" rx="2.5" fill="#d4d4d4" />
+
+          {/* Inner gap paired dashed lines (a = 10px) */}
+          <line
+            x1="186"
+            y1="47"
+            x2="234"
+            y2="47"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeOpacity="0.65"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+          />
+          <line
+            x1="186"
+            y1="57"
+            x2="234"
+            y2="57"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeOpacity="0.65"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+          />
+          <text x="242" y="56" className="fl-svg__note">
+            a
+          </text>
+
+          {/* Outer gap paired dashed lines (>= 1.5a = 43px) */}
+          <line
+            x1="186"
+            y1="67"
+            x2="234"
+            y2="67"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+          />
+          <line
+            x1="186"
+            y1="110"
+            x2="234"
+            y2="110"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+          />
+          <line
+            x1="210"
+            y1="71"
+            x2="210"
+            y2="106"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeOpacity="0.55"
+            strokeWidth="1"
+          />
+          <polygon
+            points="210,69 207,75 213,75"
+            fill="var(--editorial-accent, #ff670d)"
+          />
+          <polygon
+            points="210,108 207,102 213,102"
+            fill="var(--editorial-accent, #ff670d)"
+          />
+          <text x="242" y="93" className="fl-svg__accent">
+            ≥ 1.5a
+          </text>
+
+          <text x="150" y="198" textAnchor="middle" className="fl-svg__subtle">
+            {zh
+              ? '外距 ≥ 1.5 × 内距 · 无框成组'
+              : 'Outer ≥ 1.5 × Inner · Frameless'}
+          </text>
+        </svg>
+      </EditorialPlate>
+
+      {/* 03 · Proportion */}
+      <EditorialPlate
+        align="center"
+        stageClassName="fl-comp__stage"
+        caption={zh ? '比例' : 'Proportion'}
+      >
+        <svg
+          viewBox="0 0 300 216"
+          className="fl-svg"
+          fill="none"
+          aria-label={
+            zh
+              ? '比例图示：12 栏网格下按 8 比 4 主从切分页面重心，以橙色虚线标明主区与辅助区边界'
+              : 'Proportion diagram: a 12-column canvas divided 8 to 4 between primary workspace and secondary panel along an orange dashed axis'
+          }
         >
-          {SURGERY_TABS.map((tab) => {
-            const isActive = tab.id === active.id;
+          {/* Outer page frame */}
+          <rect
+            x="28"
+            y="28"
+            width="244"
+            height="128"
+            rx="6"
+            fill="#ffffff"
+            stroke="#e2e2e2"
+            strokeWidth="1"
+          />
+
+          {/* Subtle 12-column background grid */}
+          {Array.from({ length: 11 }, (_, i) => {
+            const gx = 42 + (i + 1) * 18;
             return (
-              <Image
-                key={tab.id}
-                src={tab.image}
-                alt={tab.alt[language]}
-                width={1280}
-                height={720}
-                sizes="(max-width: 960px) 100vw, 680px"
-                unoptimized
-                className={`fl-viewport__img ${isActive ? 'is-visible' : ''}`}
+              <line
+                key={gx}
+                x1={gx}
+                y1="36"
+                x2={gx}
+                y2="148"
+                stroke="#f2f2f2"
+                strokeWidth="1"
               />
             );
           })}
-        </div>
-      </div>
-      <p className="fl-caption">{active.caption[language]}</p>
+
+          {/* Primary 8-column workspace */}
+          <rect x="42" y="42" width="138" height="100" rx="4" fill="#ececec" />
+          <rect x="54" y="56" width="66" height="7" rx="2" fill="#171717" />
+          <rect x="54" y="72" width="114" height="5" rx="2" fill="#c8c8c8" />
+          <path
+            d="M 54 126 C 78 122, 92 98, 114 104 C 134 110, 148 88, 168 84"
+            stroke="#525252"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+
+          {/* Secondary 4-column support lane */}
+          <rect
+            x="192"
+            y="42"
+            width="66"
+            height="100"
+            rx="4"
+            fill="#f5f5f5"
+            stroke="#e5e5e5"
+            strokeWidth="1"
+          />
+          <rect x="202" y="56" width="38" height="6" rx="2" fill="#737373" />
+          <rect x="202" y="72" width="46" height="4.5" rx="2" fill="#d4d4d4" />
+          <rect x="202" y="88" width="42" height="4.5" rx="2" fill="#d4d4d4" />
+          <rect x="202" y="104" width="34" height="4.5" rx="2" fill="#d4d4d4" />
+
+          {/* Orange dashed proportion split axis */}
+          <line
+            x1="186"
+            y1="18"
+            x2="186"
+            y2="178"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+          />
+
+          {/* Bottom ratio ticks */}
+          <line
+            x1="42"
+            y1="170"
+            x2="180"
+            y2="170"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.1"
+          />
+          <line
+            x1="192"
+            y1="170"
+            x2="258"
+            y2="170"
+            stroke="#bdbdbd"
+            strokeWidth="1.1"
+          />
+
+          <text x="111" y="198" textAnchor="middle" className="fl-svg__accent">
+            {zh ? '8 栏 · 主区' : '8 cols · Primary'}
+          </text>
+          <text x="225" y="198" textAnchor="middle" className="fl-svg__subtle">
+            {zh ? '4 栏 · 辅区' : '4 cols · Aside'}
+          </text>
+        </svg>
+      </EditorialPlate>
+
+      {/* 04 · Hierarchy */}
+      <EditorialPlate
+        align="center"
+        stageClassName="fl-comp__stage"
+        caption={zh ? '层级' : 'Hierarchy'}
+      >
+        <svg
+          viewBox="0 0 300 216"
+          className="fl-svg"
+          fill="none"
+          aria-label={
+            zh
+              ? '层级图示：以尺寸、字重与明度拉开主焦点、次状态与辅信息三级对比差，仅用单颗橙色状态点聚焦'
+              : 'Hierarchy diagram: three distinct tiers separated by scale, weight, and value contrast with a single orange accent dot'
+          }
+        >
+          {/* Minimal specimen unit */}
+          <rect
+            x="28"
+            y="30"
+            width="148"
+            height="136"
+            rx="6"
+            fill="#ffffff"
+            stroke="#e2e2e2"
+            strokeWidth="1"
+          />
+
+          {/* Tier 3: Meta label */}
+          <rect x="44" y="48" width="54" height="6" rx="2" fill="#d4d4d4" />
+
+          {/* Tier 1: Focal KPI */}
+          <text
+            x="44"
+            y="106"
+            fill="#171717"
+            fontFamily="'JetBrains Mono', 'SF Mono', ui-monospace, monospace"
+            fontSize="34"
+            fontWeight="600"
+            letterSpacing="-0.03em"
+          >
+            62%
+          </text>
+
+          {/* Tier 2: Status cue + line */}
+          <circle
+            cx="48"
+            cy="138"
+            r="3.8"
+            fill="var(--editorial-accent, #ff670d)"
+          />
+          <rect x="60" y="134" width="84" height="7" rx="2" fill="#737373" />
+
+          {/* Right-side callout leaders */}
+          <line
+            x1="106"
+            y1="51"
+            x2="202"
+            y2="51"
+            stroke="#bdbdbd"
+            strokeWidth="1.15"
+            strokeDasharray="4 4"
+          />
+          <text x="210" y="55" className="fl-svg__subtle">
+            {zh ? '3° 辅信息' : '3° Meta'}
+          </text>
+
+          <line
+            x1="126"
+            y1="94"
+            x2="202"
+            y2="94"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+          />
+          <text x="210" y="98" className="fl-svg__accent">
+            {zh ? '1° 主焦点' : '1° Focal'}
+          </text>
+
+          <line
+            x1="152"
+            y1="138"
+            x2="202"
+            y2="138"
+            stroke="#8a8a8a"
+            strokeWidth="1.15"
+            strokeDasharray="4 4"
+          />
+          <text x="210" y="142" className="fl-svg__dist">
+            {zh ? '2° 次状态' : '2° Status'}
+          </text>
+
+          <text x="150" y="198" textAnchor="middle" className="fl-svg__subtle">
+            {zh
+              ? '尺寸 · 字重 · 明度三阶对比'
+              : 'Scale · Weight · Value Contrast'}
+          </text>
+        </svg>
+      </EditorialPlate>
+
+      {/* 05 · Rhythm */}
+      <EditorialPlate
+        align="center"
+        stageClassName="fl-comp__stage"
+        caption={zh ? '节奏' : 'Rhythm'}
+      >
+        <svg
+          viewBox="0 0 300 216"
+          className="fl-svg"
+          fill="none"
+          aria-label={
+            zh
+              ? '节奏图示：页面纵向采用宽幅指标带、紧凑清单行与舒展图面交替排布，右侧以橙色脉冲刻度呈现疏、密、疏的呼吸节奏'
+              : 'Rhythm diagram: alternating open metric band, dense action rows, and spacious visual panel paired with a vertical orange cadence meter'
+          }
+        >
+          {/* Page frame */}
+          <rect
+            x="32"
+            y="24"
+            width="168"
+            height="152"
+            rx="6"
+            fill="#ffffff"
+            stroke="#e2e2e2"
+            strokeWidth="1"
+          />
+
+          {/* Band 1: Open / wide metrics */}
+          <rect x="44" y="36" width="44" height="28" rx="3" fill="#ededed" />
+          <rect x="94" y="36" width="44" height="28" rx="3" fill="#ededed" />
+          <rect x="144" y="36" width="44" height="28" rx="3" fill="#ededed" />
+          <rect x="50" y="47" width="22" height="6" rx="1.5" fill="#171717" />
+          <rect x="100" y="47" width="20" height="6" rx="1.5" fill="#171717" />
+          <rect x="150" y="47" width="24" height="6" rx="1.5" fill="#171717" />
+
+          {/* Band 2: Dense scan rows */}
+          {[78, 90, 102, 114].map((ry) => (
+            <g key={ry}>
+              <circle cx="48" cy={ry} r="2.2" fill="#8a8a8a" />
+              <rect
+                x="56"
+                y={ry - 2.5}
+                width="92"
+                height="5"
+                rx="1.5"
+                fill="#525252"
+              />
+              <rect
+                x="164"
+                y={ry - 2}
+                width="24"
+                height="4"
+                rx="1.5"
+                fill="#cfcfcf"
+              />
+            </g>
+          ))}
+
+          {/* Band 3: Open / breathing canvas */}
+          <rect x="44" y="130" width="144" height="34" rx="3" fill="#f3f3f3" />
+          <path
+            d="M 56 154 C 78 152, 92 138, 116 144 C 138 150, 156 138, 176 138"
+            stroke="#737373"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+
+          {/* Right-side vertical cadence ruler */}
+          <line
+            x1="220"
+            y1="36"
+            x2="220"
+            y2="164"
+            stroke="#dcdcdc"
+            strokeWidth="1"
+          />
+
+          {/* Open top bracket */}
+          <line
+            x1="220"
+            y1="36"
+            x2="220"
+            y2="64"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeOpacity="0.6"
+            strokeWidth="2"
+          />
+          <text x="234" y="54" className="fl-svg__note">
+            {zh ? '疏' : 'Open'}
+          </text>
+
+          {/* Dense middle ticks */}
+          {[78, 90, 102, 114].map((ty) => (
+            <line
+              key={`tick-${ty}`}
+              x1="214"
+              y1={ty}
+              x2="226"
+              y2={ty}
+              stroke="var(--editorial-accent, #ff670d)"
+              strokeWidth="1.5"
+            />
+          ))}
+          <text x="234" y="100" className="fl-svg__accent">
+            {zh ? '密' : 'Dense'}
+          </text>
+
+          {/* Open bottom bracket */}
+          <line
+            x1="220"
+            y1="130"
+            x2="220"
+            y2="164"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeOpacity="0.6"
+            strokeWidth="2"
+          />
+          <text x="234" y="151" className="fl-svg__note">
+            {zh ? '疏' : 'Open'}
+          </text>
+
+          <text x="150" y="198" textAnchor="middle" className="fl-svg__subtle">
+            {zh ? '疏密交替 · 避免肌理单调' : 'Alternating Cadence & Texture'}
+          </text>
+        </svg>
+      </EditorialPlate>
+
+      {/* 06 · Nesting */}
+      <EditorialPlate
+        align="center"
+        stageClassName="fl-comp__stage"
+        caption={zh ? '嵌套' : 'Nesting'}
+      >
+        <svg
+          viewBox="0 0 300 216"
+          className="fl-svg"
+          fill="none"
+          aria-label={
+            zh
+              ? '嵌套图示：左侧反例为 4 层边框层层套娃造成视觉窒息；右侧正例收敛至单一纯白容器加内部细线分隔，消灭卡套卡'
+              : 'Nesting diagram comparing four nested borders on the left against a single white surface with an internal hairline divider on the right'
+          }
+        >
+          {/* Center hairline */}
+          <line
+            x1="150"
+            y1="26"
+            x2="150"
+            y2="168"
+            stroke="#e5e5e5"
+            strokeWidth="1"
+          />
+
+          {/* Left: Over-nested 4 borders */}
+          <rect
+            x="24"
+            y="34"
+            width="108"
+            height="118"
+            rx="6"
+            fill="#ffffff"
+            stroke="#bdbdbd"
+            strokeWidth="1.15"
+          />
+          <rect
+            x="35"
+            y="45"
+            width="86"
+            height="96"
+            rx="5"
+            fill="#fafafa"
+            stroke="#a3a3a3"
+            strokeWidth="1.15"
+          />
+          <rect
+            x="46"
+            y="56"
+            width="64"
+            height="74"
+            rx="4"
+            fill="#f5f5f5"
+            stroke="#8a8a8a"
+            strokeWidth="1.15"
+          />
+          <rect
+            x="57"
+            y="67"
+            width="42"
+            height="52"
+            rx="3"
+            fill="#efefef"
+            stroke="#525252"
+            strokeWidth="1.15"
+          />
+          <rect x="65" y="88" width="26" height="6" rx="1.5" fill="#737373" />
+          <text x="78" y="176" textAnchor="middle" className="fl-svg__subtle">
+            {zh ? '✕ 4 层边框套娃' : '✕ 4 Nested Boxes'}
+          </text>
+
+          {/* Right: Converged L0 -> L1 -> L2 hairline */}
+          <rect
+            x="168"
+            y="34"
+            width="108"
+            height="118"
+            rx="6"
+            fill="#ffffff"
+            stroke="#e2e2e2"
+            strokeWidth="1"
+          />
+          {/* Upper content block inside L1 */}
+          <rect x="182" y="52" width="54" height="7" rx="2" fill="#171717" />
+          <rect x="182" y="66" width="76" height="5" rx="2" fill="#d4d4d4" />
+
+          {/* L2 orange-highlighted internal hairline */}
+          <line
+            x1="182"
+            y1="92"
+            x2="262"
+            y2="92"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+          />
+
+          {/* Lower content block inside L1 */}
+          <rect x="182" y="108" width="66" height="6" rx="2" fill="#525252" />
+          <rect x="182" y="122" width="48" height="5" rx="2" fill="#d4d4d4" />
+
+          <text x="222" y="176" textAnchor="middle" className="fl-svg__accent">
+            {zh ? '✓ 单层 + 细线' : '✓ 1 Box + Hairline'}
+          </text>
+
+          <text x="150" y="198" textAnchor="middle" className="fl-svg__subtle">
+            {zh ? '景深收敛 · 杜绝卡套卡' : 'Depth Budget · Zero Card-in-Card'}
+          </text>
+        </svg>
+      </EditorialPlate>
+
+      {/* 07 · Information Organization (Full-Width Finale) */}
+      <EditorialPlate
+        align="center"
+        className="fl-comp-grid__full"
+        stageClassName="fl-comp__stage"
+        caption={zh ? '信息组织' : 'Information Organization'}
+      >
+        <svg
+          viewBox="0 0 640 232"
+          className="fl-svg"
+          fill="none"
+          aria-label={
+            zh
+              ? '信息组织图示：三层渐进落位架构——20% 核心决策常驻主面，50% 上下文细节收入按需抽屉，30% 长尾日志下沉归档详情'
+              : 'Information organization diagram showing three progressive disclosure tiers: 20% core decisions on primary surface, 50% context in on-demand drawer, and 30% archive logs in deep detail'
+          }
+        >
+          {/* Tier 1: Primary Surface (20%) */}
+          <text x="108" y="24" textAnchor="middle" className="fl-svg__title">
+            {zh ? '常驻主面' : 'Primary Surface'}
+          </text>
+          <rect
+            x="28"
+            y="38"
+            width="160"
+            height="140"
+            rx="6"
+            fill="#ffffff"
+            stroke="#d4d4d4"
+            strokeWidth="1.15"
+          />
+          {/* Minimal 3 core atoms with ample breathing room */}
+          <rect x="44" y="56" width="58" height="10" rx="2.5" fill="#171717" />
+          <line
+            x1="44"
+            y1="84"
+            x2="172"
+            y2="84"
+            stroke="#ededed"
+            strokeWidth="1"
+          />
+          <circle cx="48" cy="106" r="3.5" fill="#bdbdbd" />
+          <rect x="60" y="102" width="84" height="7" rx="2" fill="#404040" />
+          <line
+            x1="44"
+            y1="126"
+            x2="172"
+            y2="126"
+            stroke="#ededed"
+            strokeWidth="1"
+          />
+          <circle
+            cx="48"
+            cy="148"
+            r="3.8"
+            fill="var(--editorial-accent, #ff670d)"
+          />
+          <rect x="60" y="144" width="96" height="7" rx="2" fill="#171717" />
+          <text x="108" y="204" textAnchor="middle" className="fl-svg__accent">
+            {zh ? '20% · 核心决策' : '20% · Core'}
+          </text>
+
+          {/* Dashed bridge 1 -> 2 */}
+          <line
+            x1="188"
+            y1="108"
+            x2="234"
+            y2="108"
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+          />
+          <polygon
+            points="238,108 231,104.5 231,111.5"
+            fill="var(--editorial-accent, #ff670d)"
+          />
+          <text x="213" y="96" textAnchor="middle" className="fl-svg__subtle">
+            {zh ? '按需' : 'Expand'}
+          </text>
+
+          {/* Tier 2: On-Demand Drawer (50%) */}
+          <text x="320" y="24" textAnchor="middle" className="fl-svg__dist">
+            {zh ? '按需抽屉' : 'Detail Drawer'}
+          </text>
+          <rect
+            x="240"
+            y="38"
+            width="160"
+            height="140"
+            rx="6"
+            fill="#ffffff"
+            stroke="#dcdcdc"
+            strokeWidth="1"
+          />
+          {/* Subtle orange drawer slide-in edge */}
+          <rect
+            x="240"
+            y="50"
+            width="3"
+            height="116"
+            rx="1.5"
+            fill="var(--editorial-accent, #ff670d)"
+          />
+          <rect x="256" y="54" width="76" height="8" rx="2" fill="#262626" />
+          <rect x="256" y="68" width="112" height="5" rx="1.5" fill="#cfcfcf" />
+          <rect x="256" y="86" width="58" height="32" rx="3" fill="#f3f3f3" />
+          <rect x="322" y="86" width="58" height="32" rx="3" fill="#f3f3f3" />
+          <rect x="264" y="98" width="32" height="6" rx="1.5" fill="#737373" />
+          <rect x="330" y="98" width="28" height="6" rx="1.5" fill="#737373" />
+          <rect
+            x="256"
+            y="132"
+            width="124"
+            height="5"
+            rx="1.5"
+            fill="#d4d4d4"
+          />
+          <rect x="256" y="146" width="94" height="5" rx="1.5" fill="#d4d4d4" />
+          <text x="320" y="204" textAnchor="middle" className="fl-svg__dist">
+            {zh ? '50% · 上下文细节' : '50% · Context'}
+          </text>
+
+          {/* Dashed bridge 2 -> 3 */}
+          <line
+            x1="400"
+            y1="108"
+            x2="446"
+            y2="108"
+            stroke="#a3a3a3"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+          />
+          <polygon points="450,108 443,104.5 443,111.5" fill="#a3a3a3" />
+          <text x="425" y="96" textAnchor="middle" className="fl-svg__subtle">
+            {zh ? '追溯' : 'Audit'}
+          </text>
+
+          {/* Tier 3: Deep Archive & Logs (30%) */}
+          <text x="532" y="24" textAnchor="middle" className="fl-svg__note">
+            {zh ? '下沉详情' : 'Deep Log'}
+          </text>
+          <rect
+            x="452"
+            y="38"
+            width="160"
+            height="140"
+            rx="6"
+            fill="#fafafa"
+            stroke="#cccccc"
+            strokeWidth="1"
+            strokeDasharray="4 4"
+          />
+          {[58, 80, 102, 124, 146].map((ly, i) => (
+            <g key={ly}>
+              <circle cx="470" cy={ly} r="2.5" fill="#bdbdbd" />
+              {i < 4 ? (
+                <line
+                  x1="470"
+                  y1={ly + 4}
+                  x2="470"
+                  y2={ly + 18}
+                  stroke="#e0e0e0"
+                  strokeWidth="1"
+                />
+              ) : null}
+              <rect
+                x="482"
+                y={ly - 2.5}
+                width={104 - (i % 3) * 14}
+                height="5"
+                rx="1.5"
+                fill="#c8c8c8"
+              />
+            </g>
+          ))}
+          <text x="532" y="204" textAnchor="middle" className="fl-svg__subtle">
+            {zh ? '30% · 历史与审计' : '30% · Archive'}
+          </text>
+        </svg>
+      </EditorialPlate>
     </div>
   );
 }

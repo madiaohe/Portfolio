@@ -279,9 +279,37 @@
   white-space: nowrap;
 }
 
+/* ── Layer 2 Composition Grammar Plates (2 + 2 + 2 + 1) ── */
+.fl-comp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 14px;
+}
+
+.fl-comp-grid .editorial-plate {
+  height: 100%;
+}
+
+.fl-comp-grid .editorial-plate__surface {
+  flex: 1 1 auto;
+}
+
+.fl-comp-grid__full {
+  grid-column: 1 / -1;
+}
+
+.fl-comp__stage[data-padding] {
+  padding: clamp(16px, 2.2vw, 22px) clamp(14px, 2vw, 20px);
+}
+
+.fl-comp-grid__full .fl-comp__stage[data-padding] {
+  padding: clamp(20px, 2.6vw, 28px) clamp(16px, 2.4vw, 24px);
+}
+
 @media (max-width: 560px) {
   .fl-pair,
-  .fl-quad {
+  .fl-quad,
+  .fl-comp-grid {
     grid-template-columns: 1fr;
   }
 

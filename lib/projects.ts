@@ -1097,42 +1097,30 @@ export const projects: Project[] = [
             id: 'filtra-ds-spacing',
           },
           {
+            type: 'paragraph',
+            text: {
+              zh: '由于内容长度考虑，其余视觉基础暂省略。',
+              en: 'For brevity, the remaining visual foundations are omitted here.',
+            },
+          },
+          {
             type: 'heading',
             id: 'ds-composition',
             text: {
-              zh: 'Layer 3：最易被忽略的「视觉元素的组合」',
-              en: 'Layer 3: The Overlooked Grammar of Visual Composition',
+              zh: 'Layer 2 组合语法',
+              en: 'Layer 2 · Composition Grammar',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '高保真推进中暴露出一个常见误区：所有按钮、徽章与卡片明明来自同一套组件库，拼进同一张屏幕里却依然嘈杂拥挤。因为设计系统只解决了「单个零件像不像一家人」，真正决定整屏是否冷静精密的，是极少被写进规范的 Layer 3——视觉元素的组合语法。项目据此建立通道正交原则（反 Over-Encoding）、四轨垂直扫描线与盒数审计（单屏可见带框容器 ≤ 6 个），并用 1 米眯眼测试逐屏验收：',
-              en: 'High-fidelity work surfaced a widespread blind spot: screens assembled entirely from consistent shadcn/ui parts can still feel noisy and chaotic. Component libraries ensure parts look related; screen order comes from Layer 3—composition grammar. Filtra codifies orthogonal channel encoding (capping any single status to 1–2 channels), 4-track vertical scanlines, and a ≤ 6 visible frame budget verified by a 1-meter squint audit:',
+              zh: '基础样式一致并不等于整屏冷静精密——所有按钮、徽章与卡片来自同一套组件库，拼进同一张屏幕里依然可能嘈杂拥挤。真正决定界面秩序的，是元素如何被组织在一起的组合语法：',
+              en: 'Consistent tokens and components alone do not produce calm screens—identical shadcn/ui parts can still turn noisy once assembled. What establishes visual order is the composition grammar governing how elements relate:',
             },
           },
           {
             type: 'specimen',
             id: 'filtra-composition-grammar',
-          },
-          {
-            type: 'heading',
-            id: 'ds-station-v2',
-            text: {
-              zh: '服务站 V2.0：在 1 米视距下清扫「后台惯性」',
-              en: 'Station HMI V2.0: Removing Back-Office Habits at 1 Meter',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: 'V1.0 完成后站到 1 米外按真实井口节拍逐屏走查，依然发现大量残留的桌面 Web 路径依赖——顶栏飘着状态药丸、维护页堆着后台待办、领用完成页摆着三列账本字段、14px 解释小字无人能读。V2.0 对全部页面实施工控减法手术：38 页精简至 37 页，全局收口 0px 直角几何、24px 面型图标与底部 40px 主按钮基线，低价值说明直接删除，留存辅字一律 ≥ 18px。',
-              en: 'Auditing V1.0 from one meter away exposed lingering desktop-web habits: floating status pills, admin to-do lists inside the kiosk workbench, three-column ledger receipts on completion screens, and illegible 14px helper notes. V2.0 performed a floor-first reduction—trimming 38 screens to 37, locking 0px architectural geometry, 24px icons, a 40px bottom action rail, deleting filler text outright, and raising all remaining helper copy to ≥ 18px.',
-            },
-          },
-          {
-            type: 'specimen',
-            id: 'filtra-v1-v2-surgery',
           },
         ],
       },
