@@ -1145,12 +1145,18 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '为了不让纸面规则在真正开模开发后才翻车，项目在浏览器内构建了确定性虚拟矿仿真引擎与导演台：固定种子跑出 240 名矿工、6 个粉尘档位区队、3 台服务站与 6 个月约 6,700 个滤盒履历，四端通过 BroadcastChannel 实时联动，并可随时注入单口故障、卡货、满仓、断网与时间快进。真正跑起来后，连续揪出了四批纸面推演看不见的漏洞并逆向回写模型：',
-              en: 'To stress-test rules before hardware tooling, a deterministic virtual mine runs right in the browser: 240 miners across 6 dust-tiered crews, 3 stations, and ~6,700 cartridge lifecycles over six simulated months, synced live via BroadcastChannel with injectable faults and fast-forward time. Running the live simulation uncovered four classes of subtle bugs invisible on paper:',
+              zh: '为了不让纸面规则在真正开模开发后才翻车，项目在浏览器内构建了确定性虚拟矿仿真引擎与导演台：固定种子跑出 240 名矿工、6 个粉尘档位区队、3 台服务站与 6 个月约 6,700 个滤盒履历，四端通过 BroadcastChannel 实时联动，并可随时注入单口故障、卡货、满仓、断网与时间快进。真正跑起来后，连续揪出了四批纸面推演看不见的漏洞并逆向回写模型。',
+              en: 'To stress-test rules before hardware tooling, a deterministic virtual mine runs right in the browser: 240 miners across 6 dust-tiered crews, 3 stations, and ~6,700 cartridge lifecycles over six simulated months, synced live via BroadcastChannel with injectable faults and fast-forward time. Running the live simulation uncovered four classes of subtle bugs invisible on paper and fed them directly back upstream.',
             },
           },
           {
+            type: 'specimen',
+            id: 'filtra-wind-tunnel',
+          },
+          {
             type: 'ledger',
+            collapsible: 'group',
+            summary: { zh: '风洞校正明细', en: 'Wind-Tunnel Corrections' },
             columns: {
               label: { zh: '暴露盲区', en: 'Blind Spot' },
               detail: {
@@ -1210,34 +1216,8 @@ export const projects: Project[] = [
             },
           },
           {
-            type: 'points',
-            columns: 3,
-            items: [
-              {
-                code: 'L1 · CORE',
-                title: { zh: '核心内核', en: 'Product Core' },
-                body: {
-                  zh: '哪怕只有这一层产品就成立：人/账本、一物一码滤盒、服务站；以检代换+以旧换新主闭环；防护达标率；核心追溯、规则与审批。',
-                  en: 'The irreducible product: Person/Ledger, RFID FilterUnits, Station, measure-to-replace exchange, Protection Compliance Rate, and core traceability.',
-                },
-              },
-              {
-                code: 'L2 · GUARDRAILS',
-                title: { zh: '工业护栏', en: 'Industrial Guardrails' },
-                body: {
-                  zh: '证明方案经得起矿井拷问：检测口即回收口与物理提交点、离线对账、降级矩阵与三级报警、例外先发后审、标准件与底层校准隔离。',
-                  en: 'Field-ready armor: drop-in commit points, offline reconciliation, degradation matrix & 3-tier alerts, advance-then-review, and calibration isolation.',
-                },
-              },
-              {
-                code: 'L3 · PLUGINS',
-                title: { zh: '可插拔与砍除', en: 'Plugins & Cuts' },
-                body: {
-                  zh: '站端仅留培训模式；系统级按需挂大屏、迁移期、白标与外部定位/HR/WMS 对接；深度相机测码、面罩 RFID 与称重彻底退出方案。',
-                  en: 'Training shell on kiosk; wallboard, migration, white-label, and HR/RTLS/WMS integrations remain modular—depth sizing, mask RFID, and scales cut permanently.',
-                },
-              },
-            ],
+            type: 'specimen',
+            id: 'filtra-scope-convergence',
           },
         ],
       },
@@ -1251,12 +1231,14 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '开篇可运行的四端仿真原型已完整验证领域不变量、60 秒测换状态机、Day 0 白纸开矿、治理护栏与多端实时联动；但浏览器不是煤尘井口，以下五类涉及矿工行为权重、煤尘硬件与实测参数的环节，仍须通过原理样机与 1–3 个月矿井试点完成标定：',
-              en: 'The live four-terminal prototype validates domain invariants, the 60-second exchange state machine, Day-0 onboarding, governance guardrails, and cross-terminal sync. Yet a browser is not a dusty pithead—five physical, behavioral, and empirical boundaries still require prototype hardware and a 1–3 month mine pilot:',
+              zh: '开篇可运行的四端仿真原型已完整验证领域不变量、60 秒测换状态机、Day 0 白纸开矿、治理护栏与多端实时联动；但浏览器不是煤尘井口，以下五类涉及矿工行为权重、煤尘硬件与实测参数的环节，仍须通过原理样机与 1–3 个月矿井试点完成标定。',
+              en: 'The live four-terminal prototype validates domain invariants, the 60-second exchange state machine, Day-0 onboarding, governance guardrails, and cross-terminal sync. Yet a browser is not a dusty pithead—five physical, behavioral, and empirical boundaries still require prototype hardware and a 1–3 month mine pilot.',
             },
           },
           {
             type: 'ledger',
+            collapsible: 'group',
+            summary: { zh: '待试点标定项', en: 'Field Calibration Items' },
             columns: {
               label: { zh: '验证维度', en: 'Dimension' },
               detail: {

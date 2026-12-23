@@ -43,12 +43,14 @@ import {
   FiltraOpsLoopsSpecimen,
   FiltraPairedCartridgesSpecimen,
   FiltraResistanceLoopSpecimen,
+  FiltraScopeConvergenceSpecimen,
   FiltraScreenFlowSpecimen,
   FiltraStakeholderDeadlockSpecimen,
   FiltraStationFlowSpecimen,
   FiltraStationFrontSpecimen,
   FiltraTwoLifelinesSpecimen,
   FiltraUnitLifecycleSpecimen,
+  FiltraWindTunnelSpecimen,
 } from './filtra-specimens';
 import {
   RenboAlarmMatrixSpecimen,
@@ -274,6 +276,10 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <FiltraDesignSpacingSpecimen language={language} />;
     case 'filtra-composition-grammar':
       return <FiltraCompositionGrammarSpecimen language={language} />;
+    case 'filtra-wind-tunnel':
+      return <FiltraWindTunnelSpecimen language={language} />;
+    case 'filtra-scope-convergence':
+      return <FiltraScopeConvergenceSpecimen language={language} />;
     case 'renbo-sku-config':
       return <RenboSkuConfigSpecimen language={language} />;
     case 'renbo-alarm-matrix':

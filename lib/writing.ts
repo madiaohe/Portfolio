@@ -49,6 +49,8 @@ export type EditorialSpecimenId =
   | 'filtra-ds-type'
   | 'filtra-ds-spacing'
   | 'filtra-composition-grammar'
+  | 'filtra-wind-tunnel'
+  | 'filtra-scope-convergence'
   | 'renbo-sku-config'
   | 'renbo-alarm-matrix'
   | 'renbo-reading-honesty';

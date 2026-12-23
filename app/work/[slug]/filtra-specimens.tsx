@@ -3642,6 +3642,344 @@ export function FiltraCompositionGrammarSpecimen({
 }
 
 /* =====================================================================
+   Specimen 10 · Chapter 07 Wind-Tunnel Feedback Loop Plate
+   Minimalist horizontal simulation timeline with 4 orange anomaly pulses
+   feeding back into the upstream domain model via a dashed return line.
+   ===================================================================== */
+export function FiltraWindTunnelSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  const findings = zh
+    ? [
+        { x: 236, code: '01', label: '主页 0 余额' },
+        { x: 350, code: '02', label: '规则卡安全' },
+        { x: 464, code: '03', label: '截尾与口径' },
+        { x: 578, code: '04', label: '多窗与冲正' },
+      ]
+    : [
+        { x: 236, code: '01', label: 'Zero Credit' },
+        { x: 350, code: '02', label: 'Rigid Gate' },
+        { x: 464, code: '03', label: 'Censoring' },
+        { x: 578, code: '04', label: 'Sync Loop' },
+      ];
+
+  return (
+    <EditorialPlate
+      caption={zh ? '虚拟矿风洞回写' : 'Virtual Mine Feedback Loop'}
+    >
+      <svg
+        viewBox="0 0 640 218"
+        className="fl-svg"
+        fill="none"
+        aria-label={
+          zh
+            ? '虚拟矿风洞回写图示：240 名矿工、3 台服务站与 6,700 只滤盒经 6 个月仿真推进，暴露 4 批逻辑盲区后通过橙色虚线逆向回写领域模型'
+            : 'Virtual mine feedback diagram: 240 miners, 3 stations, and 6,700 cartridges simulated over 6 months surface 4 blind spots written back into the domain model'
+        }
+      >
+        {/* Top timeline progression label */}
+        <text x="612" y="26" textAnchor="end" className="fl-svg__subtle">
+          {zh ? '6 个月虚拟矿仿真 →' : '6-Month Simulation →'}
+        </text>
+
+        {/* Left anchor: Domain Model */}
+        <rect
+          x="24"
+          y="46"
+          width="126"
+          height="84"
+          rx="6"
+          fill="#ffffff"
+          stroke="#171717"
+          strokeWidth="1.2"
+        />
+        <text x="87" y="76" textAnchor="middle" className="fl-svg__title">
+          {zh ? '领域模型' : 'Domain Model'}
+        </text>
+        <text x="87" y="97" textAnchor="middle" className="fl-svg__subtle">
+          {zh ? '240 人 · 3 站' : '240 · 3 Kiosks'}
+        </text>
+        <text x="87" y="115" textAnchor="middle" className="fl-svg__subtle">
+          {zh ? '6,700 滤盒' : '6,700 Units'}
+        </text>
+
+        {/* Forward simulation spine */}
+        <line
+          x1="150"
+          y1="88"
+          x2="608"
+          y2="88"
+          stroke="#c6c6c6"
+          strokeWidth="1.25"
+        />
+        <polygon points="614,88 606,84.5 606,91.5" fill="#c6c6c6" />
+
+        {/* Orange dashed feedback return loop from all 4 nodes back into Domain Model */}
+        <path
+          d="M 578 97 V 158 Q 578 166 570 166 H 95 Q 87 166 87 158 V 136"
+          stroke="var(--editorial-accent, #ff670d)"
+          strokeWidth="1.25"
+          strokeDasharray="4 4"
+        />
+        {[236, 350, 464].map((nx) => (
+          <path
+            key={`ret-${nx}`}
+            d={`M ${nx} 97 V 158 Q ${nx} 166 ${nx - 8} 166`}
+            stroke="var(--editorial-accent, #ff670d)"
+            strokeOpacity="0.72"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+          />
+        ))}
+        <polygon
+          points="87,132 83.5,139 90.5,139"
+          fill="var(--editorial-accent, #ff670d)"
+        />
+
+        {/* Four exposed blind-spot pulse nodes */}
+        {findings.map((f) => (
+          <g key={f.code}>
+            <text x={f.x} y="46" textAnchor="middle" className="fl-svg__subtle">
+              {f.code}
+            </text>
+            <text x={f.x} y="65" textAnchor="middle" className="fl-svg__dist">
+              {f.label}
+            </text>
+            <circle
+              cx={f.x}
+              cy="88"
+              r="9.5"
+              fill="var(--editorial-accent, #ff670d)"
+              fillOpacity="0.12"
+            />
+            <circle
+              cx={f.x}
+              cy="88"
+              r="4.2"
+              fill="var(--editorial-accent, #ff670d)"
+            />
+          </g>
+        ))}
+
+        {/* Bottom feedback label */}
+        <text x="348" y="194" textAnchor="middle" className="fl-svg__accent">
+          {zh ? '暴露盲区逆向回写模型' : 'Live Faults Written Back Upstream'}
+        </text>
+      </svg>
+    </EditorialPlate>
+  );
+}
+
+/* =====================================================================
+   Specimen 11 · Chapter 07 Concentric L1 / L2 / L3 Scope Convergence
+   Three concentric rings (solid L1 core, solid-stroke L2 guardrails,
+   orange-dashed L3 plugin boundary) with single-scanline right callouts
+   and permanently cut heavy concepts placed outside the dashed perimeter.
+   ===================================================================== */
+export function FiltraScopeConvergenceSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  // Concentric geometry centered at (186, 158)
+  // r3 = 120 (L3 dashed perimeter), r2 = 82 (L2 guardrails), r1 = 44 (L1 core)
+  return (
+    <EditorialPlate
+      caption={zh ? 'L1 / L2 / L3 边界收敛' : 'L1 / L2 / L3 Scope Convergence'}
+    >
+      <svg
+        viewBox="0 0 640 314"
+        className="fl-svg"
+        fill="none"
+        aria-label={
+          zh
+            ? '同心三环系统收敛图：最内橙色实心圆为 L1 核心内核，中层白环为 L2 工业护栏，外层橙色虚线环为 L3 可插拔插件边界，虚线外为已彻底砍除的深度相机、面罩 RFID 与仓底称重等过重设想'
+            : 'Concentric scope convergence diagram: solid orange L1 core, solid-ring L2 guardrails, dashed-orange L3 plugins boundary, with cut heavy concepts placed outside the perimeter'
+        }
+      >
+        {/* Subtle discarded markers scattered outside the dashed perimeter */}
+        {[
+          { x: 46, y: 74 },
+          { x: 52, y: 244 },
+          { x: 320, y: 254 },
+        ].map((dot) => (
+          <g key={`${dot.x}-${dot.y}`} stroke="#c4c4c4" strokeWidth="1.2">
+            <circle cx={dot.x} cy={dot.y} r="7" fill="#f7f7f7" />
+            <path
+              d={`M ${dot.x - 2.6} ${dot.y - 2.6} L ${dot.x + 2.6} ${dot.y + 2.6} M ${dot.x + 2.6} ${dot.y - 2.6} L ${dot.x - 2.6} ${dot.y + 2.6}`}
+              strokeLinecap="round"
+            />
+          </g>
+        ))}
+
+        {/* Ring L3: Plug-in expansion boundary (orange dashed) */}
+        <circle
+          cx="186"
+          cy="158"
+          r="120"
+          fill="#ffffff"
+          fillOpacity="0.6"
+          stroke="var(--editorial-accent, #ff670d)"
+          strokeWidth="1.35"
+          strokeDasharray="4 4"
+        />
+
+        {/* Ring L2: Industrial guardrails (clean solid stroke) */}
+        <circle
+          cx="186"
+          cy="158"
+          r="82"
+          fill="#ffffff"
+          stroke="#bdbdbd"
+          strokeWidth="1.2"
+        />
+
+        {/* Core L1: Product core (solid Braun orange) */}
+        <circle
+          cx="186"
+          cy="158"
+          r="44"
+          fill="var(--editorial-accent, #ff670d)"
+        />
+
+        {/* Minimal ring codes aligned along vertical center axis */}
+        <text
+          x="186"
+          y="60"
+          textAnchor="middle"
+          className="fl-svg__subtle"
+          fontWeight="600"
+        >
+          L3
+        </text>
+        <text
+          x="186"
+          y="99"
+          textAnchor="middle"
+          className="fl-svg__dist"
+          fontWeight="600"
+        >
+          L2
+        </text>
+        <text
+          x="186"
+          y="163"
+          textAnchor="middle"
+          className="fl-svg__inv"
+          fontWeight="600"
+        >
+          L1
+        </text>
+
+        {/* Horizontal leader 1: L3 Plugins (y=62 -> outer circle point x=186+sqrt(120^2-96^2)=258) */}
+        <circle
+          cx="258"
+          cy="62"
+          r="2.8"
+          fill="var(--editorial-accent, #ff670d)"
+        />
+        <line
+          x1="261"
+          y1="62"
+          x2="372"
+          y2="62"
+          stroke="var(--editorial-accent, #ff670d)"
+          strokeOpacity="0.6"
+          strokeWidth="1.15"
+          strokeDasharray="4 4"
+        />
+        <text x="382" y="66" className="fl-svg__dist">
+          {zh ? 'L3 · 可插拔插件' : 'L3 · Optional Plugins'}
+        </text>
+        <text x="382" y="86" className="fl-svg__subtle">
+          {zh ? '培训 · 大屏 · 外部系统对接' : 'Training · Wallboard · HR/WMS'}
+        </text>
+
+        {/* Horizontal leader 2: L2 Guardrails (y=114 -> middle circle point x=186+sqrt(82^2-44^2)=255) */}
+        <circle cx="255" cy="114" r="2.8" fill="#8a8a8a" />
+        <line
+          x1="258"
+          y1="114"
+          x2="372"
+          y2="114"
+          stroke="#a3a3a3"
+          strokeWidth="1.15"
+          strokeDasharray="4 4"
+        />
+        <text x="382" y="118" className="fl-svg__title">
+          {zh ? 'L2 · 工业护栏' : 'L2 · Industrial Guardrails'}
+        </text>
+        <text x="382" y="138" className="fl-svg__note">
+          {zh
+            ? '物理提交点 · 降级 · 校准隔离'
+            : 'Commit Points · Degrade · Calibration'}
+        </text>
+
+        {/* Horizontal leader 3: L1 Core (y=166 -> inner core point x=186+sqrt(44^2-8^2)=229) */}
+        <circle
+          cx="229"
+          cy="166"
+          r="3"
+          fill="var(--editorial-accent, #ff670d)"
+        />
+        <line
+          x1="232"
+          y1="166"
+          x2="372"
+          y2="166"
+          stroke="var(--editorial-accent, #ff670d)"
+          strokeWidth="1.25"
+          strokeDasharray="4 4"
+        />
+        <text x="382" y="170" className="fl-svg__accent">
+          {zh ? 'L1 · 核心内核' : 'L1 · Product Core'}
+        </text>
+        <text x="382" y="190" className="fl-svg__dist">
+          {zh
+            ? '人/账本 · 滤盒 · 服务站主闭环'
+            : 'Ledger · RFID Units · Core Loop'}
+        </text>
+
+        {/* Subtle divider separating inside scope from cut concepts */}
+        <line
+          x1="382"
+          y1="218"
+          x2="604"
+          y2="218"
+          stroke="#e5e5e5"
+          strokeWidth="1"
+        />
+
+        {/* Horizontal leader 4: Outside perimeter (permanently cut) */}
+        <line
+          x1="327"
+          y1="254"
+          x2="372"
+          y2="254"
+          stroke="#c4c4c4"
+          strokeWidth="1.15"
+          strokeDasharray="4 4"
+        />
+        <text x="382" y="250" className="fl-svg__note">
+          {zh ? '边界外 · 彻底砍除' : 'Outside · Permanently Cut'}
+        </text>
+        <text x="382" y="270" className="fl-svg__subtle">
+          {zh
+            ? '深度相机 · 面罩 RFID · 仓底称重 · 割裂角色'
+            : 'Depth Camera · Mask RFID · Scales · Split Roles'}
+        </text>
+      </svg>
+    </EditorialPlate>
+  );
+}
+
+/* =====================================================================
    Chapter 05 · Four-Terminal Interactive User Flow Boards
    ===================================================================== */
 export function FiltraStationFlowSpecimen({
