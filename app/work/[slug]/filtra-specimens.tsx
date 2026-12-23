@@ -2663,6 +2663,124 @@ export function FiltraDesignTypeSpecimen({
 }
 
 /* =====================================================================
+   Specimen 08d · Design System Layer 1 — Spacing Scale Plate
+   Six pairs of vertical Braun-orange dashed lines whose exact inner gap
+   renders true-to-pixel 4 / 8 / 12 / 16 / 24 / 32 px on EditorialPlate.
+   ===================================================================== */
+type FiltraSpacingToken = {
+  px: number;
+  token: string;
+  usage: Record<HomeLanguage, string>;
+};
+
+const FILTRA_SPACING_STEPS: readonly FiltraSpacingToken[] = [
+  {
+    px: 4,
+    token: 'gap-1',
+    usage: { zh: '微间距 · 标题与直属摘要', en: 'Micro · title to subtitle' },
+  },
+  {
+    px: 8,
+    token: 'gap-2',
+    usage: { zh: '相关间距 · 控件与标签', en: 'Related · control to label' },
+  },
+  {
+    px: 12,
+    token: 'gap-3',
+    usage: { zh: '行内节奏 · 列表行内距', en: 'Compact · row rhythm' },
+  },
+  {
+    px: 16,
+    token: 'gap-4',
+    usage: { zh: '组间距 · 卡片标准内边距', en: 'Group · card padding' },
+  },
+  {
+    px: 24,
+    token: 'gap-6',
+    usage: { zh: '区块间距 · 双栏列距', en: 'Section · column gutter' },
+  },
+  {
+    px: 32,
+    token: 'gap-8',
+    usage: { zh: '宏观节奏 · 舞台区块外距', en: 'Macro · stage outer rhythm' },
+  },
+];
+
+export function FiltraDesignSpacingSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  return (
+    <EditorialPlate
+      className="fl-spacing-plate"
+      padding="generous"
+      align="center"
+      caption={zh ? '间距' : 'Spacing'}
+    >
+      <ul
+        className="fl-spacing"
+        aria-label={
+          zh
+            ? '滤盾设计系统间距标尺：以双橙色虚线净距呈现 4、8、12、16、24、32 像素 1:1 真实间距'
+            : 'Filtra design system spacing scale showing 4, 8, 12, 16, 24, and 32 px true-to-pixel gaps between paired orange dashed lines'
+        }
+      >
+        {FILTRA_SPACING_STEPS.map((step) => {
+          const stroke = 1.25;
+          const svgWidth = step.px + stroke * 2;
+          const leftX = stroke / 2;
+          const rightX = step.px + stroke * 1.5;
+
+          return (
+            <li
+              key={step.px}
+              className="fl-spacing__item"
+              title={`${step.px} px · ${step.token} · ${step.usage[language]}`}
+            >
+              <div className="fl-spacing__stage" aria-hidden="true">
+                <svg
+                  className="fl-spacing__guides"
+                  width={svgWidth}
+                  height={108}
+                  viewBox={`0 0 ${svgWidth} 108`}
+                  fill="none"
+                >
+                  <line
+                    x1={leftX}
+                    y1={0}
+                    x2={leftX}
+                    y2={108}
+                    stroke="var(--editorial-accent, #ff670d)"
+                    strokeWidth={stroke}
+                    strokeDasharray="4 4"
+                  />
+                  <line
+                    x1={rightX}
+                    y1={0}
+                    x2={rightX}
+                    y2={108}
+                    stroke="var(--editorial-accent, #ff670d)"
+                    strokeWidth={stroke}
+                    strokeDasharray="4 4"
+                  />
+                </svg>
+              </div>
+              <div className="fl-spacing__meta">
+                <span className="fl-spacing__px">{step.px} px</span>
+                <span className="fl-spacing__token">{step.token}</span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </EditorialPlate>
+  );
+}
+
+/* =====================================================================
    Specimen 09 · Visual Composition Grammar (Layer 3 · 2-Tab Flat SVG)
    ===================================================================== */
 export function FiltraCompositionGrammarSpecimen({
