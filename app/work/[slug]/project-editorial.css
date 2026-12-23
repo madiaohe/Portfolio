@@ -330,6 +330,50 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   white-space: nowrap;
 }
 
+/* Text-only chapter directory (no ticks/caret) for frameless layout */
+.editorial-toc--plain {
+  width: 140px;
+  margin-left: max(24px, calc(50% - var(--editorial-sheet-w) / 2 - 172px));
+  padding-top: 0;
+}
+
+.editorial-toc__plain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.editorial-toc__plain-item {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8a8a8a;
+  font-size: 12px;
+  font-weight: var(--font-weight-normal, 400);
+  line-height: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.editorial-toc__plain-item:hover {
+  color: var(--editorial-ink);
+}
+
+.editorial-toc__plain-item.is-active {
+  color: var(--editorial-ink);
+  font-weight: var(--font-weight-medium, 500);
+}
+
+.editorial-toc__plain-item:focus-visible {
+  outline: 1.5px solid var(--editorial-accent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 1279px) {
   .editorial-chrome-track,
   .editorial-toc-track {
@@ -862,6 +906,40 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
 .editorial-page--compact .editorial-sheet {
   padding: clamp(32px, 4vw, 48px) var(--editorial-sheet-pad-x)
     clamp(56px, 7vw, 96px);
+}
+
+/* Frameless exhibition-paper layout: drops the boxed white sheet and #ededed
+   desk so the column rests directly on the site-wide #fafafa paper canvas. */
+.editorial-page--frameless {
+  --editorial-desk: #fafafa;
+  --editorial-sheet-bg: transparent;
+  --editorial-surface: #f2f2f2;
+}
+
+.editorial-page--frameless .editorial-sheet-wrap {
+  padding-bottom: 0;
+}
+
+.editorial-page--frameless .editorial-sheet {
+  padding: clamp(12px, 1.8vw, 20px) var(--editorial-sheet-pad-x)
+    clamp(64px, 8vw, 112px);
+  background: transparent;
+  box-shadow: none;
+}
+
+.editorial-page--frameless .editorial-specimen__frame,
+.editorial-page--frameless .editorial-photo-plate__mat,
+.editorial-page--frameless .editorial-photo-plate__frame,
+.editorial-page--frameless .editorial-photo-pair__frame,
+.editorial-page--frameless .editorial-points__card,
+.editorial-page--frameless .editorial-verification__card,
+.editorial-page--frameless .rb-slab {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 5%);
+}
+
+body:has(.editorial-page.editorial-page--frameless)
+  .site-header[data-tone='solid'] {
+  background: color-mix(in srgb, #fafafa 88%, transparent);
 }
 
 .editorial-page--compact .editorial-placard > .editorial-specimen:first-child,
@@ -1829,6 +1907,7 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   .editorial-ruler__jump,
   .editorial-toc,
   .editorial-toc__item,
+  .editorial-toc__plain-item,
   .editorial-toc__tick,
   .editorial-proto-plate__img,
   .editorial-proto-plate__veil,

@@ -186,10 +186,15 @@
   font-size: 11px;
 }
 
-.coexist-intro__preview-sep {
-  width: 1px;
-  height: 10px;
-  background: rgb(255 255 255 / 32%);
+.coexist-intro__preview-lang {
+  display: block;
+  margin-left: 6px;
+  opacity: 0.52;
+  flex-shrink: 0;
+}
+
+.coexist-intro--contained .coexist-intro__preview-lang {
+  margin-left: 2px;
 }
 
 .coexist-intro__close {

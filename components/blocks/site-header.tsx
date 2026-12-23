@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Globe } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CoexistMark } from '@/components/ui/coexist-mark';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
@@ -400,14 +401,22 @@ export function SiteHeader() {
               {zh ? item.zh : item.en}
             </Link>
           ))}
-          <span className="site-header__divider" aria-hidden="true" />
           <button
             type="button"
             className="site-header__lang"
             aria-label={zh ? 'Switch to English' : '切换到中文'}
             onClick={() => changeLanguage(zh ? 'en' : 'zh')}
           >
-            {zh ? 'EN' : '中'}
+            <Globe
+              className="site-header__lang-icon"
+              size={15}
+              strokeWidth={1.35}
+              nonScalingStroke
+              aria-hidden="true"
+            />
+            <span className="site-header__lang-hint" aria-hidden="true">
+              {zh ? 'EN' : '中'}
+            </span>
           </button>
         </nav>
       </div>

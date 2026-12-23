@@ -1,5 +1,6 @@
 'use client';
 
+import { Globe } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react';
 import { CoexistMark } from '@/components/ui/coexist-mark';
 import { cn } from '@/lib/utils';
@@ -687,8 +688,13 @@ export function CoexistIntro({
           <span>{language === 'zh' ? '文章' : 'Writing'}</span>
           <span>{language === 'zh' ? '实验' : 'Lab'}</span>
           <span>{language === 'zh' ? '关于' : 'About'}</span>
-          <span className="coexist-intro__preview-sep" />
-          <span>{language === 'zh' ? 'EN' : '中'}</span>
+          <Globe
+            className="coexist-intro__preview-lang"
+            size={mode === 'contained' ? 12 : 15}
+            strokeWidth={1.35}
+            nonScalingStroke
+            aria-hidden="true"
+          />
         </div>
       </div>
       {flightLayer}

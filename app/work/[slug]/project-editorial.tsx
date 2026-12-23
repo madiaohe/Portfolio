@@ -316,6 +316,8 @@ export function ProjectEditorial({
     project.slug === 'schneider-electric' ||
     project.slug === 'renbo-oil-mist' ||
     project.slug === 'filtra';
+  // Trial frameless exhibition-paper layout (no boxed white sheet) on Renbo.
+  const isFramelessSheet = project.slug === 'renbo-oil-mist';
   // Enable the equal-pitch micro-ruler left directory on compact case studies and CAMERICH pavilions.
   const useCompactToc =
     useCompactLayout ||
@@ -799,7 +801,7 @@ export function ProjectEditorial({
       editable={canEditHighlights}
     >
       <div
-        className={`editorial-page${useCompactLayout ? ' editorial-page--compact' : ''}`}
+        className={`editorial-page${useCompactLayout ? ' editorial-page--compact' : ''}${isFramelessSheet ? ' editorial-page--frameless' : ''}`}
         data-editorial-sheet="true"
         lang={zh ? 'zh-CN' : 'en'}
       >
@@ -808,59 +810,88 @@ export function ProjectEditorial({
           {useCompactToc ? (
             <div className="editorial-toc-track" aria-hidden="false">
               <nav
-                className="editorial-toc"
-                aria-label={zh ? '章节刻度目录' : 'Chapter ruler directory'}
+                className={`editorial-toc${isFramelessSheet ? ' editorial-toc--plain' : ''}`}
+                aria-label={
+                  isFramelessSheet
+                    ? zh
+                      ? '章节目录'
+                      : 'Chapter directory'
+                    : zh
+                      ? '章节刻度目录'
+                      : 'Chapter ruler directory'
+                }
               >
-                <div
-                  ref={tocListRef}
-                  className="editorial-toc__list"
-                  style={{ height: `${compactTocHeight}px` }}
-                >
-                  <span className="editorial-toc__caret" aria-hidden="true" />
-                  {Array.from(
-                    { length: compactTocTickCount },
-                    (_, tickIndex) => {
-                      const isMajor =
-                        tickIndex % COMPACT_TOC_SUBDIVISIONS === 0;
-                      const station = isMajor
-                        ? rulerStations[tickIndex / COMPACT_TOC_SUBDIVISIONS]
-                        : undefined;
-                      const isActive = station
-                        ? station.id === activeSectionId
-                        : false;
+                {isFramelessSheet ? (
+                  <div className="editorial-toc__plain-list">
+                    {rulerStations.map((station) => {
+                      const isActive = station.id === activeSectionId;
                       return (
-                        <div
-                          key={tickIndex}
-                          className={`editorial-toc__tick-row ${station ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
+                        <button
+                          key={station.id}
+                          type="button"
+                          className={`editorial-toc__plain-item${isActive ? ' is-active' : ''}`}
+                          aria-current={isActive ? 'location' : undefined}
+                          onClick={() => scrollToChapter(station.id)}
                         >
-                          {station ? (
-                            <button
-                              type="button"
-                              className={`editorial-toc__item ${isActive ? 'is-active' : ''}`}
-                              aria-current={isActive ? 'location' : undefined}
-                              onClick={() => scrollToChapter(station.id)}
-                            >
-                              <span
-                                className="editorial-toc__tick-slot"
-                                aria-hidden="true"
-                              >
-                                <span className="editorial-toc__tick" />
-                              </span>
-                              <span className="editorial-toc__label">
-                                {station.label}
-                              </span>
-                            </button>
-                          ) : (
-                            <span
-                              className="editorial-toc__minor-tick"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
+                          <span className="editorial-toc__label">
+                            {station.label}
+                          </span>
+                        </button>
                       );
-                    },
-                  )}
-                </div>
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    ref={tocListRef}
+                    className="editorial-toc__list"
+                    style={{ height: `${compactTocHeight}px` }}
+                  >
+                    <span className="editorial-toc__caret" aria-hidden="true" />
+                    {Array.from(
+                      { length: compactTocTickCount },
+                      (_, tickIndex) => {
+                        const isMajor =
+                          tickIndex % COMPACT_TOC_SUBDIVISIONS === 0;
+                        const station = isMajor
+                          ? rulerStations[tickIndex / COMPACT_TOC_SUBDIVISIONS]
+                          : undefined;
+                        const isActive = station
+                          ? station.id === activeSectionId
+                          : false;
+                        return (
+                          <div
+                            key={tickIndex}
+                            className={`editorial-toc__tick-row ${station ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
+                          >
+                            {station ? (
+                              <button
+                                type="button"
+                                className={`editorial-toc__item ${isActive ? 'is-active' : ''}`}
+                                aria-current={isActive ? 'location' : undefined}
+                                onClick={() => scrollToChapter(station.id)}
+                              >
+                                <span
+                                  className="editorial-toc__tick-slot"
+                                  aria-hidden="true"
+                                >
+                                  <span className="editorial-toc__tick" />
+                                </span>
+                                <span className="editorial-toc__label">
+                                  {station.label}
+                                </span>
+                              </button>
+                            ) : (
+                              <span
+                                className="editorial-toc__minor-tick"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                        );
+                      },
+                    )}
+                  </div>
+                )}
               </nav>
             </div>
           ) : (
