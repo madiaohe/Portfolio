@@ -23,6 +23,7 @@ import {
   CoexistIntro,
   getCoexistIntroPhase,
 } from '@/components/blocks/coexist-intro';
+import { LabMicroscope } from '@/components/blocks/lab-microscope';
 import { ProjectControls } from '@/components/blocks/project-controls';
 import {
   EditorialHighlightProvider,
@@ -44,6 +45,7 @@ import { PromptInput } from '@/components/ui/prompt-input';
 import { FloatingButton } from '@/components/ui/floating-button';
 import { CapsuleInput } from '@/components/ui/capsule-input';
 import { EASE_OUT } from '@/lib/ease';
+import { LAB_SPECIMENS } from '@/lib/lab';
 import { useFavicon } from '@/lib/hooks/use-favicon';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import type { HomeLanguage } from '@/lib/home-copy';
@@ -1114,6 +1116,33 @@ const SECTIONS: GallerySection[] = [
     ),
   },
   {
+    id: 'lab-microscope',
+    en: 'Lab Microscope',
+    zh: '实验标本显微镜',
+    description: {
+      en: 'Lab index prototype: specimens stack in depth like microscope slides. Scroll, drag or use the arrow keys to rack focus; each slide is the live piece optically reduced, demonstrating itself with a ghost pointer. Enter magnifies the slide to full screen without reloading.',
+      zh: '实验栏目原型：作品像显微镜载玻片一样按纵深叠放。滚轮、拖动或方向键调焦切换；每块玻片都是缩小的真实作品，由「幽灵指针」自行演示交互；进入时玻片直接放大到全屏，不重新加载。',
+    },
+    render: (zh) => (
+      <section
+        id="lab-microscope"
+        className="gallery-section"
+        aria-label="Lab Microscope"
+      >
+        <div className="gallery-demo lab-microscope-demo ui-scope">
+          <LabMicroscopeDemo zh={zh} />
+        </div>
+        <pre>
+          <code>
+            {
+              '<LabMicroscope\n  specimens={LAB_SPECIMENS}\n  language="zh"\n  mode="page"\n/>'
+            }
+          </code>
+        </pre>
+      </section>
+    ),
+  },
+  {
     id: 'editorial-highlighter',
     en: 'Editorial Highlighter',
     zh: '作者划词标注',
@@ -1174,6 +1203,7 @@ const BLOCK_IDS = new Set([
   'article-directory',
   'library-directory',
   'coexist-intro',
+  'lab-microscope',
   'editorial-highlighter',
   'scroll-autoplay',
 ]);
@@ -1914,6 +1944,81 @@ function EditorialEquationDemo({ zh }: { zh: boolean }) {
           <EquationTerm>100%</EquationTerm>
         </EditorialEquation>
       </div>
+    </div>
+  );
+}
+
+function LabMicroscopeDemo({ zh }: { zh: boolean }) {
+  const [fullscreen, setFullscreen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const language = zh ? 'zh' : 'en';
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        const live = document.querySelector(
+          '.lab-scope--page[data-open="true"]',
+        );
+        if (!live) setFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.documentElement.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [fullscreen]);
+
+  return (
+    <div className="lab-microscope-demo__wrap">
+      <div className="lab-microscope-demo__stage">
+        {fullscreen ? null : (
+          <LabMicroscope specimens={LAB_SPECIMENS} language={language} />
+        )}
+      </div>
+      <div className="lab-microscope-demo__actions">
+        <button
+          ref={triggerRef}
+          type="button"
+          className="coexist-intro-demo__btn coexist-intro-demo__btn--primary"
+          onClick={() => setFullscreen(true)}
+        >
+          <Maximize2 size={14} aria-hidden="true" />
+          <span>{zh ? '全屏预览' : 'Fullscreen'}</span>
+        </button>
+        <span className="lab-microscope-demo__hint">
+          {zh
+            ? '滚轮 / 拖动 / 方向键调焦，点击或 Enter 进入，Esc 返回'
+            : 'Scroll, drag or arrow keys to focus; click or Enter to open; Esc to return'}
+        </span>
+      </div>
+      {fullscreen && typeof document !== 'undefined'
+        ? createPortal(
+            <div className="lab-microscope-demo__portal">
+              <LabMicroscope
+                specimens={LAB_SPECIMENS}
+                language={language}
+                mode="page"
+              />
+              <button
+                type="button"
+                className="lab-microscope-demo__close"
+                onClick={() => {
+                  setFullscreen(false);
+                  window.requestAnimationFrame(() =>
+                    triggerRef.current?.focus(),
+                  );
+                }}
+              >
+                {zh ? '关闭预览' : 'Close preview'}
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

@@ -11,6 +11,7 @@
     "bun.lockb",
     "public/prototypes/*/vendor/**",
     "public/prototypes/*/index.html",
-    "public/prototypes/*/runtime.js"
+    "public/prototypes/*/runtime.js",
+    "public/lab/*/index.html"
   ]
 }

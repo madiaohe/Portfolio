@@ -685,6 +685,7 @@ export function CoexistIntro({
         />
         <div ref={previewHeaderNavRef} className="coexist-intro__preview-nav">
           <span>{language === 'zh' ? '文章' : 'Writing'}</span>
+          <span>{language === 'zh' ? '实验' : 'Lab'}</span>
           <span>{language === 'zh' ? '关于' : 'About'}</span>
           <span className="coexist-intro__preview-sep" />
           <span>{language === 'zh' ? 'EN' : '中'}</span>

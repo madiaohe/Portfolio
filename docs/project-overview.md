@@ -25,9 +25,11 @@ Portfolio 是 Xu Xianyu 的个人作品与写作网站，延续当前简洁的�
 | `/`                           | `app/page.tsx` → `app/reference-home.tsx`，项目与写作列表 |
 | `/work/[slug]`                | 项目主入口：有原型时展示体验，否则展示现有详情            |
 | `/work/[slug]/about`          | 原型项目的独立说明页                                      |
-| `/writing/[slug]`             | 写作详情，根据 `layout` 选择 Detail 或 Showcase           |
+| `/writing`、`/writing/[slug]` | 文章索引（横向调谐尺）与写作详情，详情按 `layout` 渲染    |
+| `/lab`                        | `app/lab/page.tsx` → `LabMicroscope`，实验标本显微镜      |
+| `/about`                      | `app/about/page.tsx` → 径向时间轴关于页                   |
 | `/journal`、`/journal/[slug]` | 占位路由已收口（返回 404），源码保留待接入真实文章        |
-| `/about`、`/contact`          | 占位路由已收口（返回 404），源码保留待接入真实经历与联系  |
+| `/contact`                    | 占位路由已收口（返回 404），源码保留待接入真实联系页      |
 | `/components`                 | 本地组件工作台，仅 development 环境可用                   |
 | `/api/notion-mention-link`    | 带安全防护的服务端链接预览 API                            |
 

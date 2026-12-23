@@ -107,6 +107,11 @@ export function SiteFooter({
                   </Link>
                 </li>
                 <li>
+                  <Link href="/lab" className="site-footer__item-link">
+                    {zh ? '实验' : 'Lab'}
+                  </Link>
+                </li>
+                <li>
                   <Link href="/about" className="site-footer__item-link">
                     {zh ? '关于' : 'About'}
                   </Link>

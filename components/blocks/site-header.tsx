@@ -16,6 +16,7 @@ const AUTO_HIDE_BOTTOM_GUARD = 24;
 const AUTO_HIDE_EDGE_PEEK_Y = 12;
 const NAV_ITEMS = [
   { href: '/writing', zh: '文章', en: 'Writing' },
+  { href: '/lab', zh: '实验', en: 'Lab' },
   { href: '/about', zh: '关于', en: 'About' },
 ] as const;
 
@@ -282,6 +283,8 @@ export function SiteHeader() {
   const isRouteActive = (href: string) => {
     if (href === '/writing')
       return pathname === '/writing' || pathname.startsWith('/writing/');
+    if (href === '/lab')
+      return pathname === '/lab' || pathname.startsWith('/lab/');
     return pathname === href;
   };
 
