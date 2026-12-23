@@ -113,14 +113,21 @@ function routeEdges(graph: UserFlowGraph): {
   // Track parallel edges between similar columns to fan out their vertical jogs
   const slotCounter = new Map<string, number>();
 
-  // Keep pill collision boxes (initialized with every node bounding box padded by 6px)
-  const occupied: { x1: number; y1: number; x2: number; y2: number }[] =
-    graph.nodes.map((n) => ({
+  // Keep pill collision boxes (initialized with every node + lane header box)
+  const occupied: { x1: number; y1: number; x2: number; y2: number }[] = [
+    ...graph.nodes.map((n) => ({
       x1: n.x - 6,
       y1: n.y - 6,
       x2: n.x + n.w + 6,
       y2: n.y + n.h + 6,
-    }));
+    })),
+    ...graph.lanes.map((lane) => ({
+      x1: lane.x + 10,
+      y1: lane.y + 8,
+      x2: lane.x + Math.min(lane.w - 16, 260),
+      y2: lane.y + 38,
+    })),
+  ];
 
   // Route primary & exception first so they get priority for pill placement
   const priorityRank: Record<UserFlowEdgePath, number> = {
@@ -156,13 +163,29 @@ function routeEdges(graph: UserFlowGraph): {
     const slotKey = `${Math.round(sx / 80)}->${Math.round(dx / 80)}:${sameLane ? 1 : 0}`;
     const slot = slotCounter.get(slotKey) ?? 0;
     slotCounter.set(slotKey, slot + 1);
-    const jitter = ((slot % 5) - 2) * 7;
+    const jitterOffsets = [0, -1, 1, -2, 2];
+    const jitter = jitterOffsets[slot % jitterOffsets.length] * 8;
 
     let pts: [number, number][];
     let labelX: number;
     let labelY: number;
 
-    if (dx >= sx + 12) {
+    if (src.id === dst.id) {
+      // Self-loop edge: clean rounded loop arching above or below the card
+      const side = edge.selfLoopSide ?? 'bottom';
+      const padX = 16;
+      const loopY = side === 'top' ? src.y - 26 : src.y + src.h + 30;
+      pts = [
+        [sx, sy],
+        [sx + padX, sy],
+        [sx + padX, loopY],
+        [dx - padX, loopY],
+        [dx - padX, dy],
+        [dx, dy],
+      ];
+      labelX = src.x + src.w / 2;
+      labelY = loopY;
+    } else if (dx >= sx + 12) {
       // Forward left-to-right orthogonal step
       const midX = sx + (dx - sx) * 0.5 + jitter;
       if (Math.abs(sy - dy) < 2) {
@@ -171,7 +194,8 @@ function routeEdges(graph: UserFlowGraph): {
           [dx, dy],
         ];
         labelX = (sx + dx) / 2;
-        labelY = sy - 14;
+        labelY =
+          edge.labelY ?? (edge.alwaysShowLabel && dx - sx >= 96 ? sy : sy - 14);
       } else {
         pts = [
           [sx, sy],
@@ -180,7 +204,7 @@ function routeEdges(graph: UserFlowGraph): {
           [dx, dy],
         ];
         labelX = midX;
-        labelY = (sy + dy) / 2;
+        labelY = edge.labelY ?? (sy + dy) / 2;
       }
     } else if (Math.abs(src.x - dst.x) < 16 && sameLane) {
       // Vertical same-column edge: clean side rail on right gutter
@@ -192,15 +216,16 @@ function routeEdges(graph: UserFlowGraph): {
         [sx, dy],
       ];
       labelX = railX;
-      labelY = (sy + dy) / 2;
+      labelY = edge.labelY ?? (sy + dy) / 2;
     } else {
       // Backward loop or cross-lane jump: smooth orthogonal detour outside source/target cards
       const exitX = sx + 22 + (slot % 3) * 8;
       const enterX = dx - 22 - (slot % 3) * 8;
       const midY =
-        Math.abs(sy - dy) < src.h + 24
+        edge.midY ??
+        (Math.abs(sy - dy) < src.h + 24
           ? Math.min(src.y, dst.y) - 20 - (slot % 3) * 8
-          : (sy + dy) / 2 + jitter;
+          : (sy + dy) / 2 + jitter);
       pts = [
         [sx, sy],
         [exitX, sy],
@@ -210,17 +235,17 @@ function routeEdges(graph: UserFlowGraph): {
         [dx, dy],
       ];
       labelX = (exitX + enterX) / 2;
-      labelY = midY;
+      labelY = edge.labelY ?? midY;
     }
 
     // Determine whether this edge's label can display cleanly at rest without colliding
     let showRestLabel = false;
-    if (
-      sameLane &&
-      (edge.path === 'primary' || edge.path === 'exception') &&
-      edge.label.zh.length > 0
-    ) {
-      const estW = Math.min(168, Math.max(58, edge.label.zh.length * 11 + 16));
+    const eligibleForRest =
+      edge.label.zh.length > 0 &&
+      (edge.alwaysShowLabel ||
+        (sameLane && (edge.path === 'primary' || edge.path === 'exception')));
+    if (eligibleForRest) {
+      const estW = Math.min(168, Math.max(54, edge.label.zh.length * 11 + 16));
       const estH = 22;
       const box = {
         x1: labelX - estW / 2 - 4,
@@ -562,6 +587,10 @@ function FlowCanvas({
             const isSelected = selectedId === node.id;
             const isRelated = relatedNodes ? relatedNodes.has(node.id) : false;
             const isPrimary = primaryNodes.has(node.id);
+            const summaryText =
+              typeof node.summary === 'string'
+                ? node.summary
+                : node.summary[language];
             return (
               <button
                 key={node.id}
@@ -577,7 +606,7 @@ function FlowCanvas({
                   width: node.w,
                   height: node.h,
                 }}
-                title={`${node.title[language]} — ${node.summary}`}
+                title={`${node.title[language]} — ${summaryText}`}
                 onMouseEnter={() => setHoveredId(node.id)}
                 onMouseLeave={() =>
                   setHoveredId((cur) => (cur === node.id ? null : cur))
@@ -679,7 +708,11 @@ function FlowCanvas({
           <h4 className="uf-inspector__title">
             {selectedNode.title[language]}
           </h4>
-          <p className="uf-inspector__summary">{selectedNode.summary}</p>
+          <p className="uf-inspector__summary">
+            {typeof selectedNode.summary === 'string'
+              ? selectedNode.summary
+              : selectedNode.summary[language]}
+          </p>
         </aside>
       )}
     </>
@@ -722,7 +755,11 @@ export function UserFlowBoard({
 
   return (
     <figure className="uf-wrap">
-      <section className="uf-slab" aria-label={graph.title[language]}>
+      <section
+        className="uf-slab"
+        data-compact={graph.compact ? 'true' : undefined}
+        aria-label={graph.title[language]}
+      >
         <FlowCanvas
           graph={graph}
           language={language}
@@ -755,8 +792,8 @@ export function UserFlowBoard({
                 <h3 className="uf-modal__title">{graph.title[language]}</h3>
                 <span className="uf-modal__stats">
                   {zh
-                    ? `${graph.nodes.length} 个业务节点（含 ${exceptionCount} 个异常态） · ${graph.edges.length} 条流转`
-                    : `${graph.nodes.length} nodes (${exceptionCount} exceptions) · ${graph.edges.length} edges`}
+                    ? `${graph.nodes.length} 个节点${exceptionCount > 0 ? `（含 ${exceptionCount} 个异常态）` : ''} · ${graph.edges.length} 条流转`
+                    : `${graph.nodes.length} nodes${exceptionCount > 0 ? ` (${exceptionCount} exceptions)` : ''} · ${graph.edges.length} edges`}
                 </span>
               </div>
               <div className="uf-modal__right">

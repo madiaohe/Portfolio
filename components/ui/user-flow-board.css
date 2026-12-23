@@ -40,6 +40,10 @@
   touch-action: none;
 }
 
+.uf-slab[data-compact='true'] {
+  height: clamp(310px, 44vw, 376px);
+}
+
 .uf-viewport {
   position: relative;
   width: 100%;
@@ -736,6 +740,10 @@
 
   .uf-slab {
     height: 360px;
+  }
+
+  .uf-slab[data-compact='true'] {
+    height: 300px;
   }
 }
 

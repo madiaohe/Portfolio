@@ -28,7 +28,7 @@ export type UserFlowNode = {
   title: LocalizedText;
   group: LocalizedText;
   kind: UserFlowNodeKind;
-  summary: string;
+  summary: string | LocalizedText;
   x: number;
   y: number;
   w: number;
@@ -40,20 +40,27 @@ export type UserFlowEdge = {
   to: string;
   label: LocalizedText;
   path: UserFlowEdgePath;
+  alwaysShowLabel?: boolean;
+  midY?: number;
+  labelY?: number;
+  selfLoopSide?: 'top' | 'bottom';
 };
 
 export type UserFlowGraph = {
-  id: 'station' | 'console' | 'mobile' | 'screen';
+  id: string;
   title: LocalizedText;
   caption: LocalizedText;
   width: number;
   height: number;
+  compact?: boolean;
   lanes: UserFlowLane[];
   nodes: UserFlowNode[];
   edges: UserFlowEdge[];
 };
 
-export const FILTRA_USER_FLOWS: Record<UserFlowGraph['id'], UserFlowGraph> = {
+export type FiltraTerminalFlowId = 'station' | 'console' | 'mobile' | 'screen';
+
+export const FILTRA_USER_FLOWS: Record<FiltraTerminalFlowId, UserFlowGraph> = {
   station: {
     id: 'station',
     width: 3964,
