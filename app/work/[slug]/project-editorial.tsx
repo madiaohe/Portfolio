@@ -12,6 +12,16 @@ import {
 } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import {
+  EditorialHighlightProvider,
+  HighlightableText,
+} from '@/components/blocks/editorial-highlighter';
 import { getNextHeroSlide } from '@/lib/home-gallery';
 import type { PublishedProject } from '@/lib/projects';
 import type { EditorialSpecimenId } from '@/lib/writing';
@@ -20,12 +30,22 @@ import {
   FiltraCommitChainSpecimen,
   FiltraCompositionGrammarSpecimen,
   FiltraConfidentialityLockSpecimen,
+  FiltraConsoleFlowSpecimen,
   FiltraConsoleGuardrailsSpecimen,
+  FiltraDesignColorSpecimen,
   FiltraDomainContextSpecimen,
   FiltraFiveLayerArchSpecimen,
   FiltraFourTerminalsSpecimen,
   FiltraLifetimeMathSpecimen,
+  FiltraMobileFlowSpecimen,
+  FiltraOpsLoopsSpecimen,
+  FiltraPairedCartridgesSpecimen,
   FiltraResistanceLoopSpecimen,
+  FiltraScreenFlowSpecimen,
+  FiltraStakeholderDeadlockSpecimen,
+  FiltraStationFlowSpecimen,
+  FiltraStationFrontSpecimen,
+  FiltraTwoLifelinesSpecimen,
   FiltraUnitLifecycleSpecimen,
   FiltraV1V2SurgerySpecimen,
 } from './filtra-specimens';
@@ -213,20 +233,40 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <FiltraConfidentialityLockSpecimen language={language} />;
     case 'filtra-resistance-loop':
       return <FiltraResistanceLoopSpecimen language={language} />;
+    case 'filtra-stakeholder-deadlock':
+      return <FiltraStakeholderDeadlockSpecimen language={language} />;
     case 'filtra-five-layer-arch':
       return <FiltraFiveLayerArchSpecimen language={language} />;
+    case 'filtra-two-lifelines':
+      return <FiltraTwoLifelinesSpecimen language={language} />;
     case 'filtra-domain-context':
       return <FiltraDomainContextSpecimen language={language} />;
     case 'filtra-unit-lifecycle':
       return <FiltraUnitLifecycleSpecimen language={language} />;
+    case 'filtra-paired-cartridges':
+      return <FiltraPairedCartridgesSpecimen language={language} />;
     case 'filtra-lifetime-math':
       return <FiltraLifetimeMathSpecimen language={language} />;
+    case 'filtra-station-front':
+      return <FiltraStationFrontSpecimen language={language} />;
     case 'filtra-commit-chain':
       return <FiltraCommitChainSpecimen language={language} />;
+    case 'filtra-ops-loops':
+      return <FiltraOpsLoopsSpecimen language={language} />;
     case 'filtra-four-terminals':
       return <FiltraFourTerminalsSpecimen language={language} />;
     case 'filtra-console-guardrails':
       return <FiltraConsoleGuardrailsSpecimen language={language} />;
+    case 'filtra-flow-station':
+      return <FiltraStationFlowSpecimen language={language} />;
+    case 'filtra-flow-console':
+      return <FiltraConsoleFlowSpecimen language={language} />;
+    case 'filtra-flow-mobile':
+      return <FiltraMobileFlowSpecimen language={language} />;
+    case 'filtra-flow-screen':
+      return <FiltraScreenFlowSpecimen language={language} />;
+    case 'filtra-ds-color':
+      return <FiltraDesignColorSpecimen language={language} />;
     case 'filtra-composition-grammar':
       return <FiltraCompositionGrammarSpecimen language={language} />;
     case 'filtra-v1-v2-surgery':
@@ -240,7 +280,13 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
   }
 }
 
-export function ProjectEditorial({ project }: { project: PublishedProject }) {
+export function ProjectEditorial({
+  project,
+  canEditHighlights = false,
+}: {
+  project: PublishedProject;
+  canEditHighlights?: boolean;
+}) {
   const { language } = useSiteLanguage();
   const zh = language === 'zh';
   const [prototypeOpen, setPrototypeOpen] = useState(false);
@@ -738,150 +784,206 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
         : [];
 
   return (
-    <div
-      className={`editorial-page${useCompactLayout ? ' editorial-page--compact' : ''}`}
-      data-editorial-sheet="true"
-      lang={zh ? 'zh-CN' : 'en'}
+    <EditorialHighlightProvider
+      slug={project.slug}
+      language={language}
+      editable={canEditHighlights}
     >
-      {/* Foreground detail stage: desk + sheet + stage-scoped sticky navigation */}
-      <div ref={stageRef} className="editorial-stage">
-        {useCompactToc ? (
-          <div className="editorial-toc-track" aria-hidden="false">
-            <nav
-              className="editorial-toc"
-              aria-label={zh ? '章节刻度目录' : 'Chapter ruler directory'}
-            >
-              <div
-                ref={tocListRef}
-                className="editorial-toc__list"
-                style={{ height: `${compactTocHeight}px` }}
+      <div
+        className={`editorial-page${useCompactLayout ? ' editorial-page--compact' : ''}`}
+        data-editorial-sheet="true"
+        lang={zh ? 'zh-CN' : 'en'}
+      >
+        {/* Foreground detail stage: desk + sheet + stage-scoped sticky navigation */}
+        <div ref={stageRef} className="editorial-stage">
+          {useCompactToc ? (
+            <div className="editorial-toc-track" aria-hidden="false">
+              <nav
+                className="editorial-toc"
+                aria-label={zh ? '章节刻度目录' : 'Chapter ruler directory'}
               >
-                <span className="editorial-toc__caret" aria-hidden="true" />
-                {Array.from({ length: compactTocTickCount }, (_, tickIndex) => {
-                  const isMajor = tickIndex % COMPACT_TOC_SUBDIVISIONS === 0;
-                  const station = isMajor
-                    ? rulerStations[tickIndex / COMPACT_TOC_SUBDIVISIONS]
-                    : undefined;
-                  const isActive = station
-                    ? station.id === activeSectionId
-                    : false;
-                  return (
-                    <div
-                      key={tickIndex}
-                      className={`editorial-toc__tick-row ${station ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
-                    >
-                      {station ? (
-                        <button
-                          type="button"
-                          className={`editorial-toc__item ${isActive ? 'is-active' : ''}`}
-                          aria-current={isActive ? 'location' : undefined}
-                          onClick={() => scrollToChapter(station.id)}
+                <div
+                  ref={tocListRef}
+                  className="editorial-toc__list"
+                  style={{ height: `${compactTocHeight}px` }}
+                >
+                  <span className="editorial-toc__caret" aria-hidden="true" />
+                  {Array.from(
+                    { length: compactTocTickCount },
+                    (_, tickIndex) => {
+                      const isMajor =
+                        tickIndex % COMPACT_TOC_SUBDIVISIONS === 0;
+                      const station = isMajor
+                        ? rulerStations[tickIndex / COMPACT_TOC_SUBDIVISIONS]
+                        : undefined;
+                      const isActive = station
+                        ? station.id === activeSectionId
+                        : false;
+                      return (
+                        <div
+                          key={tickIndex}
+                          className={`editorial-toc__tick-row ${station ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
+                        >
+                          {station ? (
+                            <button
+                              type="button"
+                              className={`editorial-toc__item ${isActive ? 'is-active' : ''}`}
+                              aria-current={isActive ? 'location' : undefined}
+                              onClick={() => scrollToChapter(station.id)}
+                            >
+                              <span
+                                className="editorial-toc__tick-slot"
+                                aria-hidden="true"
+                              >
+                                <span className="editorial-toc__tick" />
+                              </span>
+                              <span className="editorial-toc__label">
+                                {station.label}
+                              </span>
+                            </button>
+                          ) : (
+                            <span
+                              className="editorial-toc__minor-tick"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                      );
+                    },
+                  )}
+                </div>
+              </nav>
+            </div>
+          ) : (
+            <div className="editorial-chrome-track" aria-hidden="false">
+              <div ref={chromeRef} className="editorial-chrome">
+                <nav
+                  ref={rulerRef}
+                  className="editorial-ruler"
+                  style={{ height: `${rulerMetrics.height}px` }}
+                  data-labels-visible={rulerLabelsVisible ? 'true' : 'false'}
+                  data-dense={rulerMetrics.dense ? 'true' : 'false'}
+                  aria-label={zh ? '章节刻度导航' : 'Chapter ruler navigation'}
+                >
+                  {Array.from(
+                    { length: rulerMetrics.tickCount },
+                    (_, tickIndex) => {
+                      const major = majorTickMap.get(tickIndex);
+                      const isActive = major
+                        ? major.id === activeSectionId
+                        : false;
+                      return (
+                        <div
+                          key={tickIndex}
+                          className={`editorial-ruler__tick-row ${major ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
                         >
                           <span
-                            className="editorial-toc__tick-slot"
+                            className="editorial-ruler__tick"
                             aria-hidden="true"
-                          >
-                            <span className="editorial-toc__tick" />
-                          </span>
-                          <span className="editorial-toc__label">
-                            {station.label}
-                          </span>
-                        </button>
-                      ) : (
-                        <span
-                          className="editorial-toc__minor-tick"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </nav>
-          </div>
-        ) : (
-          <div className="editorial-chrome-track" aria-hidden="false">
-            <div ref={chromeRef} className="editorial-chrome">
-              <nav
-                ref={rulerRef}
-                className="editorial-ruler"
-                style={{ height: `${rulerMetrics.height}px` }}
-                data-labels-visible={rulerLabelsVisible ? 'true' : 'false'}
-                data-dense={rulerMetrics.dense ? 'true' : 'false'}
-                aria-label={zh ? '章节刻度导航' : 'Chapter ruler navigation'}
-              >
-                {Array.from(
-                  { length: rulerMetrics.tickCount },
-                  (_, tickIndex) => {
-                    const major = majorTickMap.get(tickIndex);
-                    const isActive = major
-                      ? major.id === activeSectionId
-                      : false;
-                    return (
-                      <div
-                        key={tickIndex}
-                        className={`editorial-ruler__tick-row ${major ? 'is-major' : ''} ${isActive ? 'is-active' : ''}`}
-                      >
-                        <span
-                          className="editorial-ruler__tick"
-                          aria-hidden="true"
-                        />
-                        {major ? (
-                          <button
-                            type="button"
-                            className="editorial-ruler__jump"
-                            onClick={() => scrollToChapter(major.id)}
-                          >
-                            <span className="editorial-ruler__jump-text">
-                              {major.label}
-                            </span>
-                          </button>
-                        ) : null}
-                      </div>
-                    );
-                  },
-                )}
-              </nav>
+                          />
+                          {major ? (
+                            <button
+                              type="button"
+                              className="editorial-ruler__jump"
+                              onClick={() => scrollToChapter(major.id)}
+                            >
+                              <span className="editorial-ruler__jump-text">
+                                {major.label}
+                              </span>
+                            </button>
+                          ) : null}
+                        </div>
+                      );
+                    },
+                  )}
+                </nav>
 
-              <div ref={scanlineRef} className="editorial-scanline">
-                <span
-                  className="editorial-scanline__caret"
-                  aria-hidden="true"
-                />
+                <div ref={scanlineRef} className="editorial-scanline">
+                  <span
+                    className="editorial-scanline__caret"
+                    aria-hidden="true"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Centered crisp white editorial paper sheet */}
-        <div className="editorial-sheet-wrap">
-          <main id="main-content" className="editorial-sheet">
-            {/* 1. Opening header: prototype-first compact flow (pilot) or classic 3-row letterhead */}
-            <header
-              id={hasExplicitOverview ? 'top' : 'overview'}
-              className="editorial-placard"
-            >
-              {useCompactLayout ? (
-                <>
-                  {renderPrototypePlate(true)}
-                  {renderCoverPlate()}
+          {/* Centered crisp white editorial paper sheet */}
+          <div className="editorial-sheet-wrap">
+            <main id="main-content" className="editorial-sheet">
+              {/* 1. Opening header: prototype-first compact flow (pilot) or classic 3-row letterhead */}
+              <header
+                id={hasExplicitOverview ? 'top' : 'overview'}
+                className="editorial-placard"
+              >
+                {useCompactLayout ? (
+                  <>
+                    {renderPrototypePlate(true)}
+                    {renderCoverPlate()}
 
-                  <div className="editorial-lead">
-                    <h1 className="editorial-placard__title">
-                      {project.title[language]}
-                    </h1>
+                    <div className="editorial-lead">
+                      <h1 className="editorial-placard__title">
+                        {project.title[language]}
+                      </h1>
 
-                    {openingText ? (
-                      <p className="editorial-placard__opening">
-                        {renderEditorialText(openingText)}
-                      </p>
+                      {openingText ? (
+                        <p className="editorial-placard__opening">
+                          {openingText.includes('==') ? (
+                            renderEditorialText(openingText)
+                          ) : (
+                            <HighlightableText
+                              blockKey="opening"
+                              text={openingText}
+                            />
+                          )}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {project.logo || identityTags.length > 0 || identityYear ? (
+                      <div className="editorial-identity">
+                        <div className="editorial-identity__brand">
+                          {project.logo ? (
+                            <Image
+                              src={project.logo.src}
+                              alt={project.logo.alt}
+                              width={project.logo.variant === 'mark' ? 56 : 200}
+                              height={project.logo.variant === 'mark' ? 63 : 40}
+                              priority
+                              unoptimized
+                              className={`editorial-identity__logo${project.logo.variant === 'mark' ? ' editorial-identity__logo--mark' : ''}`}
+                            />
+                          ) : identityName ? (
+                            <span className="editorial-identity__name">
+                              {identityName}
+                            </span>
+                          ) : null}
+                        </div>
+                        {identityTags.length > 0 || identityYear ? (
+                          <ul className="editorial-identity__list">
+                            {identityTags.map((tag, idx) => (
+                              <li
+                                key={idx}
+                                className="editorial-identity__meta"
+                              >
+                                {tag}
+                              </li>
+                            ))}
+                            {identityYear ? (
+                              <li className="editorial-identity__year">
+                                {identityYear}
+                              </li>
+                            ) : null}
+                          </ul>
+                        ) : null}
+                      </div>
                     ) : null}
-                  </div>
-
-                  {project.logo || identityTags.length > 0 || identityYear ? (
-                    <div className="editorial-identity">
-                      <div className="editorial-identity__brand">
-                        {project.logo ? (
+                  </>
+                ) : (
+                  <>
+                    <div className="editorial-placard__grid">
+                      {project.logo ? (
+                        <div className="editorial-placard__logo-row">
                           <Image
                             src={project.logo.src}
                             alt={project.logo.alt}
@@ -889,479 +991,614 @@ export function ProjectEditorial({ project }: { project: PublishedProject }) {
                             height={project.logo.variant === 'mark' ? 63 : 40}
                             priority
                             unoptimized
-                            className={`editorial-identity__logo${project.logo.variant === 'mark' ? ' editorial-identity__logo--mark' : ''}`}
+                            className={`editorial-placard__logo${project.logo.variant === 'mark' ? ' editorial-placard__logo--mark' : ''}`}
                           />
-                        ) : identityName ? (
-                          <span className="editorial-identity__name">
-                            {identityName}
-                          </span>
-                        ) : null}
-                      </div>
-                      {identityTags.length > 0 || identityYear ? (
-                        <ul className="editorial-identity__list">
-                          {identityTags.map((tag, idx) => (
-                            <li key={idx} className="editorial-identity__meta">
-                              {tag}
-                            </li>
+                        </div>
+                      ) : null}
+
+                      <h1 className="editorial-placard__title">
+                        {project.title[language]}
+                      </h1>
+
+                      {editorial?.placard && editorial.placard.length > 0 ? (
+                        <ul className="editorial-placard__meta">
+                          {editorial.placard.map((item, idx) => (
+                            <li key={idx}>{item.text[language]}</li>
                           ))}
-                          {identityYear ? (
-                            <li className="editorial-identity__year">
-                              {identityYear}
-                            </li>
-                          ) : null}
                         </ul>
                       ) : null}
                     </div>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <div className="editorial-placard__grid">
-                    {project.logo ? (
-                      <div className="editorial-placard__logo-row">
-                        <Image
-                          src={project.logo.src}
-                          alt={project.logo.alt}
-                          width={project.logo.variant === 'mark' ? 56 : 200}
-                          height={project.logo.variant === 'mark' ? 63 : 40}
-                          priority
-                          unoptimized
-                          className={`editorial-placard__logo${project.logo.variant === 'mark' ? ' editorial-placard__logo--mark' : ''}`}
-                        />
-                      </div>
+
+                    {openingText ? (
+                      <p className="editorial-placard__opening">
+                        {openingText.includes('==') ? (
+                          renderEditorialText(openingText)
+                        ) : (
+                          <HighlightableText
+                            blockKey="opening"
+                            text={openingText}
+                          />
+                        )}
+                      </p>
                     ) : null}
 
-                    <h1 className="editorial-placard__title">
-                      {project.title[language]}
-                    </h1>
-
-                    {editorial?.placard && editorial.placard.length > 0 ? (
-                      <ul className="editorial-placard__meta">
-                        {editorial.placard.map((item, idx) => (
-                          <li key={idx}>{item.text[language]}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </div>
-
-                  {openingText ? (
-                    <p className="editorial-placard__opening">
-                      {renderEditorialText(openingText)}
-                    </p>
-                  ) : null}
-
-                  {renderPrototypePlate(true)}
-                  {renderCoverPlate()}
-                </>
-              )}
-            </header>
-
-            {/* 2. Chapters with interactive specimens & tight prose */}
-            {chapters.map((chapter) => (
-              <section
-                key={chapter.id}
-                id={chapter.id}
-                className="editorial-section"
-                aria-labelledby={`${chapter.id}-heading`}
-              >
-                {chapter.hideHeading ? null : (
-                  <header className="editorial-section__header">
-                    <h2
-                      id={`${chapter.id}-heading`}
-                      className="editorial-section__heading"
-                    >
-                      {chapter.heading[language]}
-                    </h2>
-                  </header>
+                    {renderPrototypePlate(true)}
+                    {renderCoverPlate()}
+                  </>
                 )}
+              </header>
 
-                {chapter.blocks.map((block, index) => {
-                  switch (block.type) {
-                    case 'statement':
-                      return (
-                        <p key={index} className="editorial-statement">
-                          {renderEditorialText(block.text[language])}
-                        </p>
-                      );
-                    case 'paragraph':
-                      return (
-                        <div key={index} className="editorial-prose-group">
-                          <p className="editorial-prose">
-                            {renderEditorialText(block.text[language])}
+              {/* 2. Chapters with interactive specimens & tight prose */}
+              {chapters.map((chapter) => (
+                <section
+                  key={chapter.id}
+                  id={chapter.id}
+                  className="editorial-section"
+                  aria-labelledby={`${chapter.id}-heading`}
+                >
+                  {chapter.hideHeading ? null : (
+                    <header className="editorial-section__header">
+                      <h2
+                        id={`${chapter.id}-heading`}
+                        className="editorial-section__heading"
+                      >
+                        {chapter.heading[language]}
+                      </h2>
+                    </header>
+                  )}
+
+                  {chapter.blocks.map((block, index) => {
+                    switch (block.type) {
+                      case 'statement': {
+                        const statementText = block.text[language];
+                        return (
+                          <p key={index} className="editorial-statement">
+                            {statementText.includes('==') ? (
+                              renderEditorialText(statementText)
+                            ) : (
+                              <HighlightableText
+                                blockKey={`${chapter.id}:statement:${index}`}
+                                text={statementText}
+                              />
+                            )}
                           </p>
-                        </div>
-                      );
-                    case 'specimen': {
-                      // Self-framed Swiss plates & bare grids sit directly on the white sheet.
-                      const isBareGrid =
-                        block.id.startsWith('schneider-') ||
-                        block.id.startsWith('filtra-') ||
-                        block.id.startsWith('renbo-');
-                      return (
-                        <figure key={index} className="editorial-specimen">
-                          {isBareGrid ? (
-                            renderSpecimen(block.id, language)
-                          ) : (
-                            <div className="editorial-specimen__frame">
-                              {renderSpecimen(block.id, language)}
-                            </div>
-                          )}
-                          {block.caption ? (
-                            <figcaption className="editorial-specimen__caption">
-                              {block.caption[language]}
-                            </figcaption>
-                          ) : null}
-                        </figure>
-                      );
-                    }
-                    case 'heading':
-                      return (
-                        <h3
-                          key={index}
-                          id={block.id}
-                          className="editorial-subheading"
-                        >
-                          {block.text[language]}
-                        </h3>
-                      );
-                    case 'image':
-                      return (
-                        <figure
-                          key={index}
-                          className={`editorial-photo-plate${block.caption ? ' has-caption' : ''}`}
-                        >
-                          <div
-                            className={
-                              block.frame === 'mat'
-                                ? 'editorial-photo-plate__mat'
-                                : 'editorial-photo-plate__frame'
-                            }
-                          >
-                            <Image
-                              src={block.src}
-                              alt={block.alt}
-                              width={block.width ?? 1500}
-                              height={block.height ?? 1000}
-                              sizes="(max-width: 960px) 100vw, 680px"
-                              unoptimized
-                              className="editorial-photo-plate__img"
-                            />
+                        );
+                      }
+                      case 'paragraph': {
+                        const paragraphText = block.text[language];
+                        return (
+                          <div key={index} className="editorial-prose-group">
+                            <p className="editorial-prose">
+                              {paragraphText.includes('==') ? (
+                                renderEditorialText(paragraphText)
+                              ) : (
+                                <HighlightableText
+                                  blockKey={`${chapter.id}:p:${index}`}
+                                  text={paragraphText}
+                                />
+                              )}
+                            </p>
                           </div>
-                          {block.caption ? (
-                            <figcaption className="editorial-specimen__caption">
-                              {block.caption[language]}
-                            </figcaption>
-                          ) : null}
-                        </figure>
-                      );
-                    case 'plate-pair':
-                      return (
-                        <figure
-                          key={index}
-                          className={`editorial-photo-pair${block.caption ? ' has-caption' : ''}`}
-                        >
-                          <div className="editorial-photo-pair__grid">
-                            {block.items.map((item) => (
-                              <div
-                                key={item.src}
-                                className="editorial-photo-pair__cell"
+                        );
+                      }
+                      case 'specimen': {
+                        // Self-framed Swiss plates & bare grids sit directly on the white sheet.
+                        const isBareGrid =
+                          block.id.startsWith('schneider-') ||
+                          block.id.startsWith('filtra-') ||
+                          block.id.startsWith('renbo-');
+                        return (
+                          <figure key={index} className="editorial-specimen">
+                            {isBareGrid ? (
+                              renderSpecimen(block.id, language)
+                            ) : (
+                              <div className="editorial-specimen__frame">
+                                {renderSpecimen(block.id, language)}
+                              </div>
+                            )}
+                            {block.caption ? (
+                              <figcaption className="editorial-specimen__caption">
+                                {block.caption[language]}
+                              </figcaption>
+                            ) : null}
+                          </figure>
+                        );
+                      }
+                      case 'heading':
+                        return (
+                          <h3
+                            key={index}
+                            id={block.id}
+                            className="editorial-subheading"
+                          >
+                            {block.text[language]}
+                          </h3>
+                        );
+                      case 'image':
+                        return (
+                          <figure
+                            key={index}
+                            className={`editorial-photo-plate${block.caption ? ' has-caption' : ''}`}
+                          >
+                            <div
+                              className={
+                                block.frame === 'mat'
+                                  ? 'editorial-photo-plate__mat'
+                                  : 'editorial-photo-plate__frame'
+                              }
+                            >
+                              <Image
+                                src={block.src}
+                                alt={block.alt}
+                                width={block.width ?? 1500}
+                                height={block.height ?? 1000}
+                                sizes="(max-width: 960px) 100vw, 680px"
+                                unoptimized
+                                className="editorial-photo-plate__img"
+                              />
+                            </div>
+                            {block.caption ? (
+                              <figcaption className="editorial-specimen__caption">
+                                {block.caption[language]}
+                              </figcaption>
+                            ) : null}
+                          </figure>
+                        );
+                      case 'plate-pair':
+                        return (
+                          <figure
+                            key={index}
+                            className={`editorial-photo-pair${block.caption ? ' has-caption' : ''}`}
+                          >
+                            <div className="editorial-photo-pair__grid">
+                              {block.items.map((item) => (
+                                <div
+                                  key={item.src}
+                                  className="editorial-photo-pair__cell"
+                                >
+                                  <div className="editorial-photo-pair__frame">
+                                    <Image
+                                      src={item.src}
+                                      alt={item.alt}
+                                      width={item.width ?? 1000}
+                                      height={item.height ?? 1500}
+                                      sizes="(max-width: 560px) 100vw, 334px"
+                                      unoptimized
+                                      className="editorial-photo-pair__img"
+                                    />
+                                  </div>
+                                  {item.meta || item.label ? (
+                                    <div className="editorial-photo-pair__meta">
+                                      {item.meta ? (
+                                        <span className="editorial-photo-pair__code">
+                                          {item.meta}
+                                        </span>
+                                      ) : null}
+                                      {item.label ? (
+                                        <span className="editorial-photo-pair__label">
+                                          {item.label[language]}
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                  ) : null}
+                                </div>
+                              ))}
+                            </div>
+                            {block.caption ? (
+                              <figcaption className="editorial-specimen__caption">
+                                {block.caption[language]}
+                              </figcaption>
+                            ) : null}
+                          </figure>
+                        );
+                      case 'gallery':
+                        return project.gallery && project.gallery.length > 0 ? (
+                          <div key={index} className="editorial-photo-stack">
+                            {project.gallery.map((photo) => (
+                              <figure
+                                key={photo.src}
+                                className="editorial-photo-plate"
                               >
-                                <div className="editorial-photo-pair__frame">
+                                <div className="editorial-photo-plate__frame">
                                   <Image
-                                    src={item.src}
-                                    alt={item.alt}
-                                    width={item.width ?? 1000}
-                                    height={item.height ?? 1500}
-                                    sizes="(max-width: 560px) 100vw, 334px"
+                                    src={photo.src}
+                                    alt={photo.alt}
+                                    width={1500}
+                                    height={1000}
+                                    sizes="(max-width: 960px) 100vw, 680px"
                                     unoptimized
-                                    className="editorial-photo-pair__img"
+                                    className="editorial-photo-plate__img"
                                   />
                                 </div>
-                                {item.meta || item.label ? (
-                                  <div className="editorial-photo-pair__meta">
-                                    {item.meta ? (
-                                      <span className="editorial-photo-pair__code">
-                                        {item.meta}
-                                      </span>
-                                    ) : null}
-                                    {item.label ? (
-                                      <span className="editorial-photo-pair__label">
-                                        {item.label[language]}
-                                      </span>
-                                    ) : null}
-                                  </div>
-                                ) : null}
-                              </div>
+                              </figure>
                             ))}
                           </div>
-                          {block.caption ? (
-                            <figcaption className="editorial-specimen__caption">
-                              {block.caption[language]}
-                            </figcaption>
-                          ) : null}
-                        </figure>
-                      );
-                    case 'gallery':
-                      return project.gallery && project.gallery.length > 0 ? (
-                        <div key={index} className="editorial-photo-stack">
-                          {project.gallery.map((photo) => (
-                            <figure
-                              key={photo.src}
-                              className="editorial-photo-plate"
-                            >
-                              <div className="editorial-photo-plate__frame">
-                                <Image
-                                  src={photo.src}
-                                  alt={photo.alt}
-                                  width={1500}
-                                  height={1000}
-                                  sizes="(max-width: 960px) 100vw, 680px"
-                                  unoptimized
-                                  className="editorial-photo-plate__img"
-                                />
-                              </div>
-                            </figure>
-                          ))}
-                        </div>
-                      ) : null;
-                    case 'prototype-launch':
-                      return (
-                        <div key={index}>{renderPrototypePlate(false)}</div>
-                      );
-                    case 'metrics':
-                      return (
-                        <dl
-                          key={index}
-                          className="editorial-metrics"
-                          data-cols={String(block.items.length)}
-                        >
-                          {block.items.map((item, idx) => (
-                            <div key={idx} className="editorial-metrics__item">
-                              <dt className="editorial-metrics__label">
-                                {item.label[language]}
-                              </dt>
-                              <dd className="editorial-metrics__value">
-                                {item.value[language]}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      );
-                    case 'points':
-                      return (
-                        <div
-                          key={index}
-                          className="editorial-points"
-                          data-cols={String(block.columns ?? 3)}
-                        >
-                          {block.items.map((item, idx) => (
-                            <div key={idx} className="editorial-points__card">
-                              {item.code ? (
-                                <span className="editorial-points__code">
-                                  {item.code}
-                                </span>
-                              ) : null}
-                              <h3 className="editorial-points__title">
-                                {item.title[language]}
-                              </h3>
-                              <p className="editorial-points__body">
-                                {item.body[language]}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    case 'ledger': {
-                      const hasMeta = Boolean(
-                        block.columns?.meta ||
-                        block.items.some((item) => item.meta),
-                      );
-                      return (
-                        <div
-                          key={index}
-                          className={`editorial-ledger${hasMeta ? ' has-meta' : ''}`}
-                        >
-                          {block.columns ? (
-                            <div
-                              className="editorial-ledger__head"
-                              aria-hidden="true"
-                            >
-                              <span>{block.columns.label[language]}</span>
-                              <span>{block.columns.detail[language]}</span>
-                              {hasMeta ? (
-                                <span className="is-right">
-                                  {block.columns.meta?.[language] ?? ''}
-                                </span>
-                              ) : null}
-                            </div>
-                          ) : null}
-                          <ul className="editorial-ledger__list">
+                        ) : null;
+                      case 'prototype-launch':
+                        return (
+                          <div key={index}>{renderPrototypePlate(false)}</div>
+                        );
+                      case 'metrics':
+                        return (
+                          <dl
+                            key={index}
+                            className="editorial-metrics"
+                            data-cols={String(block.items.length)}
+                          >
                             {block.items.map((item, idx) => (
-                              <li key={idx} className="editorial-ledger__row">
-                                <span className="editorial-ledger__label">
+                              <div
+                                key={idx}
+                                className="editorial-metrics__item"
+                              >
+                                <dt className="editorial-metrics__label">
                                   {item.label[language]}
-                                </span>
-                                <span className="editorial-ledger__detail">
-                                  {item.detail[language]}
-                                </span>
-                                {hasMeta ? (
-                                  <span className="editorial-ledger__meta">
-                                    {item.meta?.[language] ?? ''}
+                                </dt>
+                                <dd className="editorial-metrics__value">
+                                  {item.value[language]}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        );
+                      case 'points':
+                        return (
+                          <div
+                            key={index}
+                            className="editorial-points"
+                            data-cols={String(block.columns ?? 3)}
+                          >
+                            {block.items.map((item, idx) => (
+                              <div key={idx} className="editorial-points__card">
+                                {item.code ? (
+                                  <span className="editorial-points__code">
+                                    {typeof item.code === 'string'
+                                      ? item.code
+                                      : item.code[language]}
                                   </span>
                                 ) : null}
-                              </li>
+                                <h3 className="editorial-points__title">
+                                  <HighlightableText
+                                    blockKey={`${chapter.id}:points:${index}:${idx}:title`}
+                                    text={item.title[language]}
+                                  />
+                                </h3>
+                                <p className="editorial-points__body">
+                                  <HighlightableText
+                                    blockKey={`${chapter.id}:points:${index}:${idx}:body`}
+                                    text={item.body[language]}
+                                  />
+                                </p>
+                              </div>
                             ))}
-                          </ul>
-                        </div>
-                      );
+                          </div>
+                        );
+                      case 'ledger': {
+                        const hasMeta = Boolean(
+                          block.columns?.meta ||
+                          block.items.some((item) => item.meta),
+                        );
+                        if (block.collapsible === 'group') {
+                          const groupTitle =
+                            block.summary?.[language] ??
+                            block.columns?.label[language] ??
+                            (zh ? '展开明细' : 'Show details');
+                          const countLabel = zh
+                            ? `${block.items.length} 项`
+                            : `${block.items.length} items`;
+                          return (
+                            <Accordion
+                              key={index}
+                              id={block.id}
+                              type="single"
+                              collapsible
+                              className={`editorial-ledger editorial-ledger--group${hasMeta ? ' has-meta' : ''}`}
+                            >
+                              <AccordionItem
+                                value="group"
+                                className="editorial-accordion__item"
+                              >
+                                <AccordionTrigger className="editorial-accordion__trigger editorial-accordion__trigger--group">
+                                  <span className="editorial-accordion__group-head">
+                                    <span className="editorial-accordion__title">
+                                      {groupTitle}
+                                    </span>
+                                    <span className="editorial-accordion__count">
+                                      {countLabel}
+                                    </span>
+                                  </span>
+                                </AccordionTrigger>
+                                <AccordionContent className="editorial-accordion__group-content">
+                                  {block.columns ? (
+                                    <div
+                                      className="editorial-ledger__head"
+                                      aria-hidden="true"
+                                    >
+                                      <span>
+                                        {block.columns.label[language]}
+                                      </span>
+                                      <span>
+                                        {block.columns.detail[language]}
+                                      </span>
+                                      {hasMeta ? (
+                                        <span className="is-right">
+                                          {block.columns.meta?.[language] ?? ''}
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                  ) : null}
+                                  <ul className="editorial-ledger__list">
+                                    {block.items.map((item, idx) => (
+                                      <li
+                                        key={idx}
+                                        className="editorial-ledger__row"
+                                      >
+                                        <span className="editorial-ledger__label">
+                                          {item.label[language]}
+                                        </span>
+                                        <span className="editorial-ledger__detail">
+                                          <HighlightableText
+                                            blockKey={`${chapter.id}:ledger:${index}:${idx}`}
+                                            text={item.detail[language]}
+                                          />
+                                        </span>
+                                        {hasMeta ? (
+                                          <span className="editorial-ledger__meta">
+                                            {item.meta?.[language] ?? ''}
+                                          </span>
+                                        ) : null}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </AccordionContent>
+                              </AccordionItem>
+                            </Accordion>
+                          );
+                        }
+                        if (block.collapsible) {
+                          const metaLabel = block.columns?.meta?.[language];
+                          return (
+                            <Accordion
+                              key={index}
+                              type="single"
+                              collapsible
+                              className="editorial-ledger editorial-ledger--accordion"
+                            >
+                              {block.items.map((item, idx) => (
+                                <AccordionItem
+                                  key={idx}
+                                  value={`row-${idx}`}
+                                  className="editorial-accordion__item"
+                                >
+                                  <AccordionTrigger className="editorial-accordion__trigger">
+                                    <span className="editorial-accordion__heading">
+                                      <span
+                                        className="editorial-accordion__index"
+                                        aria-hidden="true"
+                                      >
+                                        {String(idx + 1).padStart(2, '0')}
+                                      </span>
+                                      <span className="editorial-accordion__title">
+                                        {item.label[language]}
+                                      </span>
+                                    </span>
+                                  </AccordionTrigger>
+                                  <AccordionContent className="editorial-accordion__content">
+                                    <div className="editorial-accordion__body">
+                                      <p className="editorial-accordion__detail">
+                                        <HighlightableText
+                                          blockKey={`${chapter.id}:ledger:${index}:${idx}`}
+                                          text={item.detail[language]}
+                                        />
+                                      </p>
+                                      {hasMeta && item.meta ? (
+                                        <span className="editorial-accordion__meta">
+                                          {metaLabel ? (
+                                            <span className="editorial-accordion__meta-key">
+                                              {metaLabel}
+                                            </span>
+                                          ) : null}
+                                          <span className="editorial-accordion__meta-val">
+                                            {item.meta[language]}
+                                          </span>
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                  </AccordionContent>
+                                </AccordionItem>
+                              ))}
+                            </Accordion>
+                          );
+                        }
+                        return (
+                          <div
+                            key={index}
+                            className={`editorial-ledger${hasMeta ? ' has-meta' : ''}`}
+                          >
+                            {block.columns ? (
+                              <div
+                                className="editorial-ledger__head"
+                                aria-hidden="true"
+                              >
+                                <span>{block.columns.label[language]}</span>
+                                <span>{block.columns.detail[language]}</span>
+                                {hasMeta ? (
+                                  <span className="is-right">
+                                    {block.columns.meta?.[language] ?? ''}
+                                  </span>
+                                ) : null}
+                              </div>
+                            ) : null}
+                            <ul className="editorial-ledger__list">
+                              {block.items.map((item, idx) => (
+                                <li key={idx} className="editorial-ledger__row">
+                                  <span className="editorial-ledger__label">
+                                    {item.label[language]}
+                                  </span>
+                                  <span className="editorial-ledger__detail">
+                                    <HighlightableText
+                                      blockKey={`${chapter.id}:ledger:${index}:${idx}`}
+                                      text={item.detail[language]}
+                                    />
+                                  </span>
+                                  {hasMeta ? (
+                                    <span className="editorial-ledger__meta">
+                                      {item.meta?.[language] ?? ''}
+                                    </span>
+                                  ) : null}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      }
+                      case 'verification':
+                        return (
+                          <div key={index} className="editorial-verification">
+                            <div className="editorial-verification__card">
+                              <div className="editorial-verification__head">
+                                <h3 className="editorial-verification__title">
+                                  {block.verified.title[language]}
+                                </h3>
+                                <span
+                                  className="editorial-verification__mark is-verified"
+                                  aria-hidden="true"
+                                >
+                                  <svg
+                                    viewBox="0 0 14 14"
+                                    width="13"
+                                    height="13"
+                                    fill="none"
+                                  >
+                                    <path
+                                      d="M2.5 7.4 L5.7 10.6 L11.5 3.6"
+                                      stroke="currentColor"
+                                      strokeWidth="1.65"
+                                      strokeLinecap="square"
+                                      strokeLinejoin="miter"
+                                    />
+                                  </svg>
+                                </span>
+                              </div>
+                              <ul className="editorial-verification__list">
+                                {block.verified.items.map((entry, idx) => (
+                                  <li key={idx}>{entry[language]}</li>
+                                ))}
+                              </ul>
+                            </div>
+                            <div className="editorial-verification__card">
+                              <div className="editorial-verification__head">
+                                <h3 className="editorial-verification__title">
+                                  {block.open.title[language]}
+                                </h3>
+                                <span
+                                  className="editorial-verification__mark is-open"
+                                  aria-hidden="true"
+                                >
+                                  <svg
+                                    viewBox="0 0 14 14"
+                                    width="13"
+                                    height="13"
+                                    fill="none"
+                                  >
+                                    <path
+                                      d="M2.5 7 H11.5"
+                                      stroke="currentColor"
+                                      strokeWidth="1.65"
+                                      strokeLinecap="square"
+                                    />
+                                  </svg>
+                                </span>
+                              </div>
+                              <ul className="editorial-verification__list">
+                                {block.open.items.map((entry, idx) => (
+                                  <li key={idx}>{entry[language]}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        );
+                      default:
+                        return null;
                     }
-                    case 'verification':
-                      return (
-                        <div key={index} className="editorial-verification">
-                          <div className="editorial-verification__card">
-                            <div className="editorial-verification__head">
-                              <h3 className="editorial-verification__title">
-                                {block.verified.title[language]}
-                              </h3>
-                              <span
-                                className="editorial-verification__mark is-verified"
-                                aria-hidden="true"
-                              >
-                                <svg
-                                  viewBox="0 0 14 14"
-                                  width="13"
-                                  height="13"
-                                  fill="none"
-                                >
-                                  <path
-                                    d="M2.5 7.4 L5.7 10.6 L11.5 3.6"
-                                    stroke="currentColor"
-                                    strokeWidth="1.65"
-                                    strokeLinecap="square"
-                                    strokeLinejoin="miter"
-                                  />
-                                </svg>
-                              </span>
-                            </div>
-                            <ul className="editorial-verification__list">
-                              {block.verified.items.map((entry, idx) => (
-                                <li key={idx}>{entry[language]}</li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div className="editorial-verification__card">
-                            <div className="editorial-verification__head">
-                              <h3 className="editorial-verification__title">
-                                {block.open.title[language]}
-                              </h3>
-                              <span
-                                className="editorial-verification__mark is-open"
-                                aria-hidden="true"
-                              >
-                                <svg
-                                  viewBox="0 0 14 14"
-                                  width="13"
-                                  height="13"
-                                  fill="none"
-                                >
-                                  <path
-                                    d="M2.5 7 H11.5"
-                                    stroke="currentColor"
-                                    strokeWidth="1.65"
-                                    strokeLinecap="square"
-                                  />
-                                </svg>
-                              </span>
-                            </div>
-                            <ul className="editorial-verification__list">
-                              {block.open.items.map((entry, idx) => (
-                                <li key={idx}>{entry[language]}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                      );
-                    default:
-                      return null;
+                  })}
+                </section>
+              ))}
+
+              {/* 2b. Optional Swiss Colophon / Specs Ledger */}
+              {editorial?.specs && editorial.specs.length > 0 ? (
+                <section
+                  className="editorial-colophon"
+                  aria-label={
+                    zh ? '项目规格与合作信息' : 'Project specifications'
                   }
-                })}
-              </section>
-            ))}
+                >
+                  <dl className="editorial-colophon__list">
+                    {editorial.specs.map((spec, idx) => (
+                      <div key={idx} className="editorial-colophon__row">
+                        <dt className="editorial-colophon__label">
+                          {spec.label[language]}
+                        </dt>
+                        <dd className="editorial-colophon__value">
+                          {spec.value[language]}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ) : null}
 
-            {/* 2b. Optional Swiss Colophon / Specs Ledger */}
-            {editorial?.specs && editorial.specs.length > 0 ? (
-              <section
-                className="editorial-colophon"
-                aria-label={
-                  zh ? '项目规格与合作信息' : 'Project specifications'
-                }
+              {/* 3. Breadcrumb */}
+              <nav
+                className="editorial-breadcrumb"
+                aria-label={zh ? '位置导航' : 'Breadcrumb'}
               >
-                <dl className="editorial-colophon__list">
-                  {editorial.specs.map((spec, idx) => (
-                    <div key={idx} className="editorial-colophon__row">
-                      <dt className="editorial-colophon__label">
-                        {spec.label[language]}
-                      </dt>
-                      <dd className="editorial-colophon__value">
-                        {spec.value[language]}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            ) : null}
+                <Link href="/" className="editorial-breadcrumb__link">
+                  {zh ? '首页' : 'Home'}
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span>{project.title[language]}</span>
+              </nav>
+            </main>
+          </div>
+        </div>
 
-            {/* 3. Breadcrumb */}
-            <nav
-              className="editorial-breadcrumb"
-              aria-label={zh ? '位置导航' : 'Breadcrumb'}
+        {/* 4. Underlying sticky curtain reveal for Next Project */}
+        {nextSlide && nextSlide.slug !== project.slug ? (
+          <div className="editorial-next-layer">
+            <Link
+              href={nextSlide.href}
+              className="editorial-next"
+              aria-label={`${zh ? '下一个项目' : 'Next project'}: ${nextSlide.tagline[language]}`}
             >
-              <Link href="/" className="editorial-breadcrumb__link">
-                {zh ? '首页' : 'Home'}
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span>{project.title[language]}</span>
-            </nav>
-          </main>
-        </div>
+              <Image
+                src={nextSlide.image}
+                alt={nextSlide.alt[language]}
+                width={1600}
+                height={900}
+                sizes="100vw"
+                className="editorial-next__image"
+                style={{ objectPosition: nextSlide.objectPosition }}
+              />
+              <div className="editorial-next__scrim" aria-hidden="true" />
+              <div className="editorial-next__inner">
+                <span className="editorial-next__tagline">
+                  {nextSlide.tagline[language]}
+                </span>
+              </div>
+            </Link>
+          </div>
+        ) : null}
+
+        {prototypeOpen && project.prototype ? (
+          <ProjectPrototypeOverlay
+            slug={project.slug}
+            title={project.title}
+            prototype={project.prototype}
+            mode="overlay"
+            onClose={handleClosePrototype}
+          />
+        ) : null}
       </div>
-
-      {/* 4. Underlying sticky curtain reveal for Next Project */}
-      {nextSlide && nextSlide.slug !== project.slug ? (
-        <div className="editorial-next-layer">
-          <Link
-            href={nextSlide.href}
-            className="editorial-next"
-            aria-label={`${zh ? '下一个项目' : 'Next project'}: ${nextSlide.tagline[language]}`}
-          >
-            <Image
-              src={nextSlide.image}
-              alt={nextSlide.alt[language]}
-              width={1600}
-              height={900}
-              sizes="100vw"
-              className="editorial-next__image"
-              style={{ objectPosition: nextSlide.objectPosition }}
-            />
-            <div className="editorial-next__scrim" aria-hidden="true" />
-            <div className="editorial-next__inner">
-              <span className="editorial-next__tagline">
-                {nextSlide.tagline[language]}
-              </span>
-            </div>
-          </Link>
-        </div>
-      ) : null}
-
-      {prototypeOpen && project.prototype ? (
-        <ProjectPrototypeOverlay
-          slug={project.slug}
-          title={project.title}
-          prototype={project.prototype}
-          mode="overlay"
-          onClose={handleClosePrototype}
-        />
-      ) : null}
-    </div>
+    </EditorialHighlightProvider>
   );
 }

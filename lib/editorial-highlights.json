@@ -1,0 +1,42 @@
+{
+  "filtra": {
+    "zh": {
+      "domain-model:p:0": [
+        {
+          "id": "hl-mxypkfss-sr90o",
+          "start": 43,
+          "end": 93,
+          "style": "wavy",
+          "text": "滤盒履历（FilterUnit）、检测与判定（Testing）与额度账本（Entitlement）。"
+        }
+      ],
+      "overview:p:2": [
+        {
+          "id": "hl-mxyhxi1h-6f8n0",
+          "start": 0,
+          "end": 18,
+          "style": "wavy",
+          "text": "滤盒首先是安全问题，其次才是成本问题"
+        }
+      ],
+      "problem:p:1": [
+        {
+          "id": "hl-mxyhylp7-d944r",
+          "start": 147,
+          "end": 172,
+          "style": "wavy",
+          "text": "超期滤盒的真实风险不是过滤衰减，而是「人不戴了」。"
+        }
+      ],
+      "solution:p:0": [
+        {
+          "id": "hl-mxyoxe69-7v2sc",
+          "start": 61,
+          "end": 126,
+          "style": "wavy",
+          "text": "由此确立双内核——以检代换（用 85 L/min 实测吸气阻力替代拍脑袋周期）+ 以旧换新（判废件确认退出流通后才释放换新权利）。"
+        }
+      ]
+    }
+  }
+}

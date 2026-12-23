@@ -52,7 +52,12 @@ export default async function ProjectPage({ params }: Props) {
   const project = getProject(slug);
   if (!project) notFound();
   if (project.layout === 'editorial') {
-    return <ProjectEditorial project={project} />;
+    return (
+      <ProjectEditorial
+        project={project}
+        canEditHighlights={process.env.NODE_ENV === 'development'}
+      />
+    );
   }
   return <ProjectNarrative project={project} />;
 }

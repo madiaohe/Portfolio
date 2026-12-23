@@ -2,8 +2,8 @@
 
 `components/` 只保留两个一级目录，按对外提供的能力分类，不再按来源、动效或 AI 场景分组。
 
-- `components/ui/`：提供一项独立的展示或交互能力。包括 Button、Tabs、Tooltip、Action Swap Cascade、Accordion、Hover Card、Skeleton、Select、MorphPopover、Magnetic、PreviewRail、PromptInput、Message、NotionMentionLink 和 EditorialPlate。内部可以组合其他 UI 组件；例如 PromptInput 组合按钮与选择器，对外仍是一项输入能力。
-- `components/blocks/`：组织布局、内容和交互，形成可放入页面的完整模块。包括 FloatingAgent、Testimonial2、MinimalHeader、SiteHeader、SiteQuickActions 和 FluidFooter。
+- `components/ui/`：提供一项独立的展示或交互能力。包括 Button、Tabs、Tooltip、Action Swap Cascade、Accordion、Hover Card、Skeleton、Select、MorphPopover、Magnetic、PreviewRail、PromptInput、Message、NotionMentionLink、EditorialPlate 和 EditorialEquation。内部可以组合其他 UI 组件；例如 PromptInput 组合按钮与选择器，对外仍是一项输入能力。
+- `components/blocks/`：组织布局、内容和交互，形成可放入页面的完整模块。包括 FloatingAgent、Testimonial2、MinimalHeader、SiteHeader、SiteQuickActions、FluidFooter 和 EditorialHighlighter。
 
 依赖方向为：页面 → blocks → ui。页面也可以直接使用 ui；ui 不依赖 blocks 或 app，blocks 不依赖 app。共享逻辑放在 lib。
 
@@ -243,6 +243,41 @@ import { EditorialPlate } from '@/components/ui/editorial-plate';
   {visual}
 </EditorialPlate>;
 ```
+
+## 论文行间公式（EditorialEquation）
+
+`EditorialEquation`（`components/ui/editorial-equation.tsx` + `components/ui/editorial-equation.css`）是直接落在白纸上的无展板论文级行间数学公式组件，配套提供 `EquationTerm`、`EquationOperator` 与 `EquationFraction` 原子件，在 `/components#editorial-equation` 提供预览。
+
+- `size`：`'default'`（默认 `16px`）或 `'lg'`（`20px`）。
+- `number`：可选右侧论文公式编号（如 `"(1)"`），桌面端右对齐且不影响公式主体水平居中。
+- `EquationFraction`：自动渲染居中分子、标准水平分数线与分母。
+
+```tsx
+import {
+  EditorialEquation,
+  EquationFraction,
+  EquationOperator,
+  EquationTerm,
+} from '@/components/ui/editorial-equation';
+
+<EditorialEquation number="(1)">
+  <EquationTerm>通气余量</EquationTerm>
+  <EquationOperator>=</EquationOperator>
+  <EquationFraction
+    numerator="300 Pa − 实测阻力"
+    denominator="300 Pa − 100 Pa"
+  />
+  <EquationOperator>×</EquationOperator>
+  <EquationTerm>100%</EquationTerm>
+</EditorialEquation>;
+```
+
+## 作者划词标注（EditorialHighlighter）
+
+`EditorialHighlightProvider` 与 `HighlightableText`（`components/blocks/editorial-highlighter.tsx` + `editorial-highlighter.css`）提供详情页作者重点标注能力，数据保存在 `lib/editorial-highlights.json`（随 Git 发布），核心逻辑位于 `lib/editorial-highlights.ts`，在 `/components#editorial-highlighter` 提供「开发态 / 生产态」双模式演示。
+
+- **安全与权限边界**：`app/work/[slug]/page.tsx` 由服务端传入 `canEditHighlights={process.env.NODE_ENV === 'development'}`；本地落盘接口 `app/api/dev/editorial-highlights/route.ts` 在非 `development` 环境下强制返回 `404`。推送上线后编辑浮窗彻底隐藏，访客仅只读查看作者划好的重点。
+- **两种样式**：柔和暖黄马克笔（`marker`）与博朗橙等距 SVG 波浪线（`wavy`）；开发态选中文字自动弹出暗色胶囊浮窗，点击已有划线可切换样式或清除。
 
 ## Coexist 图形标与开场动效
 

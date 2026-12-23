@@ -745,3 +745,19 @@
   width: 100%;
   height: auto;
 }
+
+.editorial-hl-demo {
+  padding: var(--space-md);
+}
+
+.editorial-hl-demo__prose {
+  color: var(--prose);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.editorial-hl-demo__hint {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: var(--leading-meta);
+}

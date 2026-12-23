@@ -29,13 +29,23 @@ export type EditorialSpecimenId =
   | 'schneider-ds-icons'
   | 'filtra-confidentiality-lock'
   | 'filtra-resistance-loop'
+  | 'filtra-stakeholder-deadlock'
   | 'filtra-five-layer-arch'
+  | 'filtra-two-lifelines'
   | 'filtra-domain-context'
   | 'filtra-unit-lifecycle'
+  | 'filtra-paired-cartridges'
   | 'filtra-lifetime-math'
+  | 'filtra-station-front'
   | 'filtra-commit-chain'
+  | 'filtra-ops-loops'
   | 'filtra-four-terminals'
   | 'filtra-console-guardrails'
+  | 'filtra-flow-station'
+  | 'filtra-flow-console'
+  | 'filtra-flow-mobile'
+  | 'filtra-flow-screen'
+  | 'filtra-ds-color'
   | 'filtra-composition-grammar'
   | 'filtra-v1-v2-surgery'
   | 'renbo-sku-config'
@@ -119,7 +129,7 @@ export type ShowcaseBlock =
       type: 'points';
       columns?: 2 | 3;
       items: {
-        code?: string;
+        code?: string | LocalizedText;
         title: LocalizedText;
         body: LocalizedText;
       }[];
@@ -133,6 +143,16 @@ export type ShowcaseBlock =
   | {
       /** Frameless white-sheet hairline ledger (e.g. prototype limitations or hardware checklist). */
       type: 'ledger';
+      /** Optional anchor id when used as a standalone collapsible group. */
+      id?: string;
+      /**
+       * Folding mode:
+       * - `true` / `'rows'`: each row is an independent accordion item.
+       * - `'group'`: folds the entire table behind one summary trigger row.
+       */
+      collapsible?: boolean | 'rows' | 'group';
+      /** Trigger title shown on the single collapsed row when `collapsible === 'group'`. */
+      summary?: LocalizedText;
       columns?: {
         label: LocalizedText;
         detail: LocalizedText;

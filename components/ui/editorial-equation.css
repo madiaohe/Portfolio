@@ -1,0 +1,87 @@
+/* =====================================================================
+   EditorialEquation — Standalone paper-style display math row
+   Renders directly on the editorial sheet (no card/plate box) with
+   centered serif typography, stacked horizontal fractions, and optional
+   right-aligned equation numbering.
+   ===================================================================== */
+
+.editorial-equation {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: var(--space-sm, 16px) 0;
+  color: var(--editorial-ink, var(--foreground, #171717));
+  font-family: Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif SC', serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-equation[data-size='lg'] {
+  font-size: 20px;
+}
+
+.editorial-equation[data-numbered='true'] {
+  padding-inline: 44px;
+}
+
+.editorial-equation__expr {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+
+.editorial-equation__term {
+  white-space: nowrap;
+}
+
+.editorial-equation__op {
+  color: var(--editorial-muted, var(--muted-foreground, #666666));
+}
+
+.editorial-equation__frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.editorial-equation__num {
+  padding: 0 8px 5px;
+  white-space: nowrap;
+}
+
+.editorial-equation__den {
+  width: 100%;
+  padding: 5px 8px 0;
+  border-top: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.editorial-equation__number {
+  position: absolute;
+  right: 0;
+  color: var(--editorial-subtle, var(--ring, #8a8a8a));
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .editorial-equation[data-numbered='true'] {
+    flex-direction: column;
+    gap: 8px;
+    padding-inline: 0;
+  }
+
+  .editorial-equation[data-numbered='true'] .editorial-equation__number {
+    position: static;
+  }
+}

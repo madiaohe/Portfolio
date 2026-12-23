@@ -434,8 +434,8 @@ export const projects: Project[] = [
         id: 'problem',
         shortTitle: { zh: '发现问题', en: 'Problem' },
         heading: {
-          zh: '01 · 发现问题：物理失效、三方死结与旧方案根因',
-          en: '01 · Problem Discovery: Physical Failure, Incentives & Legacy Flaws',
+          zh: '01 · 发现问题：物理失效与三方经济利益死结',
+          en: '01 · Problem Discovery: Physical Failure & Incentive Deadlock',
         },
         blocks: [
           {
@@ -473,106 +473,8 @@ export const projects: Project[] = [
             },
           },
           {
-            type: 'ledger',
-            columns: {
-              label: { zh: '利益方', en: 'Stakeholder' },
-              detail: {
-                zh: '现实处境、经济死结与真实诉求',
-                en: 'Incentive Deadlock & Core Need',
-              },
-              meta: { zh: '核心矛盾', en: 'Tension' },
-            },
-            items: [
-              {
-                label: { zh: '一线矿工', en: 'Miners' },
-                detail: {
-                  zh: '零成本领用但关乎生命；敞开领易提前换，卡太严又怕被质疑浪费、硬扛摘罩。需要呼吸顺畅、换盒有客观依据不扯皮，60 秒办完不排队。',
-                  en: 'Zero personal cost yet life-critical protection; overly loose rules invite early swaps, while strict scrutiny discourages replacement. Needs effortless, objective 60-second swaps.',
-                },
-                meta: { zh: '安全 vs 尊严', en: 'Safety / Trust' },
-              },
-              {
-                label: { zh: '矿厂管理', en: 'Mine Ops' },
-                detail: {
-                  zh: '固定周期两头落空，敞开发放账目失控；安监检查只拿得出采购消耗账，缺防护落地证据。需要客观控损耗，并用「防护达标率」证明落实到人。',
-                  en: 'Fixed schedules fail both ways and open issue loses budget control; safety audits demand proof of active protection rather than purchase receipts.',
-                },
-                meta: { zh: '成本 vs 合规', en: 'Cost / Audit' },
-              },
-              {
-                label: { zh: '耗材厂商', en: 'Vendor' },
-                detail: {
-                  zh: '单纯卖滤盒陷入低价红海易被替代；旧设备不好用、数据失真会导致矿方整体弃用。需借软硬协同与真实井下寿命数据升级为按需持续服务。',
-                  en: 'Selling bare cartridges traps vendors in a low-margin commodity race; unreliable kiosks cause site churn. Needs connected lifecycle data to shift toward recurring supply.',
-                },
-                meta: { zh: '耗材 vs 服务', en: 'Parts / Service' },
-              },
-            ],
-          },
-          {
-            type: 'heading',
-            id: 'problem-legacy',
-            text: {
-              zh: '旧方案为什么修修补补走不通',
-              en: 'Four Structural Flaws in the Legacy Setup',
-            },
-          },
-          {
-            type: 'paragraph',
-            text: {
-              zh: '早期行业尝试用「检测回收柜 + 第三方售货机 + 23 菜单后台」拼出闭环，按功能清单逐条堆砌，却留下了四个结构性硬伤：',
-              en: 'Earlier attempts stitched together a test kiosk, a third-party vending machine, and a 23-screen admin panel—leaving four structural defects unresolved:',
-            },
-          },
-          {
-            type: 'points',
-            columns: 2,
-            items: [
-              {
-                code: '01',
-                title: {
-                  zh: '管的是计数器，不是实物',
-                  en: 'Counters Instead of Cartridges',
-                },
-                body: {
-                  zh: '后台把待回收与待领用存成可随意手改的数字，回收口光栅只数「有东西掉下去」。扔个异物就能骗新盒，账目无法追溯。',
-                  en: 'Balances could be manually edited and an optical chute sensor counted any falling object—allowing scrap drops to mint credits with no audit trail.',
-                },
-              },
-              {
-                code: '02',
-                title: {
-                  zh: '按采购来源切设备，不是按旅程',
-                  en: 'Hardware Split by Procurement',
-                },
-                body: {
-                  zh: '因为借用现成售货机，检测回收与发放被迫拆成两台机器；工人来回跑两趟，还凭空多出跨机数据同步失败的难题。',
-                  en: 'Reusing an off-the-shelf vendor split testing and dispensing across two machines, forcing double queues and fragile cross-device sync.',
-                },
-              },
-              {
-                code: '03',
-                title: {
-                  zh: '品牌、接口与判废标准全无建模',
-                  en: 'Unmodeled Interfaces & Rules',
-                },
-                body: {
-                  zh: '客户换滤盒品牌后接口怎么兼容、货道发哪种、额度怎么算全无答案；检测记录也不锁版本，改一次参数历史数据即失真。',
-                  en: 'Switching brands broke slot matching and credit pools, while mutable device parameters silently invalidated historical verdicts.',
-                },
-              },
-              {
-                code: '04',
-                title: {
-                  zh: '只有消耗报表，没有防护视角',
-                  en: 'Spend Reports Without Safety Proof',
-                },
-                body: {
-                  zh: '后台与大屏只回答「本月花了多少钱」，回答不了安全科最关心的事：此刻在井下干活的人，有多少正戴着有效滤盒。',
-                  en: 'Legacy dashboards tracked unit spend, never answering the safety inspector’s real question: how many underground workers are protected right now.',
-                },
-              },
-            ],
+            type: 'specimen',
+            id: 'filtra-stakeholder-deadlock',
           },
         ],
       },
@@ -582,8 +484,8 @@ export const projects: Project[] = [
         id: 'solution',
         shortTitle: { zh: '解决方案', en: 'Solution' },
         heading: {
-          zh: '02 · 全局解决方案：五层架构、两条主线与工程边界',
-          en: '02 · System Solution: Five-Layer Architecture & Engineering Boundaries',
+          zh: '02 · 全局解决方案：五层架构与两条贯穿主线',
+          en: '02 · System Solution: Five-Layer Architecture & Two Lifelines',
         },
         blocks: [
           {
@@ -598,15 +500,13 @@ export const projects: Project[] = [
             id: 'filtra-five-layer-arch',
           },
           {
-            type: 'heading',
-            id: 'solution-mapping',
-            text: {
-              zh: '问题与方案对照：每一项机制都在堵一个闭环漏洞',
-              en: 'Failure Modes Mapped Directly to System Mechanisms',
-            },
-          },
-          {
             type: 'ledger',
+            id: 'solution-mapping',
+            collapsible: 'group',
+            summary: {
+              zh: '方案漏洞',
+              en: 'Closed-Loop Gaps',
+            },
             columns: {
               label: { zh: '闭环漏洞', en: 'Failure Mode' },
               detail: {
@@ -675,8 +575,8 @@ export const projects: Project[] = [
               {
                 label: { zh: '断网断电乱', en: 'Outages' },
                 detail: {
-                  zh: '4 个物理提交点 + 断电弹簧锁紧 + 能力降级矩阵 + 幂等事件上云自动对账',
-                  en: 'Four sensor commit points, spring-locked power fail-safe, degradation matrix, and idempotent sync',
+                  zh: '4 个物理提交点 + 断电弹簧锁紧 + 能力降级矩阵 + 防重复上云自动对账',
+                  en: 'Four sensor commit points, spring-locked power fail-safe, degradation matrix, and deduplicated cloud sync',
                 },
                 meta: { zh: '②③', en: 'L2 / L3' },
               },
@@ -686,8 +586,8 @@ export const projects: Project[] = [
             type: 'heading',
             id: 'solution-lifelines',
             text: {
-              zh: '两条贯穿主线与两条工程红线',
-              en: 'Two Physical Lifelines & Two Engineering Boundaries',
+              zh: '两条贯穿主线',
+              en: 'Two Physical Lifelines',
             },
           },
           {
@@ -698,32 +598,8 @@ export const projects: Project[] = [
             },
           },
           {
-            type: 'points',
-            columns: 2,
-            items: [
-              {
-                code: 'BOUNDARY 01',
-                title: {
-                  zh: 'MCU 硬实时与 Android 业务层解耦',
-                  en: 'MCU Real-Time vs. Android App Split',
-                },
-                body: {
-                  zh: '气路闭环、压差采样、电控锁紧、货道电机与门锁联锁全部下沉至独立单片机固件（MCU）；屏幕端仅通过协议交互。即便界面卡死重启，执行机构也不会失控夹盒或误出货。',
-                  en: 'Airflow loops, pressure sampling, solenoid locks, and slot motors run inside dedicated MCU firmware; the touchscreen app talks over a strict serial protocol so UI crashes never jam or misfire hardware.',
-                },
-              },
-              {
-                code: 'BOUNDARY 02',
-                title: {
-                  zh: '共享领域核心：规则只写一份',
-                  en: 'Single Shared Domain Core',
-                },
-                body: {
-                  zh: '滤盒状态机、判废求值、成对更换与双池账本抽离为无平台依赖的纯逻辑核心，服务站离线端与云平台共用同一份代码，保证离线判定、云端对账与 30 天重判天然 100% 一致。',
-                  en: 'State transitions, verdict evaluation, paired swaps, and dual-pool ledger math compile from one pure domain library shared by offline stations and cloud—guaranteeing identical verdicts everywhere.',
-                },
-              },
-            ],
+            type: 'specimen',
+            id: 'filtra-two-lifelines',
           },
         ],
       },
@@ -740,66 +616,13 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '在画第一张界面之前，先把系统里的对象边界与不可打破的规则定成唯一真理源，文档、仿真代码与四端界面严格共用同一套统一语言。整个模型按限界上下文划分为三圈，之间只通过领域事件协作；真正区别于「售货机 + 后台」的核心域只有三块：滤盒履历（FilterUnit）、检测与判定（Testing）与额度账本（Entitlement）。',
-              en: 'Before drawing a single screen, ubiquitous terminology, entity boundaries, and non-negotiable invariants were locked as the single source of truth across docs, simulation, and all four UIs. Only three bounded contexts form the true core domain differentiating Filtra from a vending machine: FilterUnit Lifecycle, Testing & Verdict, and Credit Ledger.',
+              zh: '画界面之前，先定唯一真理源：模型按限界上下文分为三圈，以领域事件协作。核心域只有三块：滤盒履历（FilterUnit）、检测与判定（Testing）与额度账本（Entitlement）。',
+              en: 'Before drawing a single screen, ubiquitous terminology and boundaries were locked into three bounded-context rings linked by domain events. The core domain has just three parts: FilterUnit Lifecycle, Testing & Verdict, and Credit Ledger.',
             },
           },
           {
             type: 'specimen',
             id: 'filtra-domain-context',
-          },
-          {
-            type: 'heading',
-            id: 'domain-decoupling',
-            text: {
-              zh: '基础结构解耦：组织、人账分离、接口与周转料盒',
-              en: 'Structural Decoupling: Org, Identities, Interfaces & Cassettes',
-            },
-          },
-          {
-            type: 'ledger',
-            columns: {
-              label: { zh: '模型对象', en: 'Entity' },
-              detail: {
-                zh: '领域结构约束与根治的现场问题',
-                en: 'Structural Constraint & Field Problem Solved',
-              },
-              meta: { zh: '锚点', en: 'Anchor' },
-            },
-            items: [
-              {
-                label: { zh: '二级组织', en: 'Org & Crew' },
-                detail: {
-                  zh: '租户 → 场地 → 一级区队（绑粉尘档位）→ 二级班组；调岗带生效时段 MembershipPeriod，历史消耗不随调岗漂移，组织只停用不物理删除。',
-                  en: 'Site → Crew (dust tier) → Shift with time-bounded MembershipPeriod so transfers never rewrite historical team spend; units deactivate without deletion.',
-                },
-                meta: { zh: '不漂移历史', en: 'Time-Bound' },
-              },
-              {
-                label: { zh: '人账分离', en: 'Person/Acct' },
-                detail: {
-                  zh: '矿工是 Person（在岗/请假休班/停用/已离职 4 态，不登后台）；管理者是 Account（矿方 3 档 + 原厂 1 档），兼任时仅关联不合并；请假移出达标率分母，离职触发 4 项清退。',
-                  en: 'Miners are 4-state Persons who never log into web admin; staff are 3+1 role Accounts linked only when needed. Leave exits compliance denominator; offboarding runs a 4-step revoke.',
-                },
-                meta: { zh: 'Person ≠ Acct', en: 'Decoupled' },
-              },
-              {
-                label: { zh: '接口与 Kit', en: 'Kit & Port' },
-                detail: {
-                  zh: 'Brand → FilterModel（含 Interface）与带芯片 Adapter 靠物理接口推导兼容；库房线下试戴发面罩后建轻量化 Kit（型号+尺码+365 天效期），换品牌不断档、不伤额度。',
-                  en: 'Compatibility derives from physical Interface matched by chipped adapters. Warehouse mask fitting creates a lightweight Kit (size + 365d expiry) so brand switches never break credits.',
-                },
-                meta: { zh: '换牌兼容', en: 'Model-Free' },
-              },
-              {
-                label: { zh: '周转料盒', en: 'Cassette' },
-                detail: {
-                  zh: '每条货道对应可整体抽出的周转料盒，一盒只装同一生产批次（FEFO 先到期先出），仓库装盒台预装封签并记 UID 清单，召回时整盒精准抽出。',
-                  en: 'Swappable ATM-style tray cassettes each carry one production batch (FEFO), pre-packed and RFID-manifested at the warehouse so recalls pull entire trays cleanly.',
-                },
-                meta: { zh: '一盒一批', en: '1-Batch Tray' },
-              },
-            ],
           },
           {
             type: 'heading',
@@ -812,13 +635,48 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '每一只带 RFID 的滤盒都是独立实体对象，状态只能沿 8 态状态机跃迁，且任何状态变更都必须由带来源与幂等键的领域事件驱动；系统不存在「直接修改滤盒状态」的后门。',
-              en: 'Each RFID-tagged cartridge moves strictly along an 8-state lifecycle driven solely by sourced, idempotent domain events—no manual state override exists anywhere in the system.',
+              zh: '每一只带 RFID 的滤盒都是独立实体对象，状态只能沿 8 态状态机跃迁，且任何状态变更都必须由带来源与防重编号的业务事件驱动；系统不存在「直接修改滤盒状态」的后门。',
+              en: 'Each RFID-tagged cartridge moves strictly along an 8-state lifecycle driven solely by sourced, deduplicated events—no manual state override exists anywhere in the system.',
             },
           },
           {
             type: 'specimen',
             id: 'filtra-unit-lifecycle',
+          },
+          {
+            type: 'ledger',
+            collapsible: 'group',
+            summary: { zh: '绝对不变量', en: 'Core Invariants' },
+            items: [
+              {
+                label: { zh: '一盒唯一持有人', en: 'Single Holder' },
+                detail: {
+                  zh: '一个滤盒同一时刻最多只有一个持有人，杜绝多头挂账。',
+                  en: 'One cartridge has at most one active holder at any moment.',
+                },
+              },
+              {
+                label: { zh: '判废落仓才生额', en: 'Drop-Only Credit' },
+                detail: {
+                  zh: '仅「已判废」滤盒在确认落仓时释放换新额度，每盒最多生效一次。',
+                  en: 'Only condemned units grant replacement credit upon confirmed bin drop—once per UID.',
+                },
+              },
+              {
+                label: { zh: '回收必须验本人', en: 'Owner RFID' },
+                detail: {
+                  zh: '回收读取到的滤盒 RFID 须归属本人名下，否则立即拦截并记异常。',
+                  en: 'Recycled RFID must belong to the current worker; mismatches are blocked and logged.',
+                },
+              },
+              {
+                label: { zh: '禁止手工改状态', en: 'Event-Driven Only' },
+                detail: {
+                  zh: '状态跃迁只认带防重编号的业务事件，系统不存在任何手工改态后门。',
+                  en: 'Every transition requires a unique sourced event; manual state edits are forbidden.',
+                },
+              },
+            ],
           },
           {
             type: 'heading',
@@ -834,6 +692,10 @@ export const projects: Project[] = [
               zh: '双滤盒面罩两侧承担同步气流，只换一只会导致气流偏向新盒、加速失衡。系统默认开启成对更换（双口各自留存实测数据，整对结论取较差者），同时在报表里单独统计「成对连带提前回收量」供矿方权衡成本。判废规则绑定型号冻结版本，调参前必须以近 30 天真实采样重判预估库存冲击；传感器校准实行硬性权责隔离——矿方仅能持带芯片有效标准件在服务站引导核验，底层系数微调独占归属原厂并 100% 强制审计。',
               en: 'Twin-cartridge respirators split airflow evenly; replacing just one skews flow toward the fresh filter. Paired replacement is therefore default (recording both readings individually while transparently reporting early-retired partner volume). Published discard rules are permanently immutable and require a 30-day sample simulation before drafting updates. Calibration enforces hard separation of duties: mine staff verify ports using chipped reference standards, while manual coefficient overrides belong solely to audited vendor engineers.',
             },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-paired-cartridges',
           },
           {
             type: 'heading',
@@ -865,12 +727,14 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '额度账本严格只追加流水（禁止改余额），区分永不过期的「挣得额度」（回收换来）与可配置过期的「配给额度」（首发/周期），领用时先扣配给再扣挣得。当防作弊撞上井口安全时，例外统一收口为「先换一对欠一个」（3 天内任意站插回欠盒自动平账）与「超限先发、事后复核」，全矿共用唯一底线：每人同时最多一笔未结清先发或欠交回。一次 45 秒标准判废换新落盘的完整事件链如下：',
-              en: 'Credits live in an append-only ledger distinguishing non-expiring Earned credits (from confirmed recycling) from configurable Allowance credits (deducted first). Whenever strict rules risk sending a miner underground unprotected, exceptions converge on one rule: advance-then-review or pair-swap with a 3-day owed return, capped at one open advance per worker. One 45-second exchange records an unbroken 12-event audit chain:',
+              zh: '额度账本严格只追加流水（禁止改余额），区分永不过期的「挣得额度」（回收换来）与可配置过期的「配给额度」（首发/周期），领用时先扣配给再扣挣得。当防作弊撞上井口安全时，例外统一收口为「先换一对欠一个」（3 天内任意站插回欠盒自动平账）与「超限先发、事后复核」，全矿共用唯一底线：每人同时最多一笔未结清先发或欠交回。',
+              en: 'Credits live in an append-only ledger distinguishing non-expiring Earned credits (from confirmed recycling) from configurable Allowance credits (deducted first). Whenever strict rules risk sending a miner underground unprotected, exceptions converge on one rule: advance-then-review or pair-swap with a 3-day owed return, capped at one open advance per worker.',
             },
           },
           {
             type: 'ledger',
+            collapsible: 'group',
+            summary: { zh: '12 步领域事件流', en: '12-Event Audit Chain' },
             columns: {
               label: { zh: '阶段', en: 'Stage' },
               detail: {
@@ -942,6 +806,10 @@ export const projects: Project[] = [
             },
           },
           {
+            type: 'specimen',
+            id: 'filtra-station-front',
+          },
+          {
             type: 'heading',
             id: 'flow-session-fsm',
             text: {
@@ -961,15 +829,13 @@ export const projects: Project[] = [
             id: 'filtra-commit-chain',
           },
           {
-            type: 'heading',
-            id: 'flow-exceptions',
-            text: {
-              zh: '真实矿井高频例外收口矩阵',
-              en: 'High-Frequency Field Exception Matrix',
-            },
-          },
-          {
             type: 'ledger',
+            id: 'flow-exceptions',
+            collapsible: 'group',
+            summary: {
+              zh: '现场高频例外',
+              en: 'Field Exceptions',
+            },
             columns: {
               label: { zh: '现场例外', en: 'Exception' },
               detail: {
@@ -1032,12 +898,14 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '服务站独立维护运行状态机（启动自检 ↔ 正常 ↔ 降级运行 ↔ 维护模式 / 停止服务），并与「网络离线」正交——断网靠本地快照照常测换，受每人 2 只离线透支上限约束并在联网后幂等对账。部件故障时仅关闭受影响能力，与三级报警颜色一一绑定：',
-              en: 'Independent of user sessions, the station runs a hardware state machine orthogonal to network connectivity—offline swaps run seamlessly under a 2-unit overdraft cap and reconcile idempotently when reconnected. Hardware faults degrade only the affected capability, mapped directly to three alert tiers:',
+              zh: '服务站独立维护运行状态机（启动自检 ↔ 正常 ↔ 降级运行 ↔ 维护模式 / 停止服务），并与「网络离线」正交——断网靠本地快照照常测换，受每人 2 只离线透支上限约束并在联网后自动防重对账。部件故障时仅关闭受影响能力，与三级报警颜色一一绑定。',
+              en: 'Independent of user sessions, the station runs a hardware state machine orthogonal to network connectivity—offline swaps run seamlessly under a 2-unit overdraft cap and reconcile cleanly without duplicates once reconnected. Hardware faults degrade only the affected capability, mapped directly to three alert tiers.',
             },
           },
           {
             type: 'ledger',
+            collapsible: 'group',
+            summary: { zh: '能力降级矩阵', en: 'Degradation Matrix' },
             columns: {
               label: { zh: '异常场景', en: 'Fault' },
               detail: {
@@ -1098,54 +966,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            type: 'points',
-            columns: 2,
-            items: [
-              {
-                code: 'LOOP 01',
-                title: {
-                  zh: 'ATM 整盒换料盒补货（红灯硬锁）',
-                  en: 'ATM-Style Cassette Restock (Hard Red Lock)',
-                },
-                body: {
-                  zh: '仓库装盒台按 FEFO 一盒一批预装封签；站端开柜亮灯指引整盒插换，RFID 核对型号或清单不符立刻红灯硬锁禁止入账，旧盒回库完成三方 UID 核对。',
-                  en: 'Trays pre-pack one batch per cassette at the warehouse; station slot LEDs guide swaps, hard-locking mismatched trays in red and closing a three-way UID audit on return.',
-                },
-              },
-              {
-                code: 'LOOP 02',
-                title: {
-                  zh: '精确 EPC + 关门红外判空清运',
-                  en: 'Exact EPC + Door-Closed IR Clearing',
-                },
-                body: {
-                  zh: '满仓 80% 预警，开仓取袋后以精确落仓 EPC 明细与关门红外判空传感器双重确认，取代易受煤尘漂移的称重，杜绝开一下门没倒袋的假清运。',
-                  en: 'At 80% bin load, clearing verifies exact dropped EPC manifests plus a door-closed infrared empty sensor—replacing dusty bin scales and preventing empty-door false clears.',
-                },
-              },
-              {
-                code: 'LOOP 03',
-                title: {
-                  zh: '夜间自检与双轨 90 天校准',
-                  en: 'Nightly Self-Check & Dual-Track Calibration',
-                },
-                body: {
-                  zh: '每晚 03:00 自动执行零点与量程自检；90 天到期由矿方持带芯片有效标准件引导核验并复测生效，底层系数覆写严格隔离给原厂强审计。',
-                  en: 'Nightly 03:00 zero/span checks catch drift early; 90-day renewals use chipped reference standards for mine staff while reserving raw coefficient overrides for audited vendor engineers.',
-                },
-              },
-              {
-                code: 'LOOP 04',
-                title: {
-                  zh: '判废规则 30 天样本重判发布',
-                  en: '30-Day Historical Rule Simulation',
-                },
-                body: {
-                  zh: '调整判废阈值前，系统自动重跑近 30 天真实检测样本并渲染消耗增幅与翻转例数，审批通过后定时推全矿，历史判定永久锁定旧版。',
-                  en: 'Before shipping threshold edits, the console replays 30 days of real tests to project consumption surges and verdict flips, leaving prior records locked to their original version.',
-                },
-              },
-            ],
+            type: 'specimen',
+            id: 'filtra-ops-loops',
           },
         ],
       },
@@ -1162,176 +984,85 @@ export const projects: Project[] = [
           {
             type: 'paragraph',
             text: {
-              zh: '四个终端不是预先切好的菜单容器，而是前述闭环撞上煤矿现场五重物理现实后的必然结果：是否必须在机柜前发生物理提交、观看视距与戴手套精度、60 秒交接班 / 10 秒快审 / 长时治理的节奏差异，以及井下禁带非防爆手机的硬约束。底层共享同一套实时领域状态，只在物理边界与交互密度上彻底分流。',
-              en: 'The four terminals were not pre-sliced menus—they emerged from pushing those loops against five floor constraints: cabinet-side physical commits, viewing distance and gloved touch, task cadence (60s shift swaps vs. 10s approvals vs. deep ops), and the mining ban on non-explosion-proof phones underground. All four share one live domain engine while diverging cleanly in scope and density.',
+              zh: '四个终端不是预先切好的菜单容器，而是前述闭环撞上煤矿现场五重物理现实后的必然结果：是否必须在机柜前发生物理提交、观看视距与戴手套精度、60 秒交接班 / 10 秒快审 / 长时治理的节奏差异，以及井下禁带非防爆手机的硬约束。以下四块可缩放展板按真实代码还原了每一端全部业务页面、抽屉弹窗与异常拦截路径（展板内滚轮直接缩放、拖拽浏览，右上角可全屏展开细看）。',
+              en: 'The four terminals were not pre-sliced menus—they emerged from pushing those loops against floor constraints: cabinet-side physical commits, viewing distance and gloved touch, task cadence, and the mining ban on non-explosion-proof phones underground. Each zoomable board below maps every business view, drawer, and exception state directly from the live prototype (scroll inside to zoom, drag to pan, or expand top-right).',
             },
-          },
-          {
-            type: 'specimen',
-            id: 'filtra-four-terminals',
           },
           {
             type: 'heading',
             id: 'ia-station',
             text: {
-              zh: '服务站终端：4 条物理闭环与井口交互文法',
-              en: 'Station HMI: Four Physical Loops & Pithead Ergonomics',
+              zh: '服务站终端：4 条物理闭环与全量异常流转',
+              en: 'Station HMI: Four Physical Loops & Complete Exception Flow',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '因为井下禁带手机，服务站必须是矿工不依赖手机的完整入口；但又严禁沦为桌面后台。整台终端按物理动作 MECE 收口为 4 条业务闭环（外加 1 个不入真实账本的培训演练外框），全程贯彻「没有登录、流程自己往前走、屏/3 秒语音/灯环三通道反馈、两选项实体键、统一三段式例外模板」。',
-              en: 'Because phones stay in lockers underground, the kiosk serves as a miner’s complete self-service entry—yet refuses back-office bloat. Screens converge into four MECE physical loops (plus one sandboxed training shell) governed by no-login entry, auto-advancing flow, screen/3s-voice/LED tri-channel feedback, two physical keys, and one three-part exception template.',
+              zh: '因为井下禁带手机，服务站必须是矿工不依赖手机的完整入口，同时承接矿方与原厂的现场物理运维。整端按物理动作收口为闭环 A（入站识别）、闭环 B（测换核心主线）、闭环 C（工人例外与自查）、闭环 D（现场物理运维）与 L3 培训扩展外框，完整覆盖 96 个业务页面与异常拦截态。',
+              en: 'Because phones stay in lockers underground, the kiosk serves as both a miner’s complete self-service terminal and an on-site hardware maintenance console. It converges into Loops A–D plus the sandboxed L3 training shell across 96 live states and exception branches.',
             },
           },
           {
-            type: 'ledger',
-            columns: {
-              label: { zh: '物理闭环', en: 'Loop' },
-              detail: {
-                zh: '承接页面范围与核心交互原则',
-                en: 'Screen Scope & Interaction Principles',
-              },
-              meta: { zh: '边界约束', en: 'Boundary' },
-            },
-            items: [
-              {
-                label: { zh: 'A · 入站', en: 'A · Entry' },
-                detail: {
-                  zh: '10 米远距站态待机屏保、无感刷脸/刷卡唤醒（原位失败态）、工号 + PIN 应急兜底。',
-                  en: '10 m status standby, hands-free face/card wake with inline fallback, and employee-ID + PIN backup.',
-                },
-                meta: { zh: '无登录态', en: 'No Login' },
-              },
-              {
-                label: { zh: 'B · 测换', en: 'B · Core' },
-                detail: {
-                  zh: '状态驱动主页（隐藏归零的 0 余额）、实时测阻、合格取回、判废换新过场（停留并解释成对更换）、纯领取。',
-                  en: 'State-driven home (hiding confusing 0 balances), live test, pass pickup, timed pair-swap explanation, and direct claim.',
-                },
-                meta: { zh: '≤ 60 秒', en: '≤ 60s Loop' },
-              },
-              {
-                label: { zh: 'C · 例外', en: 'C · Self' },
-                detail: {
-                  zh: '统一入口「滤盒坏了/丢了」MECE 三分、统一三段式拦截转站指引、一屏 3 步速览、无卡片个人防护档案。',
-                  en: 'Unified MECE damage/loss entry, 3-part reroute templates, single-screen 3-step guide, and cardless personal profile.',
-                },
-                meta: { zh: '公屏脱敏', en: 'No PII' },
-              },
-              {
-                label: { zh: 'D · 运维', en: 'D · Service' },
-                detail: {
-                  zh: '二步验证 PIN、机柜物理实况工作台、换料盒补货、红外判空清运、双轨校准、故障清卡与断电日志恢复。',
-                  en: '2FA PIN, live cabinet workbench, cassette restock, IR clearing, dual-track calibration, jam clearing, and power recovery.',
-                },
-                meta: { zh: '原厂隔离', en: 'Role-Gated' },
-              },
-            ],
+            type: 'specimen',
+            id: 'filtra-flow-station',
           },
           {
             type: 'heading',
             id: 'ia-console',
             text: {
-              zh: '管理控制台：从 23 菜单平铺到「白纸开矿 4+3 架构」',
-              en: 'Ops Console: From 23 Flat Menus to 4+3 Day-0 Architecture',
+              zh: '管理控制台：白纸开矿向导与 4+3 治理架构',
+              en: 'Ops Console: Day-0 Onboarding & 4+3 Governance Flow',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '控制台以「对象时间线（人/盒/站）、待办驱动首页、全局编号直达、报表每数可下钻」替代旧版 23 页功能表，并从 60 秒原子事件的四个追问反推出「上半身底座配置（3 块）+ 下半身日常运转（4 块）」七大模块，按 3+1 角色原生裁剪，原厂严格隔离人事隐私：',
-              en: 'Replacing 23 flat menus with object-centered timelines (person, unit, station), a to-do workbench, global UID jump, and drill-down reports, the console splits into 3 Day-0 foundation modules plus 4 daily operations modules natively scoped across 3+1 roles:',
+              zh: '控制台以「对象时间线、待办驱动首页、全局 ⌘K 直达、报表每数可下钻」替代传统平铺菜单，围绕「白纸开矿 5 步 + 就绪确认」以及「工作台 / 滤盒审批 / 站库补给 / 告警运维 / 报表质量 / 组织人员 / 设备货源 / 场地权限」展开，按 3+1 角色原生隔离并内置全链路硬阻断护栏。',
+              en: 'Replacing flat menus with object-centered timelines, a role-adaptive workbench, global ⌘K search, and drill-down reports, the console orchestrates Day-0 onboarding and 4+3 governance modules across 105 views, drawers, and hard-guardrail blocks.',
             },
-          },
-          {
-            type: 'ledger',
-            columns: {
-              label: { zh: '模块', en: 'Module' },
-              detail: {
-                zh: '核心职责与写入状态机的防错护栏',
-                en: 'Core Scope & Enforced Governance Guardrails',
-              },
-              meta: { zh: '所属层', en: 'Zone' },
-            },
-            items: [
-              {
-                label: { zh: '01 工作台', en: '01 Desk' },
-                detail: {
-                  zh: '角色自适应待办流 + 北极星 KPI + 1 号站实时业务流；白纸开矿未就绪时自动置顶 6 步就绪总控卡。',
-                  en: 'Role-adaptive pending queues, North Star KPIs, and Station 1 live feed; surfaces 6-step Day-0 readiness when blank.',
-                },
-                meta: { zh: '日常运转', en: 'Daily Ops' },
-              },
-              {
-                label: { zh: '02 滤盒审批', en: '02 Ledger' },
-                detail: {
-                  zh: '滤盒 7 态履历与余量衰减曲线、MECE 例外复核、离线透支对账裁决、全矿只追加账本（原厂脱敏仅查批次）。',
-                  en: 'Unit timelines & decay curves, MECE exception reviews, offline conflict resolution, and full ledger (anonymized for vendor).',
-                },
-                meta: { zh: '日常运转', en: 'Daily Ops' },
-              },
-              {
-                label: { zh: '03 补给运维', en: '03 Supply' },
-                detail: {
-                  zh: '料盒补货四步流、红外清运单、VMI 交期、三级防抖告警、10 维静默健康矩阵、防假闭环报修与 5 步 OTA 灰度。',
-                  en: '4-step cassette restock, IR clearing, VMI orders, 3-tier alerts, 10-dim health matrix, hardware-locked tickets, and 5-step OTA.',
-                },
-                meta: { zh: '日常运转', en: 'Daily Ops' },
-              },
-              {
-                label: { zh: '04 报表回流', en: '04 Reports' },
-                detail: {
-                  zh: '防护概况、消耗、寿命与批次相对质量、异常消耗四类下钻报表；短寿批次一键反馈原厂联动底座召回冻结。',
-                  en: 'Drill-down compliance, spend, batch-relative lifetime, and anomaly reports; one-click short-life feedback triggers vendor recall freeze.',
-                },
-                meta: { zh: '日常运转', en: 'Daily Ops' },
-              },
-              {
-                label: { zh: '05 组织人员', en: '05 People' },
-                detail: {
-                  zh: '二级组织树、花名册批量预校验导入、人员 4 态与离职 4 项清退核对单、轻量化面罩 Kit 发换（原厂完全隐藏）。',
-                  en: '2-level org tree, pre-validated roster import, 4-state personnel with 4-step offboarding, and lightweight Kits (hidden from vendor).',
-                },
-                meta: { zh: '底座配置', en: 'Day-0 Base' },
-              },
-              {
-                label: { zh: '06 设备货源', en: '06 Infra' },
-                detail: {
-                  zh: '产品目录接口、服务站入网与货道拓扑、RFID 标准件资产、版本化判废规则（+30 天重判）、批次入库与召回硬拦截。',
-                  en: 'Catalog interfaces, station onboarding & slot topology, chipped standards, versioned rules (+30d sim), and recall-locked batches.',
-                },
-                meta: { zh: '底座配置', en: 'Day-0 Base' },
-              },
-              {
-                label: { zh: '07 场地权限', en: '07 Access' },
-                detail: {
-                  zh: '场地档案、3+1 账号、站端维护卡/PIN 密钥、30 分钟停服值守链与强审计；停用唯一主管理或唯一兜底人直接硬阻断。',
-                  en: 'Site profile, 3+1 accounts, kiosk keys, 30m escalation chain, and audit log—hard-blocking removal of the sole admin or fallback.',
-                },
-                meta: { zh: '底座配置', en: 'Day-0 Base' },
-              },
-            ],
           },
           {
             type: 'specimen',
-            id: 'filtra-console-guardrails',
+            id: 'filtra-flow-console',
           },
           {
             type: 'heading',
-            id: 'ia-mobile-screen',
+            id: 'ia-mobile',
             text: {
-              zh: '移动端 10 秒决策与调度大屏「防护达标率」扭转',
-              en: '10-Second Mobile Actions & The Wallboard Compliance Pivot',
+              zh: '企微移动端：五角色 10 秒决策与实时告警推送',
+              en: 'WeCom Mobile: Five-Role 10-Second Flows & Push Alerts',
             },
           },
           {
             type: 'paragraph',
             text: {
-              zh: '企微移动端专注碎片 10 秒决策：三级告警并发逐条独立弹出绝不折叠漏报，审批卡直接并排给出「申请人近 90 天换新次数 vs 同区队均值 + 投口带水印实拍证据」，一键通过或驳回。调度室大屏则彻底抛弃无业务价值的合格率排名，用「防护达标率 = 最近一次检测合格或换新且距今 ≤ N 天的在岗人数 ÷ 在岗下井人数」作为唯一北极星指标——工人为了达标更勤快地检测，恰恰是系统最希望发生的安全行为。',
-              en: 'The embedded WeCom mobile companion optimizes 10-second floor decisions: concurrent tiered alerts pop independently without folding, while approval cards pair watermarked chute photos with 90-day personal vs. crew swap averages. In the control room, the wallboard drops vanity pass-rate charts in favor of one North Star—Protection Compliance Rate (active underground staff with a valid test or swap within N days ÷ active underground headcount), a metric that becomes safer the more workers engage with it.',
+              zh: '嵌入企业微信的移动端聚焦井口外的碎片 10 秒决策：按矿工、区队长、矿方主管、库房运维与原厂工程师五种视角自动分流，覆盖企微免登与强踢重登、三级独立推送告警、带投口实拍与同队均值对比的一键审批、现场扫码查盒与报修全流程。',
+              en: 'Embedded in WeCom for 10-second decisions away from the cabinet, the mobile app routes five roles—miners, crew leaders, mine admins, warehouse ops, and vendor engineers—through SSO/revocation guards, non-folded alerts, evidence-backed approvals, and RFID lookup.',
             },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-flow-mobile',
+          },
+          {
+            type: 'heading',
+            id: 'ia-screen',
+            text: {
+              zh: '调度大屏：北极星「防护达标率」与全态告警映射',
+              en: 'Control-Room Wallboard: North Star Compliance & Alert States',
+            },
+          },
+          {
+            type: 'paragraph',
+            text: {
+              zh: '调度大屏为纯只读实时展示终端，以「防护达标率」取代无业务价值的合格率排名。整张状态流完整映射了白纸开矿空态、全矿 5 大北极星 KPI 阈值分支、服务站货道/回收仓/停服/离线水位预警、各区队达标与寿命均值对比以及井口实时脱敏动态队列。',
+              en: 'Built as a pure read-only control-room wallboard anchored on Protection Compliance Rate, this state flow maps every display condition—Day-0 empty state, five North Star KPI thresholds, station stock/bin/offline/stopped alarms, crew lifetime comparisons, and the live pithead feed.',
+            },
+          },
+          {
+            type: 'specimen',
+            id: 'filtra-flow-screen',
           },
         ],
       },
@@ -1349,16 +1080,13 @@ export const projects: Project[] = [
             type: 'heading',
             id: 'ds-foundation',
             text: {
-              zh: 'Layer 1 & 2：红蓝解耦、90/5/5 色彩预算与四端密度谱',
-              en: 'Layers 1 & 2: Red-Blue Decoupling, 90/5/5 Budget & Density Spectrum',
+              zh: 'Layer 1 视觉基础',
+              en: 'Layer 1 · Visual Foundations',
             },
           },
           {
-            type: 'paragraph',
-            text: {
-              zh: '工业呼吸防护系统的第一条视觉铁律，是先化解「品牌红」与「危险红」的语义冲突——红色必须绝对让渡给阻力判废、停服故障与违规拦截。四端统一基于 shadcn/ui（radix-mira 紧凑几何）与 OKLCH 语义令牌搭建唯一原子底座，锁定 90% Zinc 冷中性灰骨架 + 5% 工程钴蓝焦点（仅限唯一主 CTA、激活焦点与品牌标）+ 5% 工业安全四态，共用 Noto Sans、JetBrains Mono（tabular-nums）与 Remixicon，只按观看视距和戴手套精度派生四端密度谱。',
-              en: 'The first visual rule in industrial safety is separating brand decoration from danger semantics—red belongs exclusively to discard verdicts, downtime, and blocks. All four terminals share one shadcn/ui (radix-mira) OKLCH token base governed by a 90/5/5 budget: 90% Zinc neutral structure, 5% engineering cobalt strictly for the single primary CTA and focus states, and 5% four-tier safety semantics, paired with Noto Sans, tabular JetBrains Mono, and Remixicon scaled across four viewing distances.',
-            },
+            type: 'specimen',
+            id: 'filtra-ds-color',
           },
           {
             type: 'heading',

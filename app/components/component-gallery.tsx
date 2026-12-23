@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   COEXIST_INTRO_DURATION_MS,
@@ -24,7 +24,18 @@ import {
   getCoexistIntroPhase,
 } from '@/components/blocks/coexist-intro';
 import { ProjectControls } from '@/components/blocks/project-controls';
+import {
+  EditorialHighlightProvider,
+  HighlightableText,
+} from '@/components/blocks/editorial-highlighter';
 import { CoexistMark } from '@/components/ui/coexist-mark';
+import {
+  EditorialEquation,
+  EquationFraction,
+  EquationOperator,
+  EquationTerm,
+  type EditorialEquationSize,
+} from '@/components/ui/editorial-equation';
 import {
   EditorialPlate,
   type EditorialPlatePadding,
@@ -998,6 +1009,33 @@ const SECTIONS: GallerySection[] = [
     ),
   },
   {
+    id: 'editorial-equation',
+    en: 'Editorial Equation',
+    zh: '论文行间公式',
+    description: {
+      en: 'Standalone academic paper display equation sitting directly on the white sheet (no grey plate), supporting stacked horizontal fractions and optional right-aligned numbering.',
+      zh: '无展板、直接落在白纸上的论文级行间居中数学公式，支持标准水平分数线、两档字号与可选右侧编号。',
+    },
+    render: (zh) => (
+      <section
+        id="editorial-equation"
+        className="gallery-section"
+        aria-label="Editorial Equation"
+      >
+        <div className="gallery-demo editorial-plate-demo ui-scope">
+          <EditorialEquationDemo zh={zh} />
+        </div>
+        <pre>
+          <code>
+            {
+              '<EditorialEquation number="(1)">\n  <EquationTerm>通气余量</EquationTerm>\n  <EquationOperator>=</EquationOperator>\n  <EquationFraction\n    numerator="300 Pa − 实测阻力"\n    denominator="300 Pa − 100 Pa"\n  />\n  <EquationOperator>×</EquationOperator>\n  <EquationTerm>100%</EquationTerm>\n</EditorialEquation>'
+            }
+          </code>
+        </pre>
+      </section>
+    ),
+  },
+  {
     id: 'coexist-mark',
     en: 'Coexist Mark',
     zh: 'Coexist 图形标',
@@ -1076,6 +1114,33 @@ const SECTIONS: GallerySection[] = [
     ),
   },
   {
+    id: 'editorial-highlighter',
+    en: 'Editorial Highlighter',
+    zh: '作者划词标注',
+    description: {
+      en: 'Dev-only WeRead-style selection toolbar for marking editorial prose with warm yellow marker or Braun-orange wavy underlines; hidden in production so visitors see read-only author highlights.',
+      zh: '仅在本地开发态开启的划词浮窗：选中正文可添加暖黄马克笔或博朗橙波浪线，点击已有划线可切换样式或清除；推送上线后自动隐藏编辑浮窗，只读展示作者重点。',
+    },
+    render: (zh) => (
+      <section
+        id="editorial-highlighter"
+        className="gallery-section"
+        aria-label="Editorial Highlighter"
+      >
+        <div className="gallery-demo editorial-hl-demo ui-scope">
+          <EditorialHighlighterDemo zh={zh} />
+        </div>
+        <pre>
+          <code>
+            {
+              '<EditorialHighlightProvider\n  slug={project.slug}\n  language={language}\n  editable={process.env.NODE_ENV === \'development\'}\n>\n  <HighlightableText blockKey="overview:p:0" text={copy} />\n</EditorialHighlightProvider>'
+            }
+          </code>
+        </pre>
+      </section>
+    ),
+  },
+  {
     id: 'scroll-autoplay',
     en: 'Scroll Autoplay',
     zh: '滚动自动播放',
@@ -1109,6 +1174,7 @@ const BLOCK_IDS = new Set([
   'article-directory',
   'library-directory',
   'coexist-intro',
+  'editorial-highlighter',
   'scroll-autoplay',
 ]);
 const COMPONENT_SECTIONS = SECTIONS.filter((s) => !BLOCK_IDS.has(s.id));
@@ -1510,6 +1576,108 @@ function ScrollAutoplayDemo({ zh }: { zh: boolean }) {
   );
 }
 
+const DEMO_HIGHLIGHT_ZH =
+  '颗粒物滤盒积尘后过滤效率并不会明显下降，真正恶化的是透气性——也就是在 85 L/min 标定流量下的吸气阻力持续攀升。超期滤盒的真实风险不是过滤衰减，而是「人不戴了」。';
+const DEMO_HIGHLIGHT_EN =
+  'Dust loading does not abruptly degrade filtration efficiency; what deteriorates is breathability under a calibrated 85 L/min airflow. The real hazard of an overdue cartridge is not filter breakdown, but non-compliance.';
+
+function EditorialHighlighterDemo({ zh }: { zh: boolean }) {
+  const [editable, setEditable] = useState(true);
+  const initialHighlights = useMemo(
+    () =>
+      zh
+        ? {
+            'demo:p:0': [
+              {
+                id: 'demo-marker',
+                start: 19,
+                end: 27,
+                style: 'marker' as const,
+                text: '真正恶化的是透气性',
+              },
+              {
+                id: 'demo-wavy',
+                start: 56,
+                end: 78,
+                style: 'wavy' as const,
+                text: '超期滤盒的真实风险不是过滤衰减，而是「人不戴了」',
+              },
+            ],
+          }
+        : {
+            'demo:p:0': [
+              {
+                id: 'demo-marker',
+                start: 56,
+                end: 90,
+                style: 'marker' as const,
+                text: 'what deteriorates is breathability',
+              },
+              {
+                id: 'demo-wavy',
+                start: 130,
+                end: 205,
+                style: 'wavy' as const,
+                text: 'The real hazard of an overdue cartridge is not filter breakdown, but non-compliance',
+              },
+            ],
+          },
+    [zh],
+  );
+
+  return (
+    <div className="editorial-plate-demo__stack">
+      <div className="editorial-plate-demo__controls">
+        <div className="editorial-plate-demo__group">
+          <button
+            type="button"
+            className="editorial-plate-demo__btn"
+            aria-pressed={editable}
+            onClick={() => setEditable(true)}
+          >
+            {zh ? '本地开发态（可划词）' : 'Dev mode (editable)'}
+          </button>
+          <button
+            type="button"
+            className="editorial-plate-demo__btn"
+            aria-pressed={!editable}
+            onClick={() => setEditable(false)}
+          >
+            {zh ? '线上生产态（只读）' : 'Production (read-only)'}
+          </button>
+        </div>
+      </div>
+
+      <div className="editorial-plate-demo__canvas">
+        <EditorialHighlightProvider
+          slug="__workbench-demo"
+          language={zh ? 'zh' : 'en'}
+          editable={editable}
+          persist="memory"
+          initialHighlights={initialHighlights}
+        >
+          <p className="editorial-hl-demo__prose">
+            <HighlightableText
+              blockKey="demo:p:0"
+              text={zh ? DEMO_HIGHLIGHT_ZH : DEMO_HIGHLIGHT_EN}
+            />
+          </p>
+        </EditorialHighlightProvider>
+      </div>
+
+      <p className="editorial-hl-demo__hint">
+        {editable
+          ? zh
+            ? '试试拖选任意文字弹出浮窗，或点击已有马克笔 / 波浪线切换样式与清除。'
+            : 'Drag to select text for the floating toolbar, or click an existing highlight to switch or remove it.'
+          : zh
+            ? '生产态下浮窗彻底隐藏，拖选文字与点击划线均不会触发编辑。'
+            : 'In production mode the toolbar is hidden and author highlights stay strictly read-only.'}
+      </p>
+    </div>
+  );
+}
+
 const PLATE_PADDING_OPTIONS: readonly EditorialPlatePadding[] = [
   'generous',
   'default',
@@ -1683,6 +1851,68 @@ function EditorialPlateDemo({ zh }: { zh: boolean }) {
             </svg>
           )}
         </EditorialPlate>
+      </div>
+    </div>
+  );
+}
+
+function EditorialEquationDemo({ zh }: { zh: boolean }) {
+  const [size, setSize] = useState<EditorialEquationSize>('default');
+  const [numbered, setNumbered] = useState(false);
+
+  return (
+    <div className="editorial-plate-demo__stack">
+      <div className="editorial-plate-demo__controls">
+        <div className="editorial-plate-demo__group">
+          {(['default', 'lg'] as const).map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              className="editorial-plate-demo__btn"
+              aria-pressed={size === preset}
+              onClick={() => setSize(preset)}
+            >
+              {preset === 'default'
+                ? zh
+                  ? '默认 16px'
+                  : 'Default 16px'
+                : zh
+                  ? '大号 20px'
+                  : 'Large 20px'}
+            </button>
+          ))}
+        </div>
+        <div className="editorial-plate-demo__group">
+          <button
+            type="button"
+            className="editorial-plate-demo__btn"
+            aria-pressed={numbered}
+            onClick={() => setNumbered((v) => !v)}
+          >
+            {zh ? '公式编号 (1)' : 'Number (1)'}
+          </button>
+        </div>
+      </div>
+
+      <div className="editorial-plate-demo__canvas">
+        <EditorialEquation
+          size={size}
+          number={numbered ? '(1)' : undefined}
+          aria-label={
+            zh
+              ? '通气余量等于（300 帕减去实测阻力）除以（300 帕减去 100 帕）乘以百分之百'
+              : 'Ventilation Margin equals (300 Pa minus Measured) divided by (300 Pa minus 100 Pa) times 100%'
+          }
+        >
+          <EquationTerm>{zh ? '通气余量' : 'Ventilation Margin'}</EquationTerm>
+          <EquationOperator>=</EquationOperator>
+          <EquationFraction
+            numerator={zh ? '300 Pa − 实测阻力' : '300 Pa − Measured'}
+            denominator="300 Pa − 100 Pa"
+          />
+          <EquationOperator>×</EquationOperator>
+          <EquationTerm>100%</EquationTerm>
+        </EditorialEquation>
       </div>
     </div>
   );

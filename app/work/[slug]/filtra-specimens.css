@@ -31,6 +31,95 @@
   height: auto;
 }
 
+.fl-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fl-pair .editorial-plate {
+  height: 100%;
+}
+
+.fl-pair .editorial-plate__surface {
+  flex: 1 1 auto;
+}
+
+.fl-quad {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+}
+
+.fl-quad .editorial-plate {
+  height: 100%;
+}
+
+.fl-quad .editorial-plate__surface {
+  flex: 1 1 auto;
+}
+
+.fl-quad .editorial-plate__stage[data-padding] {
+  padding: clamp(36px, 5vw, 52px) clamp(16px, 2.4vw, 24px);
+}
+
+.fl-icon-svg {
+  display: block;
+  width: 70px;
+  height: 70px;
+}
+
+.fl-pair-icon-svg {
+  display: block;
+  width: 124px;
+  height: auto;
+}
+
+.fl-station-icon-svg {
+  display: block;
+  width: 84px;
+  height: auto;
+}
+
+/* ── Layer 1 OKLCH Color Swatch Specimen ── */
+.fl-palette-plate .editorial-plate__stage[data-padding] {
+  padding: clamp(44px, 6vw, 60px) clamp(16px, 3vw, 28px);
+}
+
+.fl-palette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 2.8vw, 26px);
+  width: 100%;
+}
+
+.fl-palette__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.3vw, 10px);
+}
+
+.fl-palette__swatch {
+  display: block;
+  width: clamp(22px, 5.4vw, 40px);
+  height: clamp(22px, 5.4vw, 40px);
+  border-radius: clamp(4px, 0.8vw, 6px);
+  flex-shrink: 0;
+}
+
+.fl-palette__swatch.has-ring {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+}
+
+@media (max-width: 560px) {
+  .fl-pair,
+  .fl-quad {
+    grid-template-columns: 1fr;
+  }
+}
+
 .fl-mark {
   display: inline-flex;
   align-items: center;
@@ -120,7 +209,7 @@
 }
 
 .fl-svg__cobalt {
-  fill: #2563eb;
+  fill: #155dfc;
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
@@ -264,52 +353,54 @@
   opacity: 1;
 }
 
-/* ── Formula & Invariant Hairline Strips inside Flat Tiles ─────────────── */
-.fl-formula-bar {
+.fl-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 14px clamp(16px, 2.4vw, 24px);
-  border-bottom: 1px solid var(--editorial-line, #e5e5e5);
-  color: var(--editorial-ink, #171717);
-  font-size: 12px;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
-}
-
-.fl-formula-bar__label {
+  justify-content: center;
+  gap: 8px 24px;
   color: var(--editorial-muted, #666666);
-  font-weight: 500;
-}
-
-.fl-formula-bar__expr {
-  color: var(--editorial-ink, #171717);
-  font-weight: 600;
-}
-
-.fl-invariants {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 24px;
-  padding: 16px clamp(16px, 2.4vw, 24px) 20px;
-  border-top: 1px solid var(--editorial-line, #e5e5e5);
-}
-
-.fl-invariant {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
   font-size: 12px;
   line-height: 20px;
-  color: var(--editorial-prose-ink, #262626);
 }
 
-.fl-invariant__num {
-  color: var(--editorial-accent-ink, #d44d00);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.fl-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.fl-legend__line {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2.25px solid currentColor;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+
+.fl-legend__line--high {
+  border-top-color: #ff670d;
+}
+
+.fl-legend__line--low {
+  border-top-color: #155dfc;
+}
+
+.fl-legend__line--limit {
+  border-top-width: 1.5px;
+  border-top-style: dashed;
+  border-top-color: #b91c1c;
+}
+
+.fl-legend__ring {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #525252;
+  border-radius: 999px;
+  background: var(--editorial-sheet-bg, #ffffff);
   flex-shrink: 0;
 }
 
@@ -321,10 +412,6 @@
 
   .fl-tabs--4 .fl-tab {
     border-bottom: 1px solid var(--editorial-line, #e5e5e5);
-  }
-
-  .fl-invariants {
-    grid-template-columns: 1fr;
   }
 }
 
