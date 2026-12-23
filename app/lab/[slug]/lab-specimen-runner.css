@@ -1,0 +1,115 @@
+/* Standalone full-viewport live runner for /lab/[slug]. */
+body:has(.lab-runner) .site-header {
+  display: none;
+}
+
+.lab-runner {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+.lab-runner__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.lab-runner__chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.lab-runner__top {
+  position: absolute;
+  top: var(--space-md);
+  left: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  pointer-events: auto;
+}
+
+.lab-runner__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 48%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.lab-runner__pill:hover {
+  background: rgb(0 0 0 / 68%);
+  border-color: rgb(255 255 255 / 32%);
+}
+
+.lab-runner__pill:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.lab-runner__placard {
+  position: absolute;
+  bottom: var(--space-md);
+  left: var(--space-md);
+  max-width: calc(100% - var(--space-md) * 2);
+  text-align: left;
+}
+
+.lab-runner__number {
+  color: rgb(255 255 255 / 64%);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-runner__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.lab-runner__hint {
+  color: rgb(255 255 255 / 72%);
+}
+
+@media (max-width: 639px) {
+  .lab-runner__top {
+    top: var(--space-sm);
+    left: var(--space-sm);
+  }
+
+  .lab-runner__placard {
+    bottom: var(--space-sm);
+    left: var(--space-sm);
+    max-width: calc(100% - var(--space-sm) * 2);
+  }
+
+  .lab-runner__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-runner__pill {
+    transition: none;
+  }
+}
