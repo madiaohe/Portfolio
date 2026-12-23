@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { RotateCcw, X } from 'lucide-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FloatingButton } from '@/components/ui/floating-button';
 import type { LabSpecimen } from '@/lib/lab';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
@@ -16,6 +16,12 @@ export function LabSpecimenRunner({ specimen }: { specimen: LabSpecimen }) {
   const zh = language === 'zh';
 
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const [frameReady, setFrameReady] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setFrameReady(true), 450);
+    return () => window.clearTimeout(timer);
+  }, [specimen.slug]);
 
   const postToFrame = useCallback((message: Record<string, unknown>) => {
     const win = frameRef.current?.contentWindow;
@@ -35,6 +41,7 @@ export function LabSpecimenRunner({ specimen }: { specimen: LabSpecimen }) {
       if (!data || data.channel !== CHANNEL) return;
       if (data.type === 'escape') returnToIndex();
       if (data.type === 'ready') {
+        setFrameReady(true);
         postToFrame({ type: 'language', language });
         postToFrame({ type: 'mode', mode: 'live' });
       }
@@ -72,9 +79,11 @@ export function LabSpecimenRunner({ specimen }: { specimen: LabSpecimen }) {
       <iframe
         ref={frameRef}
         className="lab-runner__frame"
+        data-ready={frameReady ? 'true' : 'false'}
         src={`${specimen.src}?mode=live`}
         title={specimen.title[language]}
         style={{ background: specimen.plate }}
+        onLoad={() => setFrameReady(true)}
       />
 
       <FloatingButton

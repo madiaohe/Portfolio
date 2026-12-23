@@ -506,6 +506,7 @@ export function ProjectEditorial({
       editable={canEditHighlights}
     >
       <div
+        key={project.slug}
         className={`editorial-page${useCompactLayout ? ' editorial-page--compact' : ''}${isFramelessSheet ? ' editorial-page--frameless' : ''}`}
         data-editorial-sheet="true"
         lang={zh ? 'zh-CN' : 'en'}

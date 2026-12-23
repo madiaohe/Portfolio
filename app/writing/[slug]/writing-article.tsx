@@ -325,6 +325,7 @@ export function WritingArticle({
 
   return (
     <div
+      key={article.slug}
       className="editorial-page writing-editorial"
       data-editorial-sheet="true"
       lang={articleLanguage === 'zh' ? 'zh-CN' : 'en'}

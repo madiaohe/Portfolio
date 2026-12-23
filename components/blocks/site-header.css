@@ -53,8 +53,16 @@
   backdrop-filter: blur(12px);
 }
 
-body:has(.editorial-page) .site-header[data-tone='solid'] {
+body:has(.editorial-page) .site-header[data-tone='solid'],
+body:has([data-editorial-sheet='true']) .site-header[data-tone='overlay'] {
   background: color-mix(in srgb, #ededed 88%, transparent);
+  color: var(--foreground, #000000);
+  backdrop-filter: blur(12px);
+}
+
+body:has(.editorial-page.editorial-page--frameless)
+  .site-header[data-tone='overlay'] {
+  background: color-mix(in srgb, #fafafa 88%, transparent);
 }
 
 .site-header__inner {

@@ -11,6 +11,7 @@ import './lab-bench.css';
 
 const TICKS_PER_SLOT = 10;
 const SOUND_STEPS_PER_SLOT = 3;
+const INTRO_LAMBDA = 5.4;
 const SPRING_LAMBDA = 5.2;
 const DRAG_LAMBDA = 14;
 const WHEEL_COOLDOWN_MS = 260;
@@ -53,15 +54,20 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
   const pageRef = useRef<HTMLElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
   const stationsTrackRef = useRef<HTMLDivElement>(null);
+  const stationRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const svgTrackRef = useRef<HTMLDivElement>(null);
+  const needleRef = useRef<HTMLDivElement>(null);
   const tickRefs = useRef<(SVGLineElement | null)[]>([]);
   const tickLiftedRef = useRef<boolean[]>([]);
+  const introDirtyRef = useRef(true);
 
   const [rulerWidth, setRulerWidth] = useState(0);
   const [active, setActive] = useState(0);
+  const [hasSwitched, setHasSwitched] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   const motionRef = useRef({
+    intro: 1,
     pos: 0,
     target: 0,
     waveEnergy: 0,
@@ -96,6 +102,7 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       motionRef.current.reduced = mq.matches;
+      if (mq.matches) motionRef.current.intro = 0;
     };
     sync();
     mq.addEventListener('change', sync);
@@ -304,14 +311,16 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
     return list;
   }, [count, endIdx, rulerWidth, startIdx, tickPitch]);
 
-  // Silky GPU sliding loop + velocity-driven bell-curve ripple under center needle.
+  // Silky optical convergence intro + GPU sliding loop + bell-curve ripple under center needle.
   useEffect(() => {
     if (rulerWidth <= 0) return;
     tickLiftedRef.current.length = ticks.length;
     tickLiftedRef.current.fill(false);
+    introDirtyRef.current = true;
 
     let raf = 0;
     let last = performance.now();
+    const introExpand = rulerWidth < 640 ? 0.42 : 0.58;
     const sigma = tickPitch * 3.4;
     const twoSigmaSq = 2 * sigma * sigma;
     const waveCutoff = sigma * 4;
@@ -323,19 +332,24 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
       const prevPos = s.pos;
 
       if (s.reduced) {
+        s.intro = 0;
         s.pos = s.target;
         s.waveEnergy = 0;
       } else {
+        if (s.intro > 0) {
+          s.intro += -s.intro * (1 - Math.exp(-INTRO_LAMBDA * dt));
+          if (s.intro < 0.001) s.intro = 0;
+        }
+
         const lambda = s.dragging ? DRAG_LAMBDA : SPRING_LAMBDA;
         s.pos += (s.target - s.pos) * (1 - Math.exp(-lambda * dt));
         if (Math.abs(s.target - s.pos) < 0.0005) s.pos = s.target;
 
         const speed = dt > 0.0001 ? Math.abs(s.pos - prevPos) / dt : 0;
-        const drive = clamp(
-          Math.max(speed / 0.72, s.dragging ? 0.72 : 0),
-          0,
-          1,
-        );
+        const drive =
+          s.intro < 0.05
+            ? clamp(Math.max(speed / 0.72, s.dragging ? 0.72 : 0), 0, 1)
+            : 0;
         const envLambda =
           drive > s.waveEnergy ? WAVE_ATTACK_LAMBDA : WAVE_RELEASE_LAMBDA;
         s.waveEnergy +=
@@ -343,16 +357,27 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
         if (drive === 0 && s.waveEnergy < 0.002) s.waveEnergy = 0;
       }
 
+      const intro = s.intro;
+      const introActive = intro > 0 || introDirtyRef.current;
+      const introScale = 1 + introExpand * intro;
+      const introTickAlpha =
+        intro <= 0.002 ? 1 : clamp(1 - Math.pow(intro, 2.4), 0, 1);
+      const introLabelAlpha =
+        intro <= 0.002 ? 1 : clamp((0.88 - intro) / 0.56, 0, 1);
+      const introNeedleAlpha =
+        intro <= 0.002 ? 1 : clamp((0.72 - intro) / 0.5, 0, 1);
+
       const pos = s.pos;
       const nearest = clamp(Math.round(pos), 0, count - 1);
       if (nearest !== s.active) {
         s.active = nearest;
         setActive(nearest);
+        setHasSwitched(true);
       }
 
       const soundStep = Math.round(pos * SOUND_STEPS_PER_SLOT);
       if (soundStep !== s.lastSoundStep) {
-        if (s.interacted && !s.reduced) {
+        if (s.interacted && !s.reduced && intro < 0.05) {
           playDialTick(
             soundStep % SOUND_STEPS_PER_SLOT === 0 ? 'major' : 'minor',
           );
@@ -365,11 +390,40 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
         stationsTrackRef.current.style.transform = tx;
       if (svgTrackRef.current) svgTrackRef.current.style.transform = tx;
 
-      // Apply silky bell-curve ripple to ticks swept past the fixed center needle.
+      // Converge station numbers & illuminate the fixed center Braun needle on mount.
+      if (introActive) {
+        const trackCenterX = centerX + pos * slotPitch;
+        for (let i = 0; i < count; i += 1) {
+          const btn = stationRefs.current[i];
+          if (!btn) continue;
+          const x =
+            intro > 0
+              ? trackCenterX + (i - pos) * slotPitch * introScale
+              : centerX + i * slotPitch;
+          btn.style.left = `${x.toFixed(2)}px`;
+          btn.style.opacity = introLabelAlpha.toFixed(3);
+          btn.style.transform =
+            intro > 0
+              ? `translate3d(-50%, ${(intro * 4).toFixed(2)}px, 0)`
+              : 'translate3d(-50%, 0, 0)';
+        }
+
+        const needle = needleRef.current;
+        if (needle) {
+          needle.style.opacity = introNeedleAlpha.toFixed(3);
+          needle.style.transform =
+            intro > 0
+              ? `translateX(-50%) scaleY(${(0.45 + 0.55 * introNeedleAlpha).toFixed(3)})`
+              : 'translateX(-50%)';
+        }
+      }
+
+      // Apply optical convergence intro + silky bell-curve ripple to ticks.
       const energy = s.waveEnergy;
       const lines = tickRefs.current;
       const lifted = tickLiftedRef.current;
       const centerTickPos = pos * TICKS_PER_SLOT;
+      const svgCenterX = (centerTickPos - startIdx) * tickPitch;
 
       for (let i = 0; i < ticks.length; i += 1) {
         const line = lines[i];
@@ -378,35 +432,46 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
         const dx = (tick.idx - centerTickPos) * tickPitch;
         const spec = TICK_STYLE[tick.kind];
 
+        if (introActive) {
+          const x = intro > 0 ? svgCenterX + dx * introScale : tick.x;
+          const xStr = x.toFixed(2);
+          line.setAttribute('x1', xStr);
+          line.setAttribute('x2', xStr);
+        }
+
         if (energy > 0.002 && Math.abs(dx) < waveCutoff) {
           const g = Math.exp(-(dx * dx) / twoSigmaSq);
           const boost = spec.maxBoost * g * energy;
           const y1 = TICK_CENTER_Y - spec.height / 2 - boost * 0.8;
           const y2 = TICK_CENTER_Y + spec.height / 2 + boost * 0.2;
-          const op = Math.min(
-            0.88,
-            spec.opacity + spec.opacityBoost * g * energy,
-          );
+          const op =
+            Math.min(0.88, spec.opacity + spec.opacityBoost * g * energy) *
+            introTickAlpha;
           line.setAttribute('y1', y1.toFixed(2));
           line.setAttribute('y2', y2.toFixed(2));
           line.setAttribute('stroke-opacity', op.toFixed(3));
           lifted[i] = true;
-        } else if (lifted[i]) {
+        } else if (lifted[i] || introActive) {
           const y1 = TICK_CENTER_Y - spec.height / 2;
           const y2 = TICK_CENTER_Y + spec.height / 2;
           line.setAttribute('y1', y1.toFixed(2));
           line.setAttribute('y2', y2.toFixed(2));
-          line.setAttribute('stroke-opacity', spec.opacity.toFixed(3));
+          line.setAttribute(
+            'stroke-opacity',
+            (spec.opacity * introTickAlpha).toFixed(3),
+          );
           lifted[i] = false;
         }
       }
+
+      if (intro === 0) introDirtyRef.current = false;
 
       raf = window.requestAnimationFrame(paint);
     };
 
     raf = window.requestAnimationFrame(paint);
     return () => window.cancelAnimationFrame(raf);
-  }, [count, rulerWidth, slotPitch, tickPitch, ticks]);
+  }, [centerX, count, rulerWidth, slotPitch, startIdx, tickPitch, ticks]);
 
   const current = specimens[active] ?? specimens[0];
   if (!current) return null;
@@ -433,6 +498,7 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
             <Image
               key={current.slug}
               className="lb-plate__image"
+              data-switched={hasSwitched ? 'true' : 'false'}
               src={current.poster}
               alt={current.title[language]}
               width={1440}
@@ -443,17 +509,23 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
             />
           </Link>
 
-          <article key={current.slug} className="lb-caption">
-            <h1 className="lb-caption__title">
-              <Link
-                href={`/lab/${current.slug}`}
-                className="lb-caption__title-link"
-              >
-                {current.title[language]}
-              </Link>
-            </h1>
-            <p className="lb-caption__summary">{current.summary[language]}</p>
-          </article>
+          <div className="lb-caption-shell">
+            <article
+              key={current.slug}
+              className="lb-caption"
+              data-switched={hasSwitched ? 'true' : 'false'}
+            >
+              <h1 className="lb-caption__title">
+                <Link
+                  href={`/lab/${current.slug}`}
+                  className="lb-caption__title-link"
+                >
+                  {current.title[language]}
+                </Link>
+              </h1>
+              <p className="lb-caption__summary">{current.summary[language]}</p>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -476,6 +548,9 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
                   return (
                     <button
                       key={specimen.slug}
+                      ref={(el) => {
+                        stationRefs.current[i] = el;
+                      }}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
@@ -528,7 +603,7 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
                       x2={tick.x}
                       y2={y2}
                       stroke="currentColor"
-                      strokeOpacity={spec.opacity}
+                      strokeOpacity={0}
                       strokeWidth="1"
                       strokeLinecap="butt"
                     />
@@ -539,7 +614,7 @@ export function LabBench({ specimens, language, className }: LabBenchProps) {
           </div>
 
           {/* Fixed center Braun signal-orange optical datum needle */}
-          <div className="lb-ruler__needle" />
+          <div ref={needleRef} className="lb-ruler__needle" />
         </div>
       </nav>
     </main>

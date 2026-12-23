@@ -81,10 +81,53 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   top: 36px;
 }
 
+@keyframes editorial-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes editorial-plate-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.993);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes editorial-toc-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes editorial-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .editorial-toc__list {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  animation: editorial-toc-enter 540ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
 .editorial-toc__item {
@@ -146,6 +189,54 @@ body:has(.site-header[data-hidden='true']) .editorial-toc {
   box-shadow:
     0 1px 2px rgb(0 0 0 / 3%),
     0 0 0 1px rgb(0 0 0 / 4%);
+}
+
+/* Staggered entrance choreography (matches /writing & /about ease-out cadence;
+   ends at transform: none so nested fixed overlays and sticky rails stay intact). */
+.editorial-page:not(.editorial-page--frameless) .editorial-sheet {
+  animation: editorial-fade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.editorial-placard__grid {
+  animation: editorial-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.editorial-page:not(.editorial-page--compact) .editorial-placard__opening {
+  animation: editorial-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.editorial-page:not(.editorial-page--compact)
+  .editorial-placard
+  > .editorial-specimen {
+  animation: editorial-plate-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) 170ms
+    both;
+}
+
+.editorial-page--compact .editorial-placard > .editorial-specimen:first-child,
+.editorial-page--compact
+  .editorial-placard
+  > .editorial-photo-plate:first-child {
+  animation: editorial-plate-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) 20ms
+    both;
+}
+
+.editorial-page--compact .editorial-lead {
+  animation: editorial-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+.editorial-page--compact .editorial-identity {
+  animation: editorial-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.editorial-placard + .editorial-section,
+.editorial-placard + .writing-markdown {
+  animation: editorial-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+}
+
+.editorial-section ~ .editorial-section,
+.editorial-colophon,
+.editorial-breadcrumb {
+  animation: editorial-fade 520ms ease 230ms both;
 }
 
 /* ── 1. Three-Row Letterhead Placard & Single-Column Opening ─────────── */
@@ -1666,6 +1757,27 @@ body:has(.editorial-page.editorial-page--frameless)
 @media (prefers-reduced-motion: reduce) {
   .editorial-next-layer {
     position: relative;
+  }
+
+  .editorial-toc__list,
+  .editorial-page:not(.editorial-page--frameless) .editorial-sheet,
+  .editorial-placard__grid,
+  .editorial-page:not(.editorial-page--compact) .editorial-placard__opening,
+  .editorial-page:not(.editorial-page--compact)
+    .editorial-placard
+    > .editorial-specimen,
+  .editorial-page--compact .editorial-placard > .editorial-specimen:first-child,
+  .editorial-page--compact
+    .editorial-placard
+    > .editorial-photo-plate:first-child,
+  .editorial-page--compact .editorial-lead,
+  .editorial-page--compact .editorial-identity,
+  .editorial-placard + .editorial-section,
+  .editorial-placard + .writing-markdown,
+  .editorial-section ~ .editorial-section,
+  .editorial-colophon,
+  .editorial-breadcrumb {
+    animation: none;
   }
 
   .editorial-toc,
