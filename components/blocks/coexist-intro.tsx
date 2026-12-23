@@ -7,8 +7,11 @@ import { cn } from '@/lib/utils';
 import {
   buildIntroScene,
   clamp01,
+  easeRingSweep,
+  INTRO_RING_RADIUS_RATIO,
   INTRO_T,
   type IntroScene,
+  lerp,
   makeCubicBezier,
   remap,
   renderIntroScene,
@@ -23,11 +26,12 @@ export const COEXIST_INTRO_REVEAL_PROGRESS =
   INTRO_T.reveal / COEXIST_INTRO_DURATION_MS;
 
 export const COEXIST_INTRO_PHASES = [
-  { id: 'statement', start: 0, end: 1250, en: 'Statement', zh: '宣言' },
-  { id: 'condense', start: 1250, end: 2250, en: 'Condense', zh: '凝聚' },
-  { id: 'orbit', start: 2250, end: 2680, en: 'Orbit', zh: '环绕' },
-  { id: 'aperture', start: 2680, end: 3720, en: 'Aperture', zh: '光圈' },
-  { id: 'dock', start: 3720, end: 4220, en: 'Dock', zh: '落位' },
+  { id: 'statement', start: 0, end: 1000, en: 'Statement', zh: '宣言' },
+  { id: 'converge', start: 1000, end: 1300, en: 'Converge', zh: '收敛' },
+  { id: 'ring', start: 1300, end: 2080, en: 'Ring', zh: '环绕' },
+  { id: 'split', start: 2080, end: 2660, en: 'Split', zh: '分裂' },
+  { id: 'aperture', start: 2660, end: 3280, en: 'Aperture', zh: '光圈' },
+  { id: 'dock', start: 3280, end: 3760, en: 'Dock', zh: '落位' },
 ] as const;
 
 const BASE_MARK_PX = 60;
@@ -57,6 +61,7 @@ type LandingMetrics = {
 };
 
 const easeChar = makeCubicBezier(0.22, 1, 0.36, 1);
+const easeConverge = makeCubicBezier(0.5, 0, 0.2, 1);
 const easeNav = makeCubicBezier(0.22, 1, 0.36, 1);
 
 /** Underdamped settle 1 → 0 with a single gentle overshoot, exactly 0 at u = 1. */
@@ -95,6 +100,16 @@ export type CoexistIntroProps = {
   skipLabel?: string;
   closeLabel?: string;
   respectReducedMotion?: boolean;
+  /** Gate clockwise ring closure on `readyToReveal` so media is ready before unveiling. */
+  waitForReady?: boolean;
+  /** Whether critical homepage media is loaded & decoded and ready to unveil. */
+  readyToReveal?: boolean;
+  /** Real asset progress driving the clockwise arc sweep while waiting. */
+  loadingStatus?: {
+    loaded: number;
+    total: number;
+  } | null;
+  onHoldChange?: (holding: boolean) => void;
   onProgress?: (progress: number) => void;
   onReveal?: () => void;
   onComplete?: () => void;
@@ -116,6 +131,10 @@ export function CoexistIntro({
   skipLabel = 'Skip intro animation',
   closeLabel = 'Close preview',
   respectReducedMotion = true,
+  waitForReady = false,
+  readyToReveal = true,
+  loadingStatus = null,
+  onHoldChange,
   onProgress,
   onReveal,
   onComplete,
@@ -137,10 +156,20 @@ export function CoexistIntro({
   const lastSizeRef = useRef<{ width: number; height: number } | null>(null);
   const petalRefs = useRef<(SVGPathElement | null)[] | null>(null);
   const progressRef = useRef(0);
+  const ringSweepRef = useRef<number | undefined>(undefined);
   const speedRef = useRef(speed);
+  const waitForReadyRef = useRef(waitForReady);
+  const readyToRevealRef = useRef(readyToReveal);
+  const loadingStatusRef = useRef(loadingStatus);
   const revealedRef = useRef(false);
   const completedRef = useRef(false);
-  const callbacksRef = useRef({ onProgress, onReveal, onComplete, onDismiss });
+  const callbacksRef = useRef({
+    onHoldChange,
+    onProgress,
+    onReveal,
+    onComplete,
+    onDismiss,
+  });
 
   const usePreviewDock = mode === 'contained' || previewDock;
   const resolvedStatement =
@@ -156,8 +185,20 @@ export function CoexistIntro({
   }, [speed]);
 
   useEffect(() => {
-    callbacksRef.current = { onProgress, onReveal, onComplete, onDismiss };
-  }, [onProgress, onReveal, onComplete, onDismiss]);
+    waitForReadyRef.current = waitForReady;
+    readyToRevealRef.current = readyToReveal;
+    loadingStatusRef.current = loadingStatus;
+  }, [waitForReady, readyToReveal, loadingStatus]);
+
+  useEffect(() => {
+    callbacksRef.current = {
+      onHoldChange,
+      onProgress,
+      onReveal,
+      onComplete,
+      onDismiss,
+    };
+  }, [onHoldChange, onProgress, onReveal, onComplete, onDismiss]);
 
   const measureMetrics = useCallback((): LandingMetrics => {
     const flightRect = flightRef.current?.getBoundingClientRect();
@@ -243,28 +284,25 @@ export function CoexistIntro({
 
   const ensureScene = useCallback(
     (metrics: LandingMetrics, force = false): IntroScene | null => {
-      const statementNode = statementRef.current;
-      if (!statementNode || typeof window === 'undefined') return null;
+      if (typeof window === 'undefined') return null;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const key = `${resolvedStatement}|${Math.round(metrics.stageWidth)}x${Math.round(metrics.stageHeight)}|${metrics.markDiameter}|${dpr.toFixed(2)}`;
+      const key = `${Math.round(metrics.stageWidth)}x${Math.round(metrics.stageHeight)}|${metrics.markDiameter}|${dpr.toFixed(2)}`;
       if (!force && sceneRef.current?.key === key) return sceneRef.current;
       if (!force && sceneFailedKeyRef.current === key) return null;
       const built = buildIntroScene({
         key,
-        statementNode,
         stageWidth: metrics.stageWidth,
         stageHeight: metrics.stageHeight,
         centerX: metrics.centerX,
         centerY: metrics.centerY,
         markDiameter: metrics.markDiameter,
         dpr,
-        compact: metrics.stageWidth < 640 || mode === 'contained',
       });
       sceneRef.current = built;
       sceneFailedKeyRef.current = built ? null : key;
       return built;
     },
-    [mode, resolvedStatement],
+    [],
   );
 
   const applyFrame = useCallback(
@@ -278,9 +316,9 @@ export function CoexistIntro({
       const canvasNode = canvasRef.current;
       const scene = canvasNode ? ensureScene(metrics) : null;
 
-      // 1. Canvas scene: veil, crumbling statement, orbiting bodies, aperture.
+      // 1. Canvas scene: top dot, clockwise progress arc, solid fill, channel split, aperture.
       if (canvasNode && scene) {
-        renderIntroScene(canvasNode, scene, ms);
+        renderIntroScene(canvasNode, scene, ms, ringSweepRef.current);
       }
       const veilNode = veilRef.current;
       if (veilNode) {
@@ -291,39 +329,77 @@ export function CoexistIntro({
         veilNode.style.opacity = veil.toFixed(4);
       }
 
-      // 2. DOM statement: per-character ink bloom (blur → crisp, tracking in).
+      // 2. DOM statement: crisp ink bloom in, then wings-inward optical
+      //    convergence into the 12 o'clock top dot overlapping the arc launch.
       const statementNode = statementRef.current;
       const relX = charRelXRef.current ?? measureChars();
       if (statementNode && relX) {
-        const crumbled = ms >= INTRO_T.crumbleStart;
-        const fallbackOut = scene
-          ? crumbled
-            ? 0
-            : 1
-          : 1 -
-            smootherstep(
-              remap(ms, INTRO_T.crumbleStart, INTRO_T.crumbleStart + 420),
-            );
-        statementNode.style.visibility =
-          fallbackOut <= 0.001 ? 'hidden' : 'visible';
-        statementNode.style.opacity = fallbackOut.toFixed(4);
-        if (fallbackOut > 0.001) {
+        const convergeDoneMs =
+          INTRO_T.convergeStart +
+          INTRO_T.convergeStagger +
+          INTRO_T.convergeCharDuration;
+        if (ms >= convergeDoneMs) {
+          statementNode.style.visibility = 'hidden';
+          statementNode.style.opacity = '0';
+        } else {
+          const ringRadius =
+            scene?.ringRadius ??
+            metrics.markDiameter * 0.5 * INTRO_RING_RADIUS_RATIO;
           const nodes =
             statementNode.querySelectorAll<HTMLElement>('[data-char]');
           const n = Math.min(nodes.length, relX.length);
-          const stagger = n > 1 ? Math.min(60, INTRO_T.charSpan / (n - 1)) : 0;
+          const stagger = n > 1 ? Math.min(52, INTRO_T.charSpan / (n - 1)) : 0;
+
+          let maxAbsRelX = 1;
           for (let i = 0; i < n; i += 1) {
-            const start = INTRO_T.textInStart + i * stagger;
-            const e = easeChar(remap(ms, start, start + INTRO_T.charDuration));
+            const a = Math.abs(relX[i]);
+            if (a > maxAbsRelX) maxAbsRelX = a;
+          }
+
+          statementNode.style.visibility = 'visible';
+          statementNode.style.opacity = '1';
+
+          for (let i = 0; i < n; i += 1) {
             const node = nodes[i];
-            const inv = 1 - e;
-            node.style.opacity = smootherstep(e * 1.35).toFixed(4);
-            node.style.filter =
-              inv > 0.002 ? `blur(${(inv * 9).toFixed(2)}px)` : 'none';
-            node.style.transform =
-              inv > 0.0005
-                ? `translate3d(${(relX[i] * 0.16 * inv).toFixed(2)}px, ${(inv * 9).toFixed(2)}px, 0)`
-                : 'none';
+            if (ms < INTRO_T.convergeStart) {
+              const start = INTRO_T.textInStart + i * stagger;
+              const e = easeChar(
+                remap(ms, start, start + INTRO_T.charDuration),
+              );
+              const inv = 1 - e;
+              node.style.opacity = smootherstep(e * 1.35).toFixed(4);
+              node.style.filter =
+                inv > 0.002 ? `blur(${(inv * 8.5).toFixed(2)}px)` : 'none';
+              node.style.transform =
+                inv > 0.0005
+                  ? `translate3d(${(relX[i] * 0.16 * inv).toFixed(2)}px, ${(inv * 8.5).toFixed(2)}px, 0)`
+                  : 'none';
+            } else {
+              // Outer characters fold inward first ("wings-inward") with a
+              // whisper of clockwise tangent lean toward the 12 o'clock launch.
+              const edgeFactor = Math.abs(relX[i]) / maxAbsRelX;
+              const charStart =
+                INTRO_T.convergeStart +
+                (1 - edgeFactor) * INTRO_T.convergeStagger;
+              const cu = remap(
+                ms,
+                charStart,
+                charStart + INTRO_T.convergeCharDuration,
+              );
+              const ce = easeConverge(cu);
+              const alpha = 1 - smootherstep(remap(cu, 0.28, 0.85));
+              const tx = -relX[i] * 0.92 * ce + 5.5 * ce * ce;
+              const ty = -ringRadius * 0.96 * ce;
+              const scale = lerp(1, 0.34, ce);
+
+              node.style.opacity = alpha.toFixed(4);
+              node.style.filter =
+                ce > 0.004 ? `blur(${(ce * 5.2).toFixed(2)}px)` : 'none';
+              node.style.transform =
+                ce > 0.0005
+                  ? `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
+                  : 'none';
+            }
           }
         }
       }
@@ -347,7 +423,7 @@ export function CoexistIntro({
       }
 
       // 4. Header micro-assembly: three petals arrive and lock in the slot,
-      //    a tiny echo of the opening orbit, then hand off to the real header.
+      //    then hand off atomically to the real SiteHeader mark.
       const markWrap = markWrapRef.current;
       if (markWrap) {
         const dockU = remap(ms, INTRO_T.dockStart, COEXIST_INTRO_DURATION_MS);
@@ -387,7 +463,7 @@ export function CoexistIntro({
     [ensureScene, measureChars, measureMetrics, usePreviewDock],
   );
 
-  // Rebuild the scene when the stage resizes or webfonts finish loading.
+  // Rebuild metrics when the stage resizes or webfonts settle.
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
@@ -455,6 +531,7 @@ export function CoexistIntro({
       }
       return;
     }
+    ringSweepRef.current = undefined;
     if (!revealedRef.current) {
       revealedRef.current = true;
       callbacksRef.current.onReveal?.();
@@ -471,13 +548,14 @@ export function CoexistIntro({
   // Controlled frame scrubbing (used in /components#coexist-intro).
   useEffect(() => {
     if (!active || progress === null || progress === undefined) return;
+    ringSweepRef.current = undefined;
     const clamped = clamp01(progress);
     revealedRef.current = clamped >= COEXIST_INTRO_REVEAL_PROGRESS;
     completedRef.current = clamped >= 1;
     applyFrame(clamped);
   }, [active, progress, applyFrame]);
 
-  // Autonomous playback loop.
+  // Autonomous playback loop with clockwise progress-ring media gating.
   useEffect(() => {
     if (!active || (progress !== null && progress !== undefined)) return;
 
@@ -494,9 +572,24 @@ export function CoexistIntro({
     completedRef.current = false;
     metricsRef.current = null;
     petalRefs.current = null;
+    ringSweepRef.current = undefined;
+
     let elapsedMs = 0;
+    let ringClockMs = 0;
+    let ringDisplay = 0;
+    let ringWaitEngaged = false;
+    let ringClosed = false;
+    let isHolding = false;
     let lastTs: number | null = null;
     let rafId = 0;
+
+    const ringSpanMs = INTRO_T.ringEnd - INTRO_T.ringStart;
+
+    const setHoldingState = (nextHolding: boolean) => {
+      if (isHolding === nextHolding) return;
+      isHolding = nextHolding;
+      callbacksRef.current.onHoldChange?.(nextHolding);
+    };
 
     applyFrame(0);
     callbacksRef.current.onProgress?.(0);
@@ -504,8 +597,87 @@ export function CoexistIntro({
     const tick = (ts: number) => {
       if (lastTs === null) lastTs = ts;
       const dt = Math.min(ts - lastTs, 50) * speedRef.current;
+      const dtSec = dt / 1000;
       lastTs = ts;
-      elapsedMs += dt;
+
+      if (!waitForReadyRef.current || ringClosed) {
+        setHoldingState(false);
+        ringSweepRef.current = undefined;
+        elapsedMs += dt;
+      } else if (elapsedMs + dt < INTRO_T.ringStart) {
+        ringSweepRef.current = undefined;
+        elapsedMs += dt;
+      } else {
+        // Inside the clockwise progress-ring stage (`ringStart` → `ringEnd`).
+        const stepInRing =
+          elapsedMs < INTRO_T.ringStart
+            ? elapsedMs + dt - INTRO_T.ringStart
+            : dt;
+        ringClockMs += stepInRing;
+        const natural = easeRingSweep(clamp01(ringClockMs / ringSpanMs));
+
+        if (readyToRevealRef.current && !ringWaitEngaged) {
+          // Fast network / cached media: sweep 0° → 360° seamlessly on schedule.
+          setHoldingState(false);
+          ringDisplay = natural;
+          if (ringClockMs >= ringSpanMs) {
+            ringClosed = true;
+            ringSweepRef.current = undefined;
+            elapsedMs = INTRO_T.ringEnd + (ringClockMs - ringSpanMs);
+          } else {
+            ringSweepRef.current = ringDisplay;
+            elapsedMs = INTRO_T.ringStart + ringClockMs;
+          }
+        } else if (!readyToRevealRef.current) {
+          // Slow network: bind clockwise arc progress to real decoded asset count.
+          ringWaitEngaged = true;
+          setHoldingState(true);
+
+          const status = loadingStatusRef.current;
+          const total = status?.total ?? 0;
+          const loaded = Math.min(status?.loaded ?? 0, total);
+          const rawRatio = total > 0 ? loaded / total : 0;
+          const sliceFloor = Math.max(0.08, rawRatio);
+          const sliceCap =
+            total > 0 ? Math.min(0.92, (loaded + 0.68) / total) : 0.85;
+
+          const desiredFloor = Math.min(natural, sliceFloor);
+          const desiredCap = Math.min(natural, sliceCap);
+
+          if (ringDisplay < desiredFloor) {
+            ringDisplay +=
+              (desiredFloor - ringDisplay) * (1 - Math.exp(-6.8 * dtSec));
+          } else if (ringDisplay < desiredCap) {
+            ringDisplay +=
+              (desiredCap - ringDisplay) * (1 - Math.exp(-0.55 * dtSec));
+          }
+          ringDisplay = Math.min(ringDisplay, 0.94);
+          ringSweepRef.current = ringDisplay;
+          elapsedMs =
+            INTRO_T.ringStart +
+            Math.min(ringSpanMs - 1, ringDisplay * ringSpanMs);
+        } else {
+          // Media finished loading after a hold: close the remaining arc with live momentum.
+          setHoldingState(false);
+          const remaining = 1 - ringDisplay;
+          const advance = Math.max(
+            remaining * (1 - Math.exp(-10.5 * dtSec)),
+            1.05 * dtSec,
+          );
+          ringDisplay = Math.min(1, ringDisplay + advance);
+
+          if (ringDisplay >= 0.998) {
+            ringClosed = true;
+            ringSweepRef.current = undefined;
+            elapsedMs = INTRO_T.ringEnd;
+          } else {
+            ringSweepRef.current = ringDisplay;
+            elapsedMs =
+              INTRO_T.ringStart +
+              Math.min(ringSpanMs - 1, ringDisplay * ringSpanMs);
+          }
+        }
+      }
 
       const p = clamp01(elapsedMs / COEXIST_INTRO_DURATION_MS);
       applyFrame(p);
@@ -520,6 +692,8 @@ export function CoexistIntro({
         rafId = window.requestAnimationFrame(tick);
       } else if (!completedRef.current) {
         completedRef.current = true;
+        setHoldingState(false);
+        ringSweepRef.current = undefined;
         callbacksRef.current.onComplete?.();
         if (!usePreviewDock && markWrapRef.current) {
           markWrapRef.current.style.visibility = 'hidden';
@@ -528,7 +702,11 @@ export function CoexistIntro({
     };
 
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      setHoldingState(false);
+      ringSweepRef.current = undefined;
+    };
   }, [
     active,
     replayKey,
@@ -539,16 +717,33 @@ export function CoexistIntro({
     usePreviewDock,
   ]);
 
-  // Escape / wheel / touch skip in fullscreen mode.
+  // Escape / wheel / touch handling in fullscreen mode:
+  // when allowSkip is false (live boot), absorb scroll/touch inertia without
+  // interrupting playback so the intro always completes before entering Home.
   useEffect(() => {
     if (
       !active ||
       mode !== 'fullscreen' ||
-      (!allowSkip && !onDismiss) ||
       (progress !== null && progress !== undefined)
     ) {
       return;
     }
+
+    if (!allowSkip && !onDismiss) {
+      if (usePreviewDock) return;
+      const absorbScroll = (event: WheelEvent | TouchEvent) => {
+        if (!completedRef.current && event.cancelable) {
+          event.preventDefault();
+        }
+      };
+      window.addEventListener('wheel', absorbScroll, { passive: false });
+      window.addEventListener('touchmove', absorbScroll, { passive: false });
+      return () => {
+        window.removeEventListener('wheel', absorbScroll);
+        window.removeEventListener('touchmove', absorbScroll);
+      };
+    }
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();

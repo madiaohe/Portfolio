@@ -13,7 +13,7 @@ import './globals.css';
 import './components.css';
 import '@/components/blocks/coexist-brand-chrome.css';
 
-const COEXIST_INTRO_INIT_SCRIPT = `(()=>{try{if(location.pathname!=='/')return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const nav=performance.getEntriesByType?.('navigation')?.[0];const t=nav&&'type'in nav?nav.type:'navigate';if(t==='back_forward')return;if(t!=='reload'&&document.referrer){const ref=new URL(document.referrer);if(ref.origin===location.origin&&ref.pathname!=='/')return}const d=document.documentElement;d.dataset.coexistIntro='pending';setTimeout(()=>{if(d.dataset.coexistIntro==='pending')delete d.dataset.coexistIntro},4000)}catch{}})()`;
+const COEXIST_INTRO_INIT_SCRIPT = `(()=>{try{if(location.pathname!=='/')return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const nav=performance.getEntriesByType?.('navigation')?.[0];const t=nav&&'type'in nav?nav.type:'navigate';if(t==='back_forward')return;if(t!=='reload'&&document.referrer){const ref=new URL(document.referrer);if(ref.origin===location.origin&&ref.pathname!=='/')return}const d=document.documentElement;d.dataset.coexistIntro='pending';setTimeout(()=>{if(d.dataset.coexistIntro==='pending')delete d.dataset.coexistIntro},12000)}catch{}})()`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

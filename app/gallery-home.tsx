@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import { HERO_SLIDES } from '@/lib/home-gallery';
+import { observeHomeSlideImages } from '@/lib/home-media-ready';
 import { playDialTick, unlockDialAudio } from '@/lib/dial-sound';
 
 const SLIDE_COUNT = HERO_SLIDES.length;
@@ -76,6 +77,7 @@ export function GalleryHome() {
   const stageRef = useRef<HTMLElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const innerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
   const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
   const catRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const nameRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -154,6 +156,15 @@ export function GalleryHome() {
     },
     [stepBy],
   );
+
+  // Track load + GPU decode readiness of all 5 hero cover images so
+  // CoexistIntro can hold seamlessly in its three-body orbit until ready.
+  useEffect(() => {
+    const imgs = HERO_SLIDES.map(
+      (_, index) => imageRefs.current[index] ?? null,
+    );
+    return observeHomeSlideImages(imgs);
+  }, []);
 
   // Sync fine-pointer detection, reduced-motion, and CoexistIntro handoff.
   useEffect(() => {
@@ -777,12 +788,16 @@ export function GalleryHome() {
               className="ws-slide__inner"
             >
               <Image
+                ref={(el) => {
+                  imageRefs.current[index] = el;
+                }}
                 src={slide.image}
                 alt={slide.alt[language]}
                 width={1344}
                 height={756}
                 sizes="100vw"
                 priority={index === 0}
+                loading={index === 0 ? undefined : 'eager'}
                 className="ws-slide__image"
                 style={{ objectPosition: slide.objectPosition }}
               />

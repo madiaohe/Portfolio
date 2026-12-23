@@ -1093,8 +1093,8 @@ const SECTIONS: GallerySection[] = [
     en: 'Coexist Intro',
     zh: 'Coexist 开场动效',
     description: {
-      en: 'The statement blooms in letter by letter, then crumbles grain by grain into three gravity wells. Three ink bodies orbit counter-clockwise and spiral inward, their comet trails closing into the exact Coexist mark; the spinning mark then becomes a lens aperture whose pupil dilates onto the real homepage, while its three white channels sweep out like shutter blades and the petals reassemble in the header.',
-      zh: '宣言逐字由墨晕凝为清晰，随后逐粒剥落、沿逆时针旋臂坠入 3 个引力井；三颗墨体呈等边三角互绕、向内螺旋并加速，彗尾恰好收拢为 Coexist 图形标；旋转中的标志随即化作光圈，瞳孔张开露出真实首页，三道白色沟槽如快门叶片扫出画面，三片花瓣在顶栏重新合拢落位。',
+      en: 'The statement blooms in crisp ink and rests briefly, then converges cleanly into a single black point at the 12 o’clock top of a spacious circle. That point sweeps clockwise to draw the loading arc itself; once media is ready and the circle closes, it fills into a solid black disc that splits along three white spiral channels into the exact Coexist mark, dilating as a lens aperture onto the homepage before docking into the header.',
+      zh: '宣言逐字由墨晕凝为清晰并短暂定格，随后干净收敛为舒展圆环 12 点钟顶端的一枚纯黑圆点；圆点顺时针环绕画出黑色圆弧作为真实素材加载进度环，闭环瞬间向心凝实为纯黑实心圆，再由中心切出三道白色弧形沟槽分裂为 Coexist 标志；随后化作镜头光圈旋转展开露出真实首页，三片花瓣在顶栏重新合拢落位。',
     },
     render: (zh) => (
       <section
@@ -2024,17 +2024,52 @@ function LabMicroscopeDemo({ zh }: { zh: boolean }) {
 }
 
 const INTRO_SPEEDS = [0.25, 0.5, 1] as const;
+const SIMULATED_ASSET_TOTAL = 5;
+const SIMULATED_ASSET_STEPS_MS = [1650, 2200, 2750, 3300, 3850] as const;
 
 function CoexistIntroDemo({ zh }: { zh: boolean }) {
   const [replayKey, setReplayKey] = useState(0);
   const [speed, setSpeed] = useState<number>(1);
   const [scrubProgress, setScrubProgress] = useState<number | null>(null);
   const [fullscreenKey, setFullscreenKey] = useState<number | null>(null);
+  const [simulateSlow, setSimulateSlow] = useState(false);
+  const [simLoaded, setSimLoaded] = useState(SIMULATED_ASSET_TOTAL);
+  const [isHolding, setIsHolding] = useState(false);
 
   const rangeRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
   const phaseRef = useRef<HTMLSpanElement>(null);
   const fullscreenTriggerRef = useRef<HTMLButtonElement>(null);
+  const holdingRef = useRef(false);
+
+  useEffect(() => {
+    holdingRef.current = isHolding;
+  }, [isHolding]);
+
+  // Simulate staggered cover image arrivals so slow-network orbit hold can be
+  // inspected directly inside /components#coexist-intro (inline & fullscreen).
+  useEffect(() => {
+    if (!simulateSlow || scrubProgress !== null) {
+      const frame = window.requestAnimationFrame(() => {
+        setSimLoaded(SIMULATED_ASSET_TOTAL);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const resetFrame = window.requestAnimationFrame(() => {
+      setSimLoaded(0);
+    });
+    const scale = speed > 0 ? 1 / speed : 1;
+    const timers = SIMULATED_ASSET_STEPS_MS.map((delayMs, index) =>
+      window.setTimeout(() => {
+        setSimLoaded(index + 1);
+      }, delayMs * scale),
+    );
+    return () => {
+      window.cancelAnimationFrame(resetFrame);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [simulateSlow, replayKey, fullscreenKey, scrubProgress, speed]);
 
   const syncStageReadout = useCallback(
     (progress: number) => {
@@ -2048,8 +2083,12 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
         timeRef.current.textContent = `${sec}s / ${total}s`;
       }
       if (phaseRef.current) {
-        const phase = getCoexistIntroPhase(clamped);
-        phaseRef.current.textContent = zh ? phase.zh : phase.en;
+        if (holdingRef.current) {
+          phaseRef.current.textContent = zh ? '环绕 · 载入' : 'Ring · Loading';
+        } else {
+          const phase = getCoexistIntroPhase(clamped);
+          phaseRef.current.textContent = zh ? phase.zh : phase.en;
+        }
       }
     },
     [zh],
@@ -2061,6 +2100,12 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
 
   const handleReplay = () => {
     setScrubProgress(null);
+    setReplayKey((key) => key + 1);
+  };
+
+  const handleToggleSlow = () => {
+    setScrubProgress(null);
+    setSimulateSlow((prev) => !prev);
     setReplayKey((key) => key + 1);
   };
 
@@ -2120,6 +2165,14 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
           progress={scrubProgress}
           respectReducedMotion={false}
           allowSkip={scrubProgress === null}
+          waitForReady={simulateSlow && scrubProgress === null}
+          readyToReveal={simLoaded >= SIMULATED_ASSET_TOTAL}
+          loadingStatus={
+            simulateSlow
+              ? { loaded: simLoaded, total: SIMULATED_ASSET_TOTAL }
+              : null
+          }
+          onHoldChange={setIsHolding}
           skipLabel={zh ? '跳过开场动画' : 'Skip intro'}
           onProgress={syncStageReadout}
         />
@@ -2161,6 +2214,15 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
               </button>
             ))}
           </fieldset>
+
+          <button
+            type="button"
+            className="coexist-intro-demo__btn"
+            aria-pressed={simulateSlow}
+            onClick={handleToggleSlow}
+          >
+            <span>{zh ? '模拟弱网' : 'Slow load'}</span>
+          </button>
 
           <div className="coexist-intro-demo__readout">
             <span ref={phaseRef} className="coexist-intro-demo__phase">
@@ -2213,6 +2275,13 @@ function CoexistIntroDemo({ zh }: { zh: boolean }) {
               replayKey={fullscreenKey}
               speed={speed}
               respectReducedMotion={false}
+              waitForReady={simulateSlow}
+              readyToReveal={simLoaded >= SIMULATED_ASSET_TOTAL}
+              loadingStatus={
+                simulateSlow
+                  ? { loaded: simLoaded, total: SIMULATED_ASSET_TOTAL }
+                  : null
+              }
               skipLabel={zh ? '跳过开场动画' : 'Skip intro'}
               closeLabel={zh ? '关闭预览' : 'Close preview'}
               onDismiss={handleFullscreenClose}

@@ -30,6 +30,8 @@
   color: var(--foreground, #000000);
   font-family: var(--font-sans);
   pointer-events: auto;
+  touch-action: none;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;

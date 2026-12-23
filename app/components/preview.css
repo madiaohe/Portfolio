@@ -546,6 +546,17 @@
   border-color: #a3a3a3;
 }
 
+.coexist-intro-demo__btn[aria-pressed='true'] {
+  color: #ffffff;
+  background: #000000;
+  border-color: #000000;
+}
+
+.coexist-intro-demo__btn[aria-pressed='true']:hover {
+  background: #262626;
+  border-color: #262626;
+}
+
 .coexist-intro-demo__btn--primary {
   color: #ffffff;
   background: #000000;
