@@ -1089,6 +1089,10 @@ export const projects: Project[] = [
             id: 'filtra-ds-color',
           },
           {
+            type: 'specimen',
+            id: 'filtra-ds-type',
+          },
+          {
             type: 'heading',
             id: 'ds-composition',
             text: {

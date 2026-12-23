@@ -46,6 +46,7 @@ export type EditorialSpecimenId =
   | 'filtra-flow-mobile'
   | 'filtra-flow-screen'
   | 'filtra-ds-color'
+  | 'filtra-ds-type'
   | 'filtra-composition-grammar'
   | 'filtra-v1-v2-surgery'
   | 'renbo-sku-config'

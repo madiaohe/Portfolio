@@ -2478,6 +2478,191 @@ export function FiltraDesignColorSpecimen({
 }
 
 /* =====================================================================
+   Specimen 08c · Design System Layer 1 — Typography Scale Plate
+   Three-column airy ledger mounted inside a single matte EditorialPlate
+   (sample preview · text style · aligned weight / size / font attributes),
+   faithfully reflecting Filtra's Noto Sans + JetBrains Mono system.
+   ===================================================================== */
+type FiltraTypeStyleSpec = {
+  id: string;
+  sample: string;
+  sizePx: number;
+  lineHeight: number;
+  weight: 400 | 500 | 600;
+  letterSpacing?: string;
+  mono?: boolean;
+  name: Record<HomeLanguage, string>;
+  weightLabel: string;
+  sizeLabel: string;
+  fontLabel: Record<HomeLanguage, string>;
+};
+
+const FILTRA_TYPE_STYLES: readonly FiltraTypeStyleSpec[] = [
+  {
+    id: 'display',
+    sample: 'Aa',
+    sizePx: 32,
+    lineHeight: 1.25,
+    weight: 600,
+    letterSpacing: '-0.025em',
+    name: { zh: '主结论', en: 'Display' },
+    weightLabel: '600 Semibold',
+    sizeLabel: '32 px / 1.25',
+    fontLabel: { zh: 'Noto Sans', en: 'Noto Sans' },
+  },
+  {
+    id: 'kpi-readout',
+    sample: '62%',
+    sizePx: 26,
+    lineHeight: 1,
+    weight: 600,
+    letterSpacing: '-0.02em',
+    mono: true,
+    name: { zh: '指标读数', en: 'KPI Readout' },
+    weightLabel: '600 Semibold',
+    sizeLabel: '26 px / 1.0',
+    fontLabel: { zh: 'JetBrains Mono · 等宽', en: 'JetBrains Mono · Tabular' },
+  },
+  {
+    id: 'title',
+    sample: 'Aa',
+    sizePx: 20,
+    lineHeight: 1.3,
+    weight: 600,
+    letterSpacing: '-0.015em',
+    name: { zh: '页头标题', en: 'Title' },
+    weightLabel: '600 Semibold',
+    sizeLabel: '20 px / 1.3',
+    fontLabel: { zh: 'Noto Sans', en: 'Noto Sans' },
+  },
+  {
+    id: 'subtitle',
+    sample: 'Aa',
+    sizePx: 16,
+    lineHeight: 1.4,
+    weight: 600,
+    letterSpacing: '-0.01em',
+    name: { zh: '区块标题', en: 'Subtitle' },
+    weightLabel: '600 Semibold',
+    sizeLabel: '16 px / 1.4',
+    fontLabel: { zh: 'Noto Sans', en: 'Noto Sans' },
+  },
+  {
+    id: 'body',
+    sample: 'Aa',
+    sizePx: 14,
+    lineHeight: 1.6,
+    weight: 400,
+    name: { zh: '正文', en: 'Body' },
+    weightLabel: '400 Regular',
+    sizeLabel: '14 px / 1.6',
+    fontLabel: { zh: 'Noto Sans', en: 'Noto Sans' },
+  },
+  {
+    id: 'button',
+    sample: 'Aa',
+    sizePx: 13,
+    lineHeight: 1.4,
+    weight: 500,
+    name: { zh: '操作按钮', en: 'Button' },
+    weightLabel: '500 Medium',
+    sizeLabel: '13 px / 1.4',
+    fontLabel: { zh: 'Noto Sans', en: 'Noto Sans' },
+  },
+  {
+    id: 'label',
+    sample: 'Aa',
+    sizePx: 12,
+    lineHeight: 1.5,
+    weight: 400,
+    name: { zh: '标签与辅字', en: 'Label' },
+    weightLabel: '400 Regular',
+    sizeLabel: '12 px / 1.5',
+    fontLabel: { zh: 'Noto Sans', en: 'Noto Sans' },
+  },
+  {
+    id: 'mono-code',
+    sample: 'E31',
+    sizePx: 12,
+    lineHeight: 1.5,
+    weight: 500,
+    mono: true,
+    name: { zh: '等宽编号', en: 'Mono Code' },
+    weightLabel: '500 Medium',
+    sizeLabel: '12 px / 1.5',
+    fontLabel: { zh: 'JetBrains Mono · 等宽', en: 'JetBrains Mono · Tabular' },
+  },
+];
+
+export function FiltraDesignTypeSpecimen({
+  language,
+}: {
+  language: HomeLanguage;
+}) {
+  const zh = language === 'zh';
+
+  return (
+    <EditorialPlate
+      className="fl-type-plate"
+      padding="none"
+      caption={zh ? '字体' : 'Typography'}
+    >
+      <div className="fl-type">
+        <div className="fl-type__head" aria-hidden="true">
+          <span />
+          <span>{zh ? '样式' : 'Text style'}</span>
+          <span>{zh ? '属性' : 'Text attributes'}</span>
+        </div>
+
+        <ul
+          className="fl-type__list"
+          aria-label={
+            zh
+              ? '滤盾设计系统字体层级规范：Noto Sans 与 JetBrains Mono 八级字号字重表'
+              : 'Filtra design system typography scale covering Noto Sans and JetBrains Mono styles, sizes, and weights'
+          }
+        >
+          {FILTRA_TYPE_STYLES.map((item) => (
+            <li key={item.id} className="fl-type__row">
+              <div className="fl-type__sample-col" aria-hidden="true">
+                <span
+                  className={`fl-type__sample${item.mono ? ' is-mono' : ''}`}
+                  style={{
+                    fontSize: `${item.sizePx}px`,
+                    fontWeight: item.weight,
+                    lineHeight: item.lineHeight,
+                    letterSpacing: item.letterSpacing,
+                  }}
+                >
+                  {item.sample}
+                </span>
+              </div>
+
+              <div className="fl-type__style">{item.name[language]}</div>
+
+              <dl className="fl-type__attrs">
+                <div className="fl-type__attr">
+                  <dt>{zh ? '字重' : 'Weight'}</dt>
+                  <dd>{item.weightLabel}</dd>
+                </div>
+                <div className="fl-type__attr">
+                  <dt>{zh ? '字号' : 'Size'}</dt>
+                  <dd>{item.sizeLabel}</dd>
+                </div>
+                <div className="fl-type__attr">
+                  <dt>{zh ? '字体' : 'Font'}</dt>
+                  <dd>{item.fontLabel[language]}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </EditorialPlate>
+  );
+}
+
+/* =====================================================================
    Specimen 09 · Visual Composition Grammar (Layer 3 · 2-Tab Flat SVG)
    ===================================================================== */
 export function FiltraCompositionGrammarSpecimen({

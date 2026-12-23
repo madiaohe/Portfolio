@@ -33,6 +33,7 @@ import {
   FiltraConsoleFlowSpecimen,
   FiltraConsoleGuardrailsSpecimen,
   FiltraDesignColorSpecimen,
+  FiltraDesignTypeSpecimen,
   FiltraDomainContextSpecimen,
   FiltraFiveLayerArchSpecimen,
   FiltraFourTerminalsSpecimen,
@@ -267,6 +268,8 @@ function renderSpecimen(id: EditorialSpecimenId, language: 'zh' | 'en') {
       return <FiltraScreenFlowSpecimen language={language} />;
     case 'filtra-ds-color':
       return <FiltraDesignColorSpecimen language={language} />;
+    case 'filtra-ds-type':
+      return <FiltraDesignTypeSpecimen language={language} />;
     case 'filtra-composition-grammar':
       return <FiltraCompositionGrammarSpecimen language={language} />;
     case 'filtra-v1-v2-surgery':
