@@ -274,12 +274,24 @@ export function ProjectExperience({
 
     function onMessage(event: MessageEvent) {
       if (
-        event.source === frameRef.current?.contentWindow &&
-        event.origin === window.location.origin &&
-        event.data?.channel === 'portfolio-prototype' &&
-        event.data.type === 'escape'
+        event.source !== frameRef.current?.contentWindow ||
+        event.origin !== window.location.origin ||
+        event.data?.channel !== 'portfolio-prototype'
+      ) {
+        return;
+      }
+      if (
+        event.data.type === 'escape' ||
+        event.data.type === 'close-controls'
       ) {
         setScenesOpen(false);
+      } else if (event.data.type === 'open-controls') {
+        if (!scenesButton.current) {
+          scenesButton.current = document.querySelector<HTMLButtonElement>(
+            'button[aria-controls="project-scenario-panel"]',
+          );
+        }
+        setScenesOpen(true);
       }
     }
     function onBlur() {

@@ -288,11 +288,10 @@ export function ProjectPrototypeOverlay({
         }
       }
       if (event.data.type === 'open-controls' && controlsEnabled) {
-        if (!scenesButton.current && rootRef.current) {
-          scenesButton.current =
-            rootRef.current.querySelector<HTMLButtonElement>(
-              'button[aria-controls="project-scenario-panel"]',
-            );
+        if (!scenesButton.current) {
+          scenesButton.current = document.querySelector<HTMLButtonElement>(
+            'button[aria-controls="project-scenario-panel"]',
+          );
         }
         setScenesOpen(true);
       }
@@ -450,6 +449,9 @@ export function ProjectPrototypeOverlay({
                   active: scenesOpen,
                   expanded: scenesOpen,
                   controls: 'project-scenario-panel',
+                  buttonRef: (trigger: HTMLButtonElement | null) => {
+                    scenesButton.current = trigger;
+                  },
                   onSelect: (trigger: HTMLButtonElement) => {
                     scenesButton.current = trigger;
                     setScenesOpen((value) => !value);

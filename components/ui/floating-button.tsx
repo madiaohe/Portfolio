@@ -42,6 +42,7 @@ export interface FloatingAction {
   /** Slot on the fan arc. Defaults by index: top-right, top, top-left. */
   position?: FloatingActionPosition;
   onSelect?: (trigger: HTMLButtonElement) => void;
+  buttonRef?: (trigger: HTMLButtonElement | null) => void;
   controls?: string;
   expanded?: boolean;
   /** Visual group boundary in toolbar layout; omitted for the first action. */
@@ -472,6 +473,14 @@ function FloatingActionButton({
   onSelect: (trigger: HTMLButtonElement) => void;
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const externalButtonRef = action.buttonRef;
+  const setButtonNode = useCallback(
+    (node: HTMLButtonElement | null) => {
+      buttonRef.current = node;
+      externalButtonRef?.(node);
+    },
+    [externalButtonRef],
+  );
   const tooltipId = useId();
   const hover = useHoverGesture();
   const [tipOpen, setTipOpen] = useState(false);
@@ -479,7 +488,7 @@ function FloatingActionButton({
   return (
     <>
       <button
-        ref={buttonRef}
+        ref={setButtonNode}
         type="button"
         className="floating-button__action"
         data-action={position}
