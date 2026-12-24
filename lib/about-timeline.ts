@@ -35,12 +35,12 @@ export const ABOUT_MILESTONES: readonly AboutMilestone[] = [
       zh: '徐现雨 · 产品与交互设计师',
       en: 'Xu Xianyu · Product & Interaction Designer',
     },
-    image: '/media/xu-xianyu-avatar.jpg',
+    image: '/media/xu-xianyu-portrait.jpg',
     imageAlt: {
-      zh: '徐现雨肖像',
-      en: 'Portrait of Xu Xianyu',
+      zh: '徐现雨黑白职业肖像，桌前摆放着建筑模型与手绘草图',
+      en: 'Black-and-white studio portrait of Xu Xianyu seated by sketches and an architectural model',
     },
-    imagePosition: '50% 34%',
+    imagePosition: '50% 50%',
     paragraphs: [
       {
         zh: '我是一名设计师，习惯先把复杂的事理顺，让工具既好用，也耐看。本科毕业于中南民族大学视觉传达设计，早期在建筑与家具空间里训练出克制的视觉品味，后来一头扎进装备制造业的工业触摸屏与软硬协同系统。',
