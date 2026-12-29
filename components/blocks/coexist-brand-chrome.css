@@ -36,12 +36,14 @@ html[data-coexist-intro] .site-header__brand-layer--name {
   visibility: hidden;
 }
 
-html[data-coexist-intro='pending'] .site-header__nav {
+html[data-coexist-intro='pending'] .site-header__nav,
+html[data-coexist-intro='pending'] .site-header__menu-btn {
   opacity: 0;
   transition: none;
 }
 
-html[data-coexist-intro='playing'] .site-header__nav {
+html[data-coexist-intro='playing'] .site-header__nav,
+html[data-coexist-intro='playing'] .site-header__menu-btn {
   opacity: var(--coexist-nav-opacity, 0);
   transition: none;
 }
@@ -60,7 +62,8 @@ html[data-coexist-intro='playing'] .site-header__nav {
     visibility: visible;
   }
 
-  html[data-coexist-intro] .site-header__nav {
+  html[data-coexist-intro] .site-header__nav,
+  html[data-coexist-intro] .site-header__menu-btn {
     opacity: 1;
   }
 }

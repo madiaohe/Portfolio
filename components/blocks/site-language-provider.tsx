@@ -7,7 +7,7 @@ import type { HomeLanguage } from '@/lib/home-copy';
 const languageKey = 'xianyu-language';
 
 export function SiteLanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<HomeLanguage>('en');
+  const [language, setLanguage] = useState<HomeLanguage>('zh');
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

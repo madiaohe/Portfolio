@@ -4,6 +4,11 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { CoexistIntro } from '@/components/blocks/coexist-intro';
 import {
+  installHomeHistoryTracker,
+  markCoexistIntroSeen,
+  recordNonHomeVisit,
+} from '@/lib/home-gallery-state';
+import {
   getHomeMediaSnapshot,
   type HomeMediaSnapshot,
   subscribeHomeMedia,
@@ -35,6 +40,16 @@ export function CoexistBrandChrome() {
   const [holdingInOrbit, setHoldingInOrbit] = useState(false);
   const [softTimedOut, setSoftTimedOut] = useState(false);
   const [hardTimedOut, setHardTimedOut] = useState(false);
+
+  useEffect(() => {
+    installHomeHistoryTracker();
+  }, []);
+
+  useEffect(() => {
+    if (pathname !== '/') {
+      recordNonHomeVisit(pathname);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     const sync = () => setMedia(getHomeMediaSnapshot());
@@ -97,6 +112,7 @@ export function CoexistBrandChrome() {
   // Hand off from the synchronous CSS ::before veil once CoexistIntro mounts.
   useEffect(() => {
     if (!showIntro) return;
+    markCoexistIntroSeen();
     if (document.documentElement.dataset.coexistIntro === 'pending') {
       document.documentElement.dataset.coexistIntro = 'playing';
     }
@@ -119,6 +135,7 @@ export function CoexistBrandChrome() {
   }, []);
 
   const handleComplete = useCallback(() => {
+    markCoexistIntroSeen();
     clearIntroState();
     setHoldingInOrbit(false);
     setShowIntro(false);

@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   useCallback,
   useEffect,
@@ -11,6 +12,12 @@ import {
 } from 'react';
 import { useSiteLanguage } from '@/lib/hooks/use-site-language';
 import { HERO_SLIDES } from '@/lib/home-gallery';
+import {
+  installHomeHistoryTracker,
+  readSavedHomeSlideIndex,
+  saveHomeSlideIndex,
+  shouldUseInstantHomeReturn,
+} from '@/lib/home-gallery-state';
 import { observeHomeSlideImages } from '@/lib/home-media-ready';
 import { playDialTick, unlockDialAudio } from '@/lib/dial-sound';
 
@@ -24,6 +31,10 @@ const SOUND_STEPS_PER_SLIDE = 2; // 1 calm midpoint tick + 1 project lock detent
 const WHEEL_STEP_PX = 185;
 const WHEEL_SNAP_DELAY_MS = 135;
 const WHEEL_TAIL_THRESHOLD_PX = 2.4;
+const TOUCH_DRAG_THRESHOLD_PX = 14;
+const TOUCH_TAP_MAX_DRIFT_PX = 18;
+const TOUCH_TAP_MAX_MS = 550;
+const TOUCH_FLICK_MIN_DELTA = 0.12;
 const POS_LAMBDA = 7.8;
 const SHRINK_LAMBDA = 12.5;
 const EXPAND_LAMBDA = 6.2;
@@ -67,6 +78,13 @@ type CursorMode = 'view' | 'switch';
 type EntryMode = 'none' | 'plate' | 'reveal';
 
 export function GalleryHome() {
+  const router = useRouter();
+  const routerRef = useRef(router);
+
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
+
   const { language } = useSiteLanguage();
   const zh = language === 'zh';
 
@@ -102,9 +120,16 @@ export function GalleryHome() {
     reducedMotion: false,
     wheelActive: false,
     touchActive: false,
+    touchDragging: false,
+    touchMulti: false,
+    touchStartX: 0,
     touchStartY: 0,
+    touchLastDy: 0,
+    touchMaxDrift: 0,
+    touchStartTime: 0,
     touchStartTarget: 0,
-    touchMoved: false,
+    touchStartedOnHit: false,
+    touchStartedWheelIndex: null as number | null,
     suppressClickUntil: 0,
     snapTimer: 0 as number,
     pointerInside: false,
@@ -138,6 +163,7 @@ export function GalleryHome() {
       }
       s.wheelActive = false;
       s.target = Math.round(s.target) + delta;
+      saveHomeSlideIndex(wrapIndex(s.target, SLIDE_COUNT));
       if (s.reducedMotion) {
         s.position = s.target;
         s.imgExpand = 1;
@@ -197,6 +223,7 @@ export function GalleryHome() {
         s.lastSoundTick = 0;
         s.imgExpand = 1;
         s.plateIntroActive = false;
+        saveHomeSlideIndex(0);
         if (!wasActive && !s.reducedMotion) {
           s.entryMode = 'reveal';
           s.entry = 1;
@@ -254,18 +281,33 @@ export function GalleryHome() {
   useIsomorphicLayoutEffect(() => {
     const root = document.documentElement;
     const sInit = stateRef.current;
+    installHomeHistoryTracker();
+
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
     const coexistState = root.dataset.coexistIntro;
     const coexistRunning =
       coexistState === 'pending' || coexistState === 'playing';
+    const restoredIndex = coexistRunning ? 0 : readSavedHomeSlideIndex();
+    const instantReturn = !coexistRunning && shouldUseInstantHomeReturn();
 
     sInit.reducedMotion = reduced;
     sInit.introActive = coexistRunning;
     sInit.entryFastRelease = false;
+    sInit.position = restoredIndex;
+    sInit.target = restoredIndex;
+    sInit.activeIndex = restoredIndex;
+    sInit.lastSoundTick = Math.round(restoredIndex * SOUND_STEPS_PER_SLIDE);
 
-    if (reduced) {
+    if (coexistRunning) {
+      saveHomeSlideIndex(0);
+    }
+    if (restoredIndex !== 0) {
+      setActiveIndex(restoredIndex);
+    }
+
+    if (reduced || instantReturn) {
       sInit.entryMode = 'none';
       sInit.entry = 0;
       sInit.entryHold = false;
@@ -280,7 +322,7 @@ export function GalleryHome() {
       sInit.plateIntroActive = false;
       sInit.imgExpand = 1;
     } else {
-      // Navigating into Home from /writing, /about, or a project page:
+      // Navigating into Home from /writing, /about, or /lab:
       // meet the white canvas with the centered gallery plate + dark header,
       // then bloom smoothly to full-bleed while the vertical vernier locks in.
       sInit.entryMode = 'plate';
@@ -312,7 +354,7 @@ export function GalleryHome() {
         s.position += (s.target - s.position) * posAlpha;
         if (
           !s.wheelActive &&
-          !s.touchActive &&
+          !s.touchDragging &&
           Math.abs(s.target - s.position) < 0.0008
         ) {
           s.position = s.target;
@@ -335,7 +377,10 @@ export function GalleryHome() {
         const travel = Math.abs(s.target - s.position);
         const distToInt = Math.abs(s.position - Math.round(s.position));
         const inTransit =
-          s.wheelActive || s.touchActive || travel > 0.055 || distToInt > 0.035;
+          s.wheelActive ||
+          s.touchDragging ||
+          travel > 0.055 ||
+          distToInt > 0.035;
         const desiredExpand = s.introActive ? 1 : inTransit ? 0 : 1;
         const lambda =
           desiredExpand < s.imgExpand
@@ -451,7 +496,7 @@ export function GalleryHome() {
       }
 
       // 2. Category & Project Name 3-row perspective wheels.
-      const baseRowPitch = mobile ? 28 : 34;
+      const baseRowPitch = mobile ? 32 : 34;
       const rowPitch = baseRowPitch * (1 + (mobile ? 0.28 : 0.36) * entry);
       const wheelSpreadX = (mobile ? 8 : 14) * entry;
       for (let i = 0; i < SLIDE_COUNT; i += 1) {
@@ -541,6 +586,7 @@ export function GalleryHome() {
       const nextActive = wrapIndex(s.position, SLIDE_COUNT);
       if (nextActive !== s.activeIndex) {
         s.activeIndex = nextActive;
+        saveHomeSlideIndex(nextActive);
         setActiveIndex(nextActive);
       }
 
@@ -645,47 +691,150 @@ export function GalleryHome() {
 
     const handleTouchStart = (event: TouchEvent) => {
       const s = stateRef.current;
-      if (s.introActive || event.touches.length !== 1) return;
+      if (s.introActive) return;
+      if (event.touches.length !== 1) {
+        s.touchMulti = true;
+        s.touchActive = false;
+        if (s.touchDragging) {
+          s.touchDragging = false;
+          s.target = Math.round(s.target);
+        }
+        return;
+      }
       unlockDialAudio();
       if (s.snapTimer) {
         window.clearTimeout(s.snapTimer);
         s.snapTimer = 0;
       }
+      const touch = event.touches[0];
+      const targetEl = event.target as Element | null;
+      const wheelBtn = targetEl?.closest<HTMLButtonElement>(
+        '.ws-wheel__item[data-current="false"]',
+      );
+      const rawWheelIdx = wheelBtn?.dataset.wheelIndex;
+      const parsedWheelIdx =
+        rawWheelIdx !== undefined ? Number.parseInt(rawWheelIdx, 10) : NaN;
+
       s.touchActive = true;
-      s.touchMoved = false;
-      s.touchStartY = event.touches[0].clientY;
+      s.touchDragging = false;
+      s.touchMulti = false;
+      s.touchStartX = touch.clientX;
+      s.touchStartY = touch.clientY;
+      s.touchLastDy = 0;
+      s.touchMaxDrift = 0;
+      s.touchStartTime = performance.now();
       s.touchStartTarget = s.target;
+      s.touchStartedWheelIndex = Number.isFinite(parsedWheelIdx)
+        ? parsedWheelIdx
+        : null;
+      s.touchStartedOnHit =
+        s.touchStartedWheelIndex === null &&
+        Boolean(targetEl?.closest('.ws-stage__hit'));
     };
 
     const handleTouchMove = (event: TouchEvent) => {
       const s = stateRef.current;
-      if (!s.touchActive || s.introActive || event.touches.length !== 1) return;
-      const dy = s.touchStartY - event.touches[0].clientY;
-      if (Math.abs(dy) > 10) {
-        s.touchMoved = true;
+      if (!s.touchActive || s.introActive) return;
+      if (event.touches.length !== 1) {
+        s.touchMulti = true;
+        s.touchActive = false;
+        if (s.touchDragging) {
+          s.touchDragging = false;
+          s.target = Math.round(s.target);
+        }
+        return;
+      }
+      const touch = event.touches[0];
+      const dx = touch.clientX - s.touchStartX;
+      const dy = s.touchStartY - touch.clientY;
+      s.touchLastDy = dy;
+      const drift = Math.hypot(dx, dy);
+      if (drift > s.touchMaxDrift) {
+        s.touchMaxDrift = drift;
+      }
+
+      if (
+        !s.touchDragging &&
+        Math.abs(dy) > TOUCH_DRAG_THRESHOLD_PX &&
+        Math.abs(dy) >= Math.abs(dx) * 0.75
+      ) {
+        s.touchDragging = true;
         releaseEntrance();
       }
-      if (s.touchMoved) {
-        event.preventDefault();
+
+      if (s.touchDragging) {
+        if (event.cancelable) event.preventDefault();
         if (!s.reducedMotion) {
+          const effectiveDy = dy - Math.sign(dy) * TOUCH_DRAG_THRESHOLD_PX;
           const span = Math.max(window.innerHeight * 0.36, 220);
-          s.target = s.touchStartTarget + dy / span;
+          s.target = s.touchStartTarget + effectiveDy / span;
         }
       }
     };
 
-    const handleTouchEnd = () => {
+    const handleTouchEnd = (event: TouchEvent) => {
       const s = stateRef.current;
       if (!s.touchActive) return;
       s.touchActive = false;
-      if (s.touchMoved) {
-        s.suppressClickUntil = performance.now() + 320;
-        const delta = s.target - s.touchStartTarget;
-        if (Math.abs(delta) > 0.16 && Math.abs(delta) < 0.5) {
-          s.target = Math.round(s.touchStartTarget) + Math.sign(delta);
+
+      if (s.touchDragging) {
+        s.touchDragging = false;
+        s.suppressClickUntil = performance.now() + 400;
+        if (s.reducedMotion) {
+          if (Math.abs(s.touchLastDy) > 36) {
+            s.target =
+              Math.round(s.touchStartTarget) + Math.sign(s.touchLastDy);
+          } else {
+            s.target = Math.round(s.target);
+          }
+          s.position = s.target;
         } else {
-          s.target = Math.round(s.target);
+          const delta = s.target - s.touchStartTarget;
+          if (
+            Math.abs(delta) > TOUCH_FLICK_MIN_DELTA &&
+            Math.abs(delta) < 0.5
+          ) {
+            s.target = Math.round(s.touchStartTarget) + Math.sign(delta);
+          } else {
+            s.target = Math.round(s.target);
+          }
         }
+        saveHomeSlideIndex(wrapIndex(s.target, SLIDE_COUNT));
+        return;
+      }
+
+      const elapsed = performance.now() - s.touchStartTime;
+      const isCleanTap =
+        !s.introActive &&
+        !s.touchMulti &&
+        event.changedTouches.length === 1 &&
+        s.touchMaxDrift <= TOUCH_TAP_MAX_DRIFT_PX &&
+        elapsed <= TOUCH_TAP_MAX_MS;
+
+      if (!isCleanTap) return;
+
+      if (s.touchStartedWheelIndex !== null) {
+        s.suppressClickUntil = performance.now() + 450;
+        stepToSlide(s.touchStartedWheelIndex);
+        return;
+      }
+
+      if (s.touchStartedOnHit) {
+        s.suppressClickUntil = performance.now() + 500;
+        const targetIdx = wrapIndex(s.target, SLIDE_COUNT);
+        const targetSlide = HERO_SLIDES[targetIdx];
+        saveHomeSlideIndex(targetIdx);
+        routerRef.current.push(targetSlide.href);
+      }
+    };
+
+    const handleTouchCancel = () => {
+      const s = stateRef.current;
+      if (!s.touchActive) return;
+      s.touchActive = false;
+      if (s.touchDragging) {
+        s.touchDragging = false;
+        s.target = Math.round(s.target);
         if (s.reducedMotion) {
           s.position = s.target;
         }
@@ -694,7 +843,11 @@ export function GalleryHome() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const s = stateRef.current;
-      if (s.introActive) return;
+      if (
+        s.introActive ||
+        document.documentElement.dataset.mobileMenu === 'open'
+      )
+        return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'ArrowDown' || event.key === 'PageDown') {
         event.preventDefault();
@@ -712,7 +865,9 @@ export function GalleryHome() {
       s.pointerX = event.clientX;
       s.pointerY = event.clientY;
       const target = event.target as HTMLElement | null;
-      s.pointerOverHeader = Boolean(target?.closest('.site-header'));
+      s.pointerOverHeader = Boolean(
+        target?.closest('.site-header, .site-mobile-menu'),
+      );
     };
 
     const handlePointerLeave = () => {
@@ -728,7 +883,7 @@ export function GalleryHome() {
     stage.addEventListener('touchstart', handleTouchStart, { passive: true });
     stage.addEventListener('touchmove', handleTouchMove, { passive: false });
     stage.addEventListener('touchend', handleTouchEnd, { passive: true });
-    stage.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    stage.addEventListener('touchcancel', handleTouchCancel, { passive: true });
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('pointermove', handlePointerMove, {
       passive: true,
@@ -745,12 +900,12 @@ export function GalleryHome() {
       stage.removeEventListener('touchstart', handleTouchStart);
       stage.removeEventListener('touchmove', handleTouchMove);
       stage.removeEventListener('touchend', handleTouchEnd);
-      stage.removeEventListener('touchcancel', handleTouchEnd);
+      stage.removeEventListener('touchcancel', handleTouchCancel);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('pointerleave', handlePointerLeave);
     };
-  }, [releaseEntrance, stepBy]);
+  }, [releaseEntrance, stepBy, stepToSlide]);
 
   const activeSlide = HERO_SLIDES[activeIndex];
 
@@ -760,6 +915,17 @@ export function GalleryHome() {
       performance.now() < stateRef.current.suppressClickUntil
     ) {
       event.preventDefault();
+      return;
+    }
+    saveHomeSlideIndex(activeIndex);
+  };
+
+  const handleWheelItemClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (performance.now() < stateRef.current.suppressClickUntil) return;
+    const rawIdx = event.currentTarget.dataset.wheelIndex;
+    const idx = rawIdx !== undefined ? Number.parseInt(rawIdx, 10) : NaN;
+    if (Number.isFinite(idx)) {
+      stepToSlide(idx);
     }
   };
 
@@ -796,8 +962,8 @@ export function GalleryHome() {
                 width={1344}
                 height={756}
                 sizes="100vw"
-                priority={index === 0}
-                loading={index === 0 ? undefined : 'eager'}
+                priority={index === activeIndex}
+                loading={index === activeIndex ? undefined : 'eager'}
                 className="ws-slide__image"
                 style={{ objectPosition: slide.objectPosition }}
               />
@@ -817,6 +983,7 @@ export function GalleryHome() {
       <Link
         href={activeSlide.href}
         className="ws-stage__hit"
+        draggable={false}
         aria-label={
           zh
             ? `查看项目：${activeSlide.projectTitle.zh}（${activeSlide.indexLabel} / ${SLIDE_TOTAL_LABEL}）`
@@ -854,13 +1021,14 @@ export function GalleryHome() {
               }}
               type="button"
               className="ws-wheel__item"
-              data-current={index === 0 ? 'true' : 'false'}
+              data-current={index === activeIndex ? 'true' : 'false'}
+              data-wheel-index={index}
               aria-label={
                 zh
                   ? `切换到 ${slide.indexLabel} ${slide.name.zh}`
                   : `Switch to ${slide.indexLabel} ${slide.name.en}`
               }
-              onClick={() => stepToSlide(index)}
+              onClick={handleWheelItemClick}
               onMouseEnter={() => {
                 if (catRefs.current[index]?.dataset.current === 'false') {
                   setCursorMode('switch');
@@ -897,13 +1065,14 @@ export function GalleryHome() {
               }}
               type="button"
               className="ws-wheel__item"
-              data-current={index === 0 ? 'true' : 'false'}
+              data-current={index === activeIndex ? 'true' : 'false'}
+              data-wheel-index={index}
               aria-label={
                 zh
                   ? `切换到 ${slide.indexLabel} ${slide.name.zh}`
                   : `Switch to ${slide.indexLabel} ${slide.name.en}`
               }
-              onClick={() => stepToSlide(index)}
+              onClick={handleWheelItemClick}
               onMouseEnter={() => {
                 if (nameRefs.current[index]?.dataset.current === 'false') {
                   setCursorMode('switch');
